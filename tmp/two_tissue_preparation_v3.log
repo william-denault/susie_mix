@@ -1,0 +1,59 @@
+During startup - Warning messages:
+1: Setting LC_COLLATE=C.UTF-8 failed 
+2: Setting LC_CTYPE=C.UTF-8 failed 
+3: Setting LC_MONETARY=C.UTF-8 failed 
+4: Setting LC_TIME=C.UTF-8 failed 
+Warning message:
+In write.table(gct, ef, sep = "\t", row.names = FALSE, quote = FALSE,  :
+  appending column names to file
+
+Attaching package: 'data.table'
+
+The following object is masked from 'package:base':
+
+    %notin%
+
+Reading expression once and preserving total library counts across all genes.
+Expression cache ready.
+  tissue expression_samples unique_donors genotype_matched_donors
+1 Kidney                 70            70                      70
+2  Blood                150           150                     150
+3 Muscle                130           130                     130
+Importing covariate data.
+Importing gene expression data.
+Found 3 tissues for gene T :
+[1] "Blood"  "Kidney" "Muscle"
+Extracting genotype data from PLINK file.
+
+=====================================
+Tissue: Blood 
+=====================================
+
+=====================================
+Tissue: Kidney 
+=====================================
+
+=====================================
+Tissue: Muscle 
+=====================================
+Warning message:
+In (function (target_gene = "GTF2H2", target_gene_id = NULL, tissue_priors,  :
+  More than one expression column found for T; using the first.
+Found 3 tissues for gene T :
+[1] "Blood"  "Kidney" "Muscle"
+Extracting genotype data from PLINK file.
+
+=====================================
+Tissue: Blood 
+=====================================
+
+=====================================
+Tissue: Kidney 
+=====================================
+
+=====================================
+Tissue: Muscle 
+=====================================
+PASS: cached data preparation exactly matches the original workhorse, including sample ordering, normalization, SNP QC and coding.
+Error: unexpected ',' in ","
+Execution halted

@@ -1,0 +1,20 @@
+During startup - Warning messages:
+1: Setting LC_COLLATE=C.UTF-8 failed 
+2: Setting LC_CTYPE=C.UTF-8 failed 
+3: Setting LC_MONETARY=C.UTF-8 failed 
+4: Setting LC_TIME=C.UTF-8 failed 
+During startup - Warning messages:
+1: Setting LC_COLLATE=C.UTF-8 failed 
+2: Setting LC_CTYPE=C.UTF-8 failed 
+3: Setting LC_MONETARY=C.UTF-8 failed 
+4: Setting LC_TIME=C.UTF-8 failed 
+using C++ compiler: 'G__~1.EXE (GCC) 14.3.0'
+g++ -std=gnu++20  -I"C:/PROGRA~1/R/R-46~1.1/include" -DNDEBUG     -I"C:/Program Files/rtools45/x86_64-w64-mingw32.static.posix/include"      -O2 -Wall  -mfpmath=sse -msse2 -mstackrealign    -c two_prior.cpp -o two_prior.o
+g++ -std=gnu++20 -shared -s -static-libgcc -o two_prior.dll tmp.def two_prior.o -LC:/Program Files/rtools45/x86_64-w64-mingw32.static.posix/lib/x64 -LC:/Program Files/rtools45/x86_64-w64-mingw32.static.posix/lib -LC:/PROGRA~1/R/R-46~1.1/bin/x64 -lR
+HINT: nrow(X) = 200 >= 2 * ncol(X) = 16. Consider precomputing sufficient statistics with compute_suff_stat() and fitting with susie_ss() instead -- this avoids holding X in memory at every iteration and lets you reuse XtX across multiple y.
+HINT: nrow(X) = 200 >= 2 * ncol(X) = 16. Consider precomputing sufficient statistics with compute_suff_stat() and fitting with susie_ss() instead -- this avoids holding X in memory at every iteration and lets you reuse XtX across multiple y.
+HINT: nrow(X) = 200 >= 2 * ncol(X) = 16. Consider precomputing sufficient statistics with compute_suff_stat() and fitting with susie_ss() instead -- this avoids holding X in memory at every iteration and lets you reuse XtX across multiple y.
+HINT: nrow(X) = 200 >= 2 * ncol(X) = 16. Consider precomputing sufficient statistics with compute_suff_stat() and fitting with susie_ss() instead -- this avoids holding X in memory at every iteration and lets you reuse XtX across multiple y.
+HINT: nrow(X) = 250 >= 2 * ncol(X) = 6. Consider precomputing sufficient statistics with compute_suff_stat() and fitting with susie_ss() instead -- this avoids holding X in memory at every iteration and lets you reuse XtX across multiple y.
+HINT: nrow(X) = 250 >= 2 * ncol(X) = 6. Consider precomputing sufficient statistics with compute_suff_stat() and fitting with susie_ss() instead -- this avoids holding X in memory at every iteration and lets you reuse XtX across multiple y.
+PASS: original-grid numerical equivalence, 25-point mass split, wide warm starts and exact Gaussian integration.

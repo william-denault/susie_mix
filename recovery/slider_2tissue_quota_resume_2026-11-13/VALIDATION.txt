@@ -1,0 +1,46 @@
+Local verification, 2026-11-13
+
+Python 3.12.14 / R 4.6.1 on Windows; production scripts target RCC Python 3.6.
+18 quota/recovery tests passed in tests/test_recovery.py.
+The concurrent-cleanup regression suite: 16 passed, 1 symlink-creation test
+skipped because the sandbox lacks that permission. Actual R checkpoint checks
+ran on the synthetic 18,263-row index, including negative dependency tests.
+
+Quota/recovery checks exercised:
+- Correct group selection and arithmetic for the supplied quota report.
+- Low headroom refuses initial restart; malformed/failed ongoing quota checks
+  defer fitting without raising the workflow ERROR marker.
+- Ongoing quota reports are cached; the controller successor is preserved
+  before a low-quota deferral, with no evaluation or fitting started.
+- The extra attempt is limited to one exact evaluation/input and gene, with
+  unrelated genes still limited to three attempts; altered policies fail.
+- Other explicit worker failures are not relabelled as quota failures.
+- Saved valid output receipts and warm starts are reused and unchanged.
+- Corrupted saved outputs prevent repair.
+- Repair installation and rerunning an interrupted installation are tested;
+  state/configuration/prior/evaluation histories are byte-identical afterward.
+- A completed repair is not submitted twice.
+- The launcher does not submit any repair job until the old planning job is
+  completed successfully. Failed plans block it. An ambiguous sbatch timeout
+  keeps its pending marker and is never blindly resubmitted.
+- Active experiment jobs block repair installation.
+- Cleanup only permits exact two-tissue job names, script paths and working
+  directory. Wrong-name, wrong-directory and wrong-command jobs are rejected.
+- The existing cleanup's archive integrity, changed-file protection, 5,007-file
+  SQLite transaction boundary, partial unlink recovery, protected iterations
+  and preservation of every directory continue to pass.
+
+Packaging checks verify LF-only text, Python 3.6 grammar, ZIP integrity and
+every payload SHA256. The cleanup archive manifest/identity format is unchanged.
+
+No live RCC jobs or fitted data were accessed from this computer. Slurm/quota
+responses and Linux locks were mocked in the recovery tests; GPFS and actual
+Linux locking were not tested locally. The repair performs its actual checks
+on RCC and stops on differences. Tests require the original repository bundle
+fixtures; they are not invoked as part of the production repair job.
+
+No R fitting or SQUAREM numerical source is changed: engine.R, fitter.R,
+two_prior.cpp, experiment.py and batch_experiment.py retain their original
+hashes. run.py changes are limited to the bounded retry allowance, quota
+deferral and its status message. The supplied quota report is lagged; the
+headroom reserve cannot prevent another group member rapidly filling quota.

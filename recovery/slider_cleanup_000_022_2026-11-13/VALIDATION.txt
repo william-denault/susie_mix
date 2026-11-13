@@ -1,0 +1,45 @@
+Local validation, 2026-11-13
+
+Environment: Windows, Python 3.12.14, R 4.6.1.
+tests/test_cleanup.py: 17 tests discovered; 16 passed, 1 skipped.
+The skipped test requires permission to create a filesystem symlink, which
+the local sandbox does not grant. Symlink/path guards are implemented;
+path-traversal rejection was tested. No RCC analysis files were changed.
+
+Verified on synthetic temporary projects:
+- Scope includes only the allowlisted file families in iterations 000--022.
+- 023, 024, 025 and later, results/results_em/results_slide, scripts/job,
+  unknown files, prior histories, counts and commit/input metadata are kept.
+- Worker logs outside iterations require a matching saved job registration
+  associated with a committed stage in 000--022. Registration files stay.
+- Archive bytes round-trip exactly, and every directory remains.
+- Corrupted archive content and changed source files are rejected.
+- Simulated interruption after 1,000 unlinks, plus one unjournaled unlink,
+  resumes with archive re-verification and no lost file content.
+- 5,007 files cross SQLite archive/unlink transaction boundaries correctly.
+- Reopening SQLite leaves the plan fingerprint unchanged.
+- Active jobs, malformed queue output and a queue timeout fail closed.
+- Modified runtime code, pending submissions and changed metadata are rejected.
+- A false completion marker cannot produce a successful final report.
+- End-to-end plan/apply and repeated apply preserve all nonselected files.
+- Actual R checkpoint inspection handles an 18,263-row synthetic warm-start
+  index; missing fits or references into 000--022 abort. The fixture reuses
+  small dummy payloads; this is not a production-fitting benchmark.
+
+The three runtime hashes in the submitted RCC audit were independently
+matched to the locally inspected deployed runtime sources. No numerical
+fitting/model implementation is changed by this maintenance bundle.
+
+Packaging: build_bundle.py verifies Python 3.6 grammar, LF-only files,
+ZIP integrity and every member's SHA256 against the bundled SHA256SUMS.
+The production cleanup CLI uses Python 3.6-compatible standard-library APIs.
+The local builder itself uses modern Python's AST compatibility check.
+
+Limits: no direct RCC access. Slurm responses were mocked in local tests;
+Linux flock and GPFS behavior were not exercised here. Local Bash could not
+start under the Windows sandbox; launchers were reviewed as text. RCC plan
+performs the real code/version, frozen-input, queue and R checkpoint checks.
+Apply repeats the dependency checks and verifies all archived bytes on RCC.
+RDS warm-start integrity is checked for file presence and dependency location,
+not by reading/checksumming terabytes of current fitted results. Those files
+are excluded from cleanup; the existing worker validation remains unchanged.

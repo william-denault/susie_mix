@@ -1,0 +1,63 @@
+test_bound_check_only_within_batch (test_batch.BatchTests.test_bound_check_only_within_batch) ... ok
+test_final_refit_keeps_prior_and_is_not_convergence (test_batch.BatchTests.test_final_refit_keeps_prior_and_is_not_convergence) ... ok
+test_fixed_batch_rho_replay_roundrobin_and_pass_coverage (test_batch.BatchTests.test_fixed_batch_rho_replay_roundrobin_and_pass_coverage) ... ok
+test_real_cohorts_61_balanced_and_complete (test_batch.BatchTests.test_real_cohorts_61_balanced_and_complete) ... ok
+test_rejected_proposal_uses_saved_fallback (test_batch.BatchTests.test_rejected_proposal_uses_saved_fallback) ... ok
+test_shipped_schedule_matches_the_example (test_batch.BatchTests.test_shipped_schedule_matches_the_example) ... ok
+test_undamped_stationary_batches_do_not_stop_the_run_early (test_batch.BatchTests.test_undamped_stationary_batches_do_not_stop_the_run_early) ... ok
+test_upgrade_boundary_and_schedule_survive_replay_and_pass_rollover (test_batch.BatchTests.test_upgrade_boundary_and_schedule_survive_replay_and_pass_rollover) ... ok
+test_wrong_batch_rho_and_foreign_aggregate_rejected (test_batch.BatchTests.test_wrong_batch_rho_and_foreign_aggregate_rejected) ... ok
+Temporarily held pending controller 12; every gene job continues.
+Waiting for already-submitted gene jobs/current controller to finish; no jobs cancelled.
+test_gate_holds_controller_drains_then_installs_without_cancelling (test_gate.GateTests.test_gate_holds_controller_drains_then_installs_without_cancelling) ... ok
+test_identity_rejects_gene_jobs_and_other_projects (test_gate.GateTests.test_identity_rejects_gene_jobs_and_other_projects) ... ok
+test_recovery_replays_install_before_release (test_gate.GateTests.test_recovery_replays_install_before_release) ... ok
+test_active_workers_or_error_block_conversion (test_migration.MigrationTests.test_active_workers_or_error_block_conversion) ... ok
+test_altered_frozen_config_rejected (test_migration.MigrationTests.test_altered_frozen_config_rejected) ... ok
+test_between_e0_e1_is_still_one_started_update (test_migration.MigrationTests.test_between_e0_e1_is_still_one_started_update) ... ok
+test_changed_state_during_transaction_is_not_overwritten (test_migration.MigrationTests.test_changed_state_during_transaction_is_not_overwritten) ... ok
+Blood: scheduled damping from update 1 (pass 1, batch 1); started update preserved: None.
+Kidney_A: scheduled damping from update 2 (pass 1, batch 2); started update preserved: 1.
+Kidney_B: scheduled damping from update 1 (pass 1, batch 1); started update preserved: None.
+Muscle: scheduled damping from update 1 (pass 1, batch 1); started update preserved: None.
+Scheduled damping installed. Fitted state, inputs, results, batch assignments and prior history unchanged.
+Blood: scheduled damping from update 1 (pass 1, batch 1); started update preserved: None.
+Kidney_A: scheduled damping from update 2 (pass 1, batch 2); started update preserved: 1.
+Kidney_B: scheduled damping from update 1 (pass 1, batch 1); started update preserved: None.
+Muscle: scheduled damping from update 1 (pass 1, batch 1); started update preserved: None.
+Scheduled damping installed. Fitted state, inputs, results, batch assignments and prior history unchanged.
+test_conversion_after_code_swap_interruption_rolls_forward (test_migration.MigrationTests.test_conversion_after_code_swap_interruption_rolls_forward) ... ok
+Blood: scheduled damping from update 1 (pass 1, batch 1); started update preserved: None.
+Kidney_A: scheduled damping from update 2 (pass 1, batch 2); started update preserved: 1.
+Kidney_B: scheduled damping from update 1 (pass 1, batch 1); started update preserved: None.
+Muscle: scheduled damping from update 1 (pass 1, batch 1); started update preserved: None.
+Scheduled damping installed. Fitted state, inputs, results, batch assignments and prior history unchanged.
+test_interrupted_config_write_recovers_frozen_checksum (test_migration.MigrationTests.test_interrupted_config_write_recovers_frozen_checksum) ... ok
+test_legacy_started_evaluation_commits_then_switches (test_migration.MigrationTests.test_legacy_started_evaluation_commits_then_switches) ... ok
+test_no_remaining_batch_budget_rejected (test_migration.MigrationTests.test_no_remaining_batch_budget_rejected) ... ok
+test_pending_trial_is_preserved (test_migration.MigrationTests.test_pending_trial_is_preserved) ... ok
+test_started_e0_keeps_rho_one_new_arms_start_at_quarter (test_migration.MigrationTests.test_started_e0_keeps_rho_one_new_arms_start_at_quarter) ... ok
+test_unstarted_update_can_switch_immediately (test_migration.MigrationTests.test_unstarted_update_can_switch_immediately) ... ok
+test_control_enables_wait_and_restores_context_even_on_error (test_queue_retry.QueueTests.test_control_enables_wait_and_restores_context_even_on_error) ... ok
+test_controller_waits_through_long_outage_at_same_operation (test_queue_retry.QueueTests.test_controller_waits_through_long_outage_at_same_operation) ... ok
+test_interactive_outage_has_bounded_wait (test_queue_retry.QueueTests.test_interactive_outage_has_bounded_wait) ... ok
+test_known_transient_failures_retry (test_queue_retry.QueueTests.test_known_transient_failures_retry) ... ok
+test_permanent_or_malformed_response_stops (test_queue_retry.QueueTests.test_permanent_or_malformed_response_stops) ... ok
+test_timeout_retries_actual_queue_read_not_empty_snapshot (test_queue_retry.QueueTests.test_timeout_retries_actual_queue_read_not_empty_snapshot) ... ok
+test_cleanup_preserves_current_warm_and_histories (test_runner.RunnerTests.test_cleanup_preserves_current_warm_and_histories) ... ok
+test_cleanup_refuses_redirected_evaluation_directory (test_runner.RunnerTests.test_cleanup_refuses_redirected_evaluation_directory) ... ok
+test_cleanup_retains_each_gene_warm_start_across_batches (test_runner.RunnerTests.test_cleanup_retains_each_gene_warm_start_across_batches) ... ok
+test_cleanup_unknown_file_not_deleted (test_runner.RunnerTests.test_cleanup_unknown_file_not_deleted) ... ok
+test_controller_reserves_successor_before_expensive_work (test_runner.RunnerTests.test_controller_reserves_successor_before_expensive_work) ... ok
+test_current_stage_only_task_lookup (test_runner.RunnerTests.test_current_stage_only_task_lookup) ... ok
+test_initial_prior_is_in_published_history (test_runner.RunnerTests.test_initial_prior_is_in_published_history) ... ok
+test_receipt_foreign_input_rejected (test_runner.RunnerTests.test_receipt_foreign_input_rejected) ... ok
+test_receipt_t_f_strings_and_modified_result (test_runner.RunnerTests.test_receipt_t_f_strings_and_modified_result) ... ok
+test_unknown_array_is_not_resubmitted (test_runner.RunnerTests.test_unknown_array_is_not_resubmitted) ... ok
+eval_1: 0/400 validated; 0 active
+test_worker_capacity_counts_held_old_and_successor (test_runner.RunnerTests.test_worker_capacity_counts_held_old_and_successor) ... ok
+
+----------------------------------------------------------------------
+Ran 40 tests in 3.221s
+
+OK
