@@ -1,101 +1,109 @@
-SQUAREM and minibatch experiments
-===============================
+SQUAREM and online-EM experiments
+================================
 
-Open either R script below directly in RStudio and click Source.
-The simulation settings are already filled in. Edit SETTINGS only if desired.
-The .Rproj file is optional, for opening the whole folder as an RStudio project.
-Each example is a single script. Neither script needs to source the other.
-Plots appear in the Plots pane and are saved to the example's results folder.
-Included slider results are from the earlier 50-gene run. Source regenerates
-them with the current settings; rerunning overwrites that example's
-results only. The original project and its scientific analysis are untouched.
+Open 02_slider_prior/compare_slider_em_squarem.R in RStudio and click Source.
+It is one self-contained R script. SETTINGS at the top already contains the
+requested design. Your existing susieRSlidePrior >= 0.3.0 package is required.
+No additional packages need installing for online EM or the plots.
 
-01_gaussian_mixture/compare_squarem_minibatch.R
-  The previous five-component Gaussian-mixture example, using only base R.
-  Compares full-data SQUAREM with the experimental damped minibatch adaptation.
-  Default: 20,000 observations, minibatches of 1,000.
+The new comparison
+  100 genes; 100 SNPs per gene; 500 individuals; 20% total PVE per gene.
+  Four distinct causal SNPs per gene, with independently sampled slider values.
+  Original 17-point grid: seq(-1, 1, length.out=17).
+  Original coding: x + delta * I(x == 1).
 
-02_slider_prior/compare_slider_em_squarem.R
-  New genetic simulation comparing ordinary outer EM with safeguarded SQUAREM
-  for the SAME 17 slider-prior probabilities shared across all genes.
-  Requires the original susieRSlidePrior >= 0.3.0 package already used by the
-  tissue-specific EM workflow. It does not require the SQUAREM R package.
-  If the slider package is outside RStudio's library paths, set extra_library
-  in SETTINGS to the directory containing the susieRSlidePrior package folder.
-  Default workers=4 uses base R's parallel package to fit independent genes.
-  Set workers=1 for sequential execution. Worker processes are closed at the
-  end of the run (including on error); no external parallel package is needed.
+  TRUE PRIOR: probability exactly 0.50 at delta=0. For nonzero points the other
+  0.50 is distributed proportionally to 1-abs(delta), symmetrically. These
+  triangular tails reach zero at delta=-1 and +1. The observed frequencies in
+  the 400 simulated causal effects fluctuate around this generating prior;
+  both the true probabilities and realized frequencies are saved and plotted.
 
-  Generating model:
-    - 100 independently simulated genes;
-    - 500 individuals and 100 SNPs per gene;
-    - independent HWE SNPs with generating MAFs from 0.20 to 0.45;
-    - genotype-class counts conditioned to be at least 5;
-    - 4 distinct causal SNPs: 2 additive, 1 dominant, 1 partial recessive;
-    - original coding x + delta * I(x == 1);
-    - deltas 0, 0, 1, -0.5;
-    - true prior: 0.50 at delta=0, 0.25 at delta=1, 0.25 at delta=-0.5;
-    - original grid seq(-1, 1, length.out=17), including the point at zero;
-    - 20% TOTAL target PVE per gene, not per SNP.
+  START 1, uniform: 1/17 at every point.
+  START 2, step: total 0.50 uniformly across [-0.5,0.5], INCLUDING both boundaries;
+  total 0.25 across delta < -0.5; and total 0.25 across delta > 0.5.
+  There are nine central points (each 0.50/9) and four on each side (each 0.25/4).
+  This requested start is close to uniform. It does not put probability 0.5
+  at zero: the 0.5 atom belongs to the TRUE prior, not to either initialization.
 
-  The four standardized causal predictors have equal individual signal
-  variances. Their combined signal is rescaled to sample variance 0.20, and
-  independent Gaussian noise has theoretical variance 0.80. Sample covariances
-  mean the four individual variances do not sum exactly to 0.20. Sample noise
-  and phenotype variances vary; gene_summary.csv reports these quantities.
+  EM, SQUAREM and online EM are EACH run from BOTH starts: six fits in total.
+  All six use exactly the same simulated genes and the same frozen, shared
+  gene-level initialization. The two online runs also use identical sampled
+  batches, controlled by online_seed.
 
-  Fitting model:
-    All 100 raw SNPs are supplied to susieRSlidePrior::susie. Causal identities,
-    generating deltas and true prior weights are never supplied to the fitter.
-    The small default uses L=4 (the known effect count). Set fit_L=10 to use the
-    original tissue EM's upper bound. Gaussian coefficient variances and the
-    residual variance are estimated within each gene; standardize=FALSE and
-    estimate_prior_method="EM" match the original slider-prior EM workflow.
-    That inner EM setting estimates Gaussian variances, not slider weights.
+Online EM and comparison accounting
+  Minibatches contain genes: online_batch_size=10 by default.
+  Each sampled gene is fitted at the current slider prior. The algorithm
+  averages unnormalized posterior counts per gene using
+    s_new = (1-rho) * s_old + rho * batch_counts / batch_size
+  and sets the new prior to s_new / sum(s_new).
+  The learning rate decreases with the batch-update index; rho0, offset and
+  decay are editable in SETTINGS. Batch-normalized prior vectors are not
+  averaged, because batches can contain different active posterior mass.
 
-    The outer M-step sums delta_prior_counts across all active effects and all
-    genes, then normalizes. There is no credible-set filter or pseudocount.
-    Forced-additive SNPs, null columns and zero-variance effects are excluded
-    from those counts, matching the original implementation.
+  The unchanged full-data EM update normalizes pooled delta_prior_counts.
+  SQUAREM accelerates that map with feasibility and ELBO safeguards.
+  Forced-additive SNPs, null columns and V=0 effects supply no slider counts.
+  There is no credible-set filtering or pseudocount. Gaussian prior variances
+  and residual variance are estimated inside each gene as in the original EM.
+  These are variational gene fits: the objective is a sum of gene ELBOs, not
+  exact marginal likelihood. Online updates need not increase it monotonically.
 
-  Comparing optimizers:
-    Both methods start at a uniform prior. Gene-level fits at that uniform
-    prior provide a shared, FROZEN initialization for every subsequent call.
-    This differs from sequentially updating warm starts in the production EM:
-    it makes the prior-to-posterior-count map deterministic for SQUAREM.
-    Inner fits are reoptimized at every trial prior, using the original 1e-5
-    ELBO tolerance and an extended 2,000-iteration limit for weak effects.
-    Negative extrapolated probabilities cause backtracking, not clipping.
-    An extra EM step stabilizes accepted extrapolations. A check on the summed
-    gene ELBOs safeguards each accepted step, with an explicit numerical
-    tolerance. Nonconvex/finite-tolerance inner-fit stalls are reported.
+  max_evaluations=40 gives EACH run a maximum of 40*n_genes gene fits.
+  Online full-data monitoring and final scoring are INCLUDED in that budget.
+  Monitoring does not update the online sufficient statistics or select the
+  best iterate. Full-data ELBO and EM-map residuals are compared at diagnostics.
+  For EM/SQUAREM, all trial/backtracking/stabilization calls count toward work.
+  Common initialization and worker setup are reported separately.
+  status=evaluation_budget is not a convergence claim. Raise max_evaluations
+  for a longer run. The two starts add comparisons, so six fits take longer
+  than the previous two-method experiment.
 
-    The objective is a variational ELBO, NOT exact marginal log likelihood.
-    Both methods have the same small default budget of 40 full passes over the
-    genes. ALL trial/backtracking/stabilization fits count toward that budget.
-    Shared preparation and parallel-worker setup are reported separately. No minibatch
-    optimizer is applied to the genetic example; the previous Gaussian example
-    contains the requested full/minibatch comparison.
-    status=evaluation_budget means the fit has not met prior_tol; increase
-    max_evaluations (e.g., to 120 or more) for a longer run. Do not compare runtime alone if fit quality or
-    convergence differs. With a finite number of genes, adjacent slider weights can be
-    difficult to distinguish and estimated weights need not equal the truth.
+Running and viewing
+  Click Source in RStudio. Four local R workers are started and closed
+  automatically; set workers=1 for sequential execution.
+  Results go to results_triangular_online beside the script (or under getwd()
+  when you paste and run the code directly). Previous results are preserved.
+  The previous two-method script is archived under
+  02_slider_prior/archive/before_triangular_online/.
 
-  Outputs in 02_slider_prior/results:
-    comparison.png       prior estimates and objective/convergence curves
-    priors.csv           truth, EM and SQUAREM on the 17-point grid
-    summary.csv          runtime, work, ELBO and convergence status
-    history.csv          objective/residual history of accepted iterates
-    weight_history.csv   all 17 weights at each recorded iterate
-    causal_snps.csv       generating SNP identities, deltas and coefficients
-    gene_summary.csv     genetic, noise and phenotype variance diagnostics
-    simulated_genes.rds  raw genotype/phenotype data and generating metadata
-    comparison.rds       all comparison results and settings
-    em_fit.rds, squarem_fit.rds   individual optimizer results
-    sessionInfo.txt      R and package versions used
+  comparison.png: starting priors, fitted priors by start, and objective curves.
+  convergence.png: objective versus work/time, full-data residual, and L1 error.
+  To redraw in RStudio without refitting:
+    plot_slider_comparison(slider_comparison)
+    plot_slider_comparison(slider_comparison, view="convergence")
+  The script attempts on-screen plotting and always saves both PNGs.
 
-  Validation (optional, from the experiments project directory):
-    source("02_slider_prior/tests/test_slider_experiment.R")
-  Tests check known SQUAREM fixed points, simulation dimensions and PVE,
-  agreement with the joint slider posterior, deterministic repeated calls,
-  normalized probabilities, objective safeguards and evaluation accounting.
+  prior_definitions.csv stores true, realized and both starting priors.
+  priors.csv stores all six final probability vectors.
+  summary.csv, history.csv and weight_history.csv compare methods and starts.
+  online_batches.csv records both paired batch sequences and learning rates.
+  causal_snps.csv and gene_summary.csv describe the generated data and PVE.
+  simulated_genes.rds and comparison.rds retain data, configuration and results.
+  Individual *_fit.rds files checkpoint each completed method/start combination.
+
+Simulation details
+  SNPs are independent HWE hard calls with generating MAFs from 0.20 to 0.45,
+  conditioned on at least five observations in every genotype class.
+  Causal predictors have equal individual signal variances. Their combined
+  signal is rescaled to variance 0.20 and independent noise has theoretical
+  variance 0.80. Sample noise/phenotype variance varies; total PVE is not 20%
+  per SNP. The default fit_L=4 uses the known number of effects in this small
+  experiment; change it to 10 for the production EM's upper bound.
+  All 100 SNPs are fitted. Causal identities and true prior weights are never
+  supplied to the fitter or used to select fitted parameters.
+
+Validation
+  Optional checks: source("02_slider_prior/tests/test_slider_experiment.R").
+  Tests cover prior masses and boundaries, stochastic count averaging, paired
+  batches, monitoring isolation, exact SQUAREM fixed points, work accounting,
+  real serial/parallel gene subsets, and all six method/start combinations.
+  validation_100genes contains a separate short 10-pass check on 100 genes;
+  this is a validation run, not a converged estimate or the default 40-pass run.
+
+Previous Gaussian-mixture example
+  01_gaussian_mixture/compare_squarem_minibatch.R is unchanged. Open it and click
+  Source for the original full-data versus minibatch SQUAREM mixture comparison.
+
+References
+  SQUAREM: https://www.jstatsoft.org/article/view/v092i07
+  Online EM: https://arxiv.org/abs/0712.4273

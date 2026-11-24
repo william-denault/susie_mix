@@ -1,0 +1,102 @@
+% Closing proposal: insert before the first \end{document} in the supplied deck.
+% Uses the deck's existing \mathslidelayout, \hf, \vy and \susie macros.
+% Implementation checked against the native L=1 susie_fit.R and l1_core.R.
+% These are plug-in likelihoods: nuisance variances stay frozen during mixsqp.
+
+\begin{frame}{A fallback: learn a starting prior with $L=1$}
+\mathslidelayout
+If learning the prior with the full model remains too slow,
+use a simpler model to construct an initialization.
+
+\medskip
+For one tissue, let $g$ index genes and $j$ index their candidate SNPs:
+\begin{align*}
+ \vy_g &= \mathbf z_{gJ_g,\delta_g}\beta_g+\boldsymbol\epsilon_g,\\
+ \beta_g&\sim\mathcal N(0,V_g),
+ &\boldsymbol\epsilon_g&\sim\mathcal N(0,\sigma_g^2I),\\
+ \Pr(J_g=j)&=a_{gj},
+ &\Pr(\delta_g=d_k)&=w_k.
+\end{align*}
+Here $\mathbf z_{gj,d_k}$ is the centered slider coding of SNP $j$.
+We use $a_{gj}=1/p_g$ and $K=17$ slider values.
+
+\medskip
+\hf{One candidate effect per gene, with uncertainty over its SNP and coding.}
+\end{frame}
+
+
+\begin{frame}{A likelihood row for each gene}
+\mathslidelayout
+\textbf{First fit the nuisance parameters.}
+Run \susie slider with $L=1$ and $w_k^{(0)}=1/K$ to convergence.
+Then freeze each gene's estimates $(\widehat\sigma_g^2,\widehat V_g)$.
+
+\medskip
+Integrating out the effect size gives
+\[
+ m_{gjk}
+ =\mathcal N_{n_g}\!\left(
+   \vy_g;\mathbf 0,
+   \widehat\sigma_g^2I+
+   \widehat V_g\,\mathbf z_{gj,d_k}\mathbf z_{gj,d_k}^{\mathsf T}
+ \right).
+\]
+Average over the unknown causal SNP using its \textbf{prior} weights:
+\[
+ \boxed{L_{gk}=\sum_{j=1}^{p_g}a_{gj}m_{gjk}}.
+\]
+Each gene supplies one row of $K=17$ likelihoods.
+All candidate SNPs contribute, so we retain SNP uncertainty.
+\end{frame}
+
+
+\begin{frame}{One \texttt{mixsqp} problem per tissue}
+\mathslidelayout
+With the nuisance estimates fixed, the gene likelihood is
+\[
+ p(\vy_g\mid\mathbf w,\widehat\sigma_g^2,\widehat V_g)
+ =\sum_{k=1}^K w_kL_{gk}.
+\]
+Estimate the shared slider prior across genes:
+\[
+ \boxed{
+ \widehat{\mathbf w}
+ =\underset{\substack{w_k\geq0\\\sum_k w_k=1}}
+   {\operatorname{arg\,max}}
+ \sum_{g=1}^{G}\log\!\left(\sum_{k=1}^{K}w_kL_{gk}\right)
+ }.
+\]
+This objective is \hf{concave in $\mathbf w$} for the fixed matrix
+$\mathbf L\in\mathbb R_+^{G\times17}$.
+
+\medskip
+\texttt{mixsqp} fits the weights directly from this matrix,
+without further regression fits.
+
+% Each row is a gene. Positive row rescaling leaves the optimum unchanged.
+\end{frame}
+
+
+\begin{frame}{A starting point for the full slider model}
+\mathslidelayout
+Use the estimated weights to initialize the full $L=10$ model.
+A uniform blend keeps every grid point available to EM:
+\[
+ \boxed{w_k^{\mathrm{start}}
+   =(1-\lambda)\widehat w_k+\frac{\lambda}{K}},
+ \qquad \sum_k w_k^{\mathrm{start}}=1.
+\]
+With $\lambda=0.20$ and $K=17$, every point receives at least
+$1/85\approx1.18\%$ prior mass.
+
+\medskip
+
+\textbf{What this proposal approximates}
+\begin{itemize}
+ \item $L=1$ simplifies genes with multiple association signals.
+ \item The variance estimates stay fixed while learning $\mathbf w$.
+\end{itemize}
+{\footnotesize
+Association filtering makes this an estimate for the selected genes.
+}
+\end{frame}

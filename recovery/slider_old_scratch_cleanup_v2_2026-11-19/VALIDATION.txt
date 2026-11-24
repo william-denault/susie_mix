@@ -1,0 +1,34 @@
+2026-11-19 local validation, version 2
+
+Shell: Rtools Bash syntax check passed (bash -n).
+Python: 3.13.9; production source uses Python 3.6-compatible syntax/APIs.
+R: base R 4.6.1; no additional R packages required by the embedded checker.
+
+14 unittest cases: 13 passed, 1 skipped.
+The skipped case requires creating an actual symlink, which this Windows
+account cannot do. A separate mocked junction/component rejection case passed.
+
+Verified using disposable fixtures inside the repository's tmp directory:
+- Only the three named scratch families in iterations 001..023 are removed.
+- Iteration 000 and iterations >=024, all directories, priors, saved fits,
+  recovery/parallel files, batch histories/inputs/commits/attempts, workflow
+  state, cached expression and a native L=1 checkpoint remain unchanged.
+- Preview does not unlink files; unrelated filenames in attempts are retained.
+- Missing/invalid retirement markers, traversal, changed files and changed
+  restart metadata block removal.
+- Interrupted cleanup can inventory remaining files and finish on rerun.
+- Active/pending non-held slider jobs and malformed queue output are refused;
+  a user-held old controller and unrelated L=1 jobs are allowed by queue logic.
+- The prior archive round-trips exactly and has a SHA-256 checksum.
+- A five-job queue modeled on the user's report permits active and pending
+  informed-prior jobs while the uniform-prior controller remains user-held.
+  Their full names in the test are synthetic examples, not a live queue query.
+  Unknown informed IDs, active legacy/uniform jobs, a different source project
+  or an informed plan pointing into the old results tree are refused.
+- Actual Rscript reads a synthetic 18,263-row checkpoint with a prepared next
+  batch and validates it. A reference to an old iteration is refused; a missing
+  current fit is independently refused. Expected R failures are test assertions.
+
+No production files were inspected or removed by the tests. No live RCC run
+has been performed by the assistant. POSIX fcntl locking and Slurm are checked
+on Midway2 at runtime; this Windows test session does not emulate GPFS/Slurm.

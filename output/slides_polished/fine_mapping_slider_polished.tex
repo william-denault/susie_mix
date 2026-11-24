@@ -1,0 +1,840 @@
+% %\documentclass[handout]{beamer}
+% \documentclass[evncountsect]{beamer}
+% \usepackage{amsmath,algorithm,algorithmic,graphicx,amsfonts,amsthm,color,pgf,tikz,wrapfig,amsfonts,multicol,wasysym,animate}
+% \usepackage[absolute,overlay]{textpos}
+% \usetikzlibrary{arrows}
+% \beamertemplatenavigationsymbolsempty
+% \setbeamercovered{transparent = 0}
+% \useoutertheme[subsection=false]{miniframes}
+% \bibliographystyle{apalike}
+% \setlength{\fboxrule}{1pt}
+\documentclass[
+        %aspectratio=169,
+        professionalfont,
+        12pt,
+        default]{beamer}
+% available at https://github.com/matze/mtheme
+% should be found in /usr/share/texlive/texmf-dist/tex/latex/beamertheme-metropolis
+\beamertemplatenavigationsymbolsempty
+\setbeamercovered{transparent = 0}
+%\setbeamercovered{dynamic} % slightly displaying not highlight
+\useoutertheme[progressbar=frametitle]{metropolis}
+\usetheme{metropolis}
+
+\usepackage{mathpazo}
+\usepackage{longtable}
+\usepackage{amsmath,algorithm,graphicx,bm,amsfonts,amsthm,color,pgf,tikz,wrapfig,amsfonts,multicol,wasysym, animate}
+\usepackage[noend]{algpseudocode}
+
+% keep figure ratio
+\usepackage{graphicx,grffile}
+
+\usepackage{etoolbox}
+
+\AtBeginDocument{%
+  \letcs\oig{@orig\string\includegraphics}%
+  \renewcommand<>\includegraphics[2][]{%
+    \only#3{%
+      {\centering\oig[{#1}]{#2}\par}%
+    }%
+  }%
+}
+
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+
+%\setbeamertemplate{footline}[page number]
+
+%\setbeamercolor{structure}{fg=white!20!gray}
+
+%\mathversion{bold}
+\usepackage{amsmath, amssymb, cite, url}
+\usepackage{etex}
+
+\usepackage{color}
+
+\definecolor{ucMaroon}{RGB}{128,0,0}
+\definecolor{ucDarkGray}{RGB}{118,118,118}
+\definecolor{ucLightGray}{RGB}{214,214,206}
+\definecolor{ucRed}{RGB}{143,57,49}
+\definecolor{ucBlue}{RGB}{21,95,131}
+
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\newenvironment{Shaded}{}{}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{{#1}}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.56,0.13,0.00}{{#1}}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{{#1}}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{{#1}}}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{{#1}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.53,0.00,0.00}{{#1}}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{{#1}}}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{{#1}}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{{#1}}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{{#1}}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.73,0.40,0.53}{{#1}}}
+\newcommand{\ImportTok}[1]{{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textit{{#1}}}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.73,0.13,0.13}{\textit{{#1}}}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{{#1}}}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{{#1}}}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{{#1}}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.02,0.16,0.49}{{#1}}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.10,0.09,0.49}{{#1}}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{{#1}}}}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.40,0.40,0.40}{{#1}}}
+\newcommand{\BuiltInTok}[1]{{#1}}
+\newcommand{\ExtensionTok}[1]{{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.74,0.48,0.00}{{#1}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.49,0.56,0.16}{{#1}}}
+\newcommand{\RegionMarkerTok}[1]{{#1}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{{#1}}}}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{{#1}}}}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{{#1}}}}
+\newcommand{\NormalTok}[1]{{#1}}
+% Comment these out if you don't want a slide with just the
+% part/section/subsection/subsubsection title:
+% \AtBeginPart{\frame{\partpage}}
+% \AtBeginSection{\frame{\sectionpage}}
+% \AtBeginSubsection{\frame{\subsectionpage}}
+% \AtBeginSubsubsection{\frame{\subsubsectionpage}}
+\setlength{\parindent}{0pt}
+% \setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\emergencystretch}{3em}  % prevent overfull lines
+\setcounter{secnumdepth}{0}
+
+\graphicspath{ {figures/} }
+\newcommand{\hf}[1]{{\color{ucMaroon}\textbf{#1}}}
+\newcommand{\etal}{\textit{et al}. }
+\newcommand{\ie}{\textit{i}.\textit{e}., }
+\newcommand{\eg}{\textit{e}.\textit{g}. }
+\usepackage{xspace}
+% manuscript symbols
+
+\newcommand{\susie}{\textsl{SuSiE}\xspace}
+\newcommand{\mm}{\textsl{M\&M}\xspace}
+
+\def\bx{\bm x}
+\def\btheta{\bm \theta}
+\def\be{\bm e}
+\def\bs{\bm s}
+\def\U{\mathcal U}
+\def\SU{\mathcal SU}
+\def\SN{\mathcal SN}
+\def\G{\mathcal{G}}
+\def\Q{\mathcal{Q}}
+\def\L{\mathcal{L}}
+\def\C{\mathcal{C}}
+\def\iid{\sim^\text{\it iid}}
+
+\def\glhat{\hat{g}_{\l}}
+\def\gfhat{\hat{g}_{\f}}
+\def\l{\bm l}
+\def\f{\bm f}
+\def\h{\bm h}
+\def\p{p}
+\def\ash{{\it ash}}
+\def\flash{{\it flash}}
+\def\ERsq{\widebar{R^2}}
+\def\precij{\prec_{ij}}
+\def\E{\text{E}}
+\def\PIP{\text{PIP}}
+
+\def\Ef{\text{E}_{\qf}(f_j)}
+\def\Efsq{\text{E}_{\qf}(f^2_j)}
+\def\Efk{\text{E}_{\qf}f_{kj}}
+\def\Efksq{\text{E}_{\qf}(f^2_{kj})}
+\def\Efkdash{\text{E}_{\qf}f_{k'j}}
+
+\def\El{\text{E}_{\ql}(l_i)}
+\def\Elsq{\text{E}_{\ql}(l^2_i)}
+\def\Elk{\text{E}_{\ql}l_{ki}}
+\def\Elksq{\text{E}_{\ql}(l^2_{ki})}
+\def\Elkdash{\text{E}_{\ql}l_{k'i}}
+\def\gfk{g_{\f_k}}
+\def\glk{g_{\l_k}}
+\def\ghk{g_{\h_k}}
+
+\def\pve{\phi}
+
+
+\def\ebnm{\text{\it EBNM}}
+\def\ser{\text{\it SER}}
+\def\prec{\bm \prec}
+\def\T{\mathcal T}
+\def\iter{t}
+
+\def\Q{\mathcal Q}
+\def\G{\mathcal G}
+\def\g{\bm g}
+\def\q{{\bm q}}
+\def\vmu{\bm \mu}
+\def\vy{\bm y}
+\def\vz{\bm z}
+
+\def\vzeta{\bm \zeta}
+\def\my{\bm Y}
+\def\mv{\bm V}
+\def\mvi{\bm{V}^{-1}}
+\def\vx{\bm x}
+\def\vxt{\bm x^{\intercal}}
+\def\mx{\bm X}
+\def\mxtx{(\bm{X}^\intercal\bm{X})}
+\def\vb{\bm b}
+\def\vbh{\hat{\bm{b}}}
+\def\vbt{\bm b^\intercal}
+\def\vs{\bm s}
+\def\mb{\bm B}
+\def\mbb{\widebar{\bm{B}}}
+\def\mc{\bm C}
+\def\md{\bm D}
+\def\ms{\bm S}
+\def\msi{\bm S^{-1}}
+\def\me{\bm E}
+\def\mU{\bm U}
+\def\mr{\bm R}
+\def\mrb{\widebar{\bm{R}}}
+\def\vgamma{\bm \gamma}
+\def\vomega{\bm \omega}
+\def\vtheta{\bm \theta}
+\def\vpi{\bm \pi}
+\def\ve{\bm e}
+\def\vq{\bm q}
+\def\vg{\bm g}
+\def\vr{\bm r}
+\def\rv{\sigma^2} % residual variance
+\def\vrv{\bm \rv}
+\def\vmu{\bm \mu}
+\def\vsigma{\bm \sigma}
+\def\msigma{\bm \Sigma}
+\def\valpha{\bm \alpha}
+\def\Var{\text{Var}}
+
+\def\BF{\text{BF}}
+\def\tr{\text{tr}}
+\def\DKL{D_\text{KL}}
+\def\SEN{\text{\it SEN}}
+\def\SER{\text{SER}}
+\def\FSER{F^{\text{SER}}}
+\def\post{p_\text{post}}
+
+\def\er{\bar{\vr}_l}
+\def\ebl{\E_{q_l}[\vb_l]}
+\def\eb{\sum_l \ebl}
+
+
+% remove `Figure` prefix from caption
+\setbeamertemplate{caption}{\raggedright\insertcaption\par}
+
+
+\setbeamerfont{title}{size=\fontsize{18}{18}}
+\setbeamerfont{author}{size=\fontsize{11}{14}}
+\setbeamerfont{date}{size=\fontsize{11}{14}}
+\setbeamerfont{institute}{size=\fontsize{10}{12}\itshape}
+
+\title{Fine mapping with a slider}
+\author{Michaela Lukacova, Karl Tayeb,   Peter Carbonetto, Matthew Stephens, William Denault}
+\institute{Oslo Center for Biostatistics and Epidemiology and Integreate, UiO/OUS\\ Department of Human Genetics, The University of Chicago}
+\date{}
+
+\InputIfFileExists{macro.tex}{}{}
+% Fallbacks for the slider-model notation when macro.tex is absent.
+\providecommand{\ind}{\mathbf 1}
+\providecommand{\Normal}{\mathcal N}
+\providecommand{\mathslidelayout}{%
+  \small
+  \setlength{\parskip}{3pt}%
+  \setlength{\abovedisplayskip}{5pt}%
+  \setlength{\belowdisplayskip}{5pt}%
+  \setlength{\abovedisplayshortskip}{3pt}%
+  \setlength{\belowdisplayshortskip}{4pt}%
+  \setlength{\jot}{3pt}%
+  \setbeamerfont{itemize/enumerate body}{size=\small}%
+}
+
+% macro
+\def\BeginColumn#1{\begin{columns}\column{#1\textwidth}}
+\def\Column#1{\column{#1\textwidth}}
+\def\EndColumn{\end{columns}}
+\providecommand{\tightlist}{%
+    \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\begin{document}
+\frame{\titlepage}
+
+\begin{frame}{Outline}
+\tableofcontents
+\end{frame}
+
+\section{SuSiE in a nutshell}\label{introduction}
+  
+
+\begin{frame}[fragile]{Correlated variables, correlated association signals}
+ Due to a phenomenon called \hf{linkage disequilibrium} (LD) \\ \vspace{0.2cm} \includegraphics[width=0.8\textwidth]{F13} 
+\end{frame}
+
+\begin{frame}[fragile]{Bayesian Variable Selection Regression (BVSR)}
+\begin{align}
+    \vy_{n\times 1} = \mx_{n\times p} \vb_{p\times 1} + \ve_{n\times 1} \nonumber
+\end{align}
+\begin{itemize}
+    \item \textbf{Assumption}: $\vb$ is sparse
+    \item \textbf{Goal}: identify $\vb_{j\in \mathcal{C}} \ne 0$, when $\mx$ are very correlated
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{A simple approach: step-wise regression}
+\begin{block}{Forward selection algorithm}
+\begin{enumerate}
+\item For each SNP $j$ fit $\vy = \mx_j b_j + \ve$
+\item Select the best $j$ among these fits
+\item Form residuals $\vy' := \vy - \mx_j \hat{b}_j$ and repeat
+\end{enumerate}
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Criticism: too certain!}
+
+what if effect variables cannot be distinguished?
+
+\vspace{0.5cm}
+
+\includegraphics[width=0.8\textwidth]{F37}
+
+\end{frame}
+
+\begin{frame}[fragile]{To quantify uncertainty}
+\only<1> {
+\begin{block}{Bayesian forward selection algorithm}
+\begin{enumerate}
+\item For each SNP $j$ fit $\vy = \mx_j b_j + \ve$ get Bayes Factor $\text{BF}_j$
+\item Form weight for each SNP $w_j\propto \text{BF}_j$
+\item Form residuals $\vy' := \vy - \sum_jw_j\mx_j\hat{b}_j$ and repeat
+\end{enumerate}
+\end{block}
+}
+\only<2> {
+\vspace{0.5cm}
+
+\includegraphics[width=0.8\textwidth]{F26}
+
+}
+\end{frame}
+
+\begin{frame}[fragile]{Criticism: too greedy!}
+
+%Association contributed by effect variables should exceed that contributed by combinations of non-effect variables.
+%Effect variables are likely identifiable due to stronger evidence of joint association than other variable combinations.
+What if a bad decision was made early on?
+\vspace{0.5cm}
+
+\includegraphics[width=0.65\textwidth]{F14-1}
+\end{frame}
+
+\begin{frame}[fragile]{To account for greediness}
+\begin{block}{Iterative Bayesian Stepwise Selection algorithm}
+\begin{itemize}
+\item For each iteration $t$ 
+\begin{enumerate}
+\item For each SNP $j$ fit $\vy = \mx_j b^{(t)}_j + \ve$ get $\text{BF}^{(t)}_j$
+\item Form weight for each SNP $w^{(t)}_j\propto \text{BF}^{(t)}_j$
+\item Form residuals $\vy' := \vy - \sum_jw^{(t)}_j\mx_j\hat{b}^{(t)}_j$ and repeat
+\end{enumerate}
+\item Until converge 
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Does it work?}
+\only<1> {\includegraphics[width=\textwidth]{finemapping_demo_0}}
+\only<2> {\includegraphics[width=\textwidth]{finemapping_demo}}
+\end{frame}
+
+\begin{frame}[fragile]{How does it work?}
+  \animategraphics[loop,controls,width=\linewidth]{4}{demo/demo-}{0}{21}
+\end{frame}
+
+\begin{frame}[fragile]{What model does it fit?}
+\only<1-> {
+\vspace{0.2cm}
+\begin{block}{Sum of SIngle Effect (\susie) regression}
+\BeginColumn{0.45}
+    \begin{align}
+    \vy &= \mx\vb + \ve \nonumber \\ 
+    \vb &= \sum_{l=1}^L \vb_l \nonumber 
+    \end{align}
+\Column{0.55}
+\vspace{0.5cm}
+\includegraphics[width=\textwidth]{F30}
+\EndColumn
+\end{block}
+}
+\only<2-> {
+\vspace{0.3cm}
+\begin{block}{A variational approximation to posterior under \susie}
+    \begin{equation} \label{eqn:qfact}
+    q(\vb_1,\dots,\vb_L) = \prod_l q_l(\vb_l) \nonumber
+    \end{equation}
+    \vspace{-0.8cm}
+    \begin{itemize}
+    \item $\vb_1,\dots,\vb_L$ are treated as \hf{independent} {\it a posteriori}.
+    \item \hf{Do not} assume $q_l$ factorizes over the elements of $\vb_l$.   
+    \end{itemize}
+\end{block}
+}
+\end{frame}
+
+
+\begin{frame}[fragile]{\susie model, formal notation}
+
+\BeginColumn{.45}
+    ``single effect'': $\vb_l$'s 
+    \begin{align*} 
+    \vy &= \mx\vb + \ve  \\
+    \ve &\sim N(0,\rv I_n)  \\
+    \vb &= \sum_{l=1}^L \vb_l \\
+    \vb_l & = \vgamma_l \beta_l   \\
+    \vgamma_l & \sim \text{Mult}(1,\vpi) \\
+    \beta_l & \sim N(0,\rv_{0_l}) \\
+    \rv_{0_l} & \ge 0 
+    \end{align*}
+
+\Column{.55}
+\textbf{A mean-field approximation}
+    \begin{equation} \label{eqn:qfact}
+    q(\vb_1,\dots,\vb_L) = \prod_l q_l(\vb_l) \nonumber
+    \end{equation}
+
+
+\vspace{-0.2cm}
+
+\begin{itemize}
+\item $\vb_1,\dots,\vb_L$ are treated as \hf{independent} {\it a posteriori}.
+\item \hf{Do not} assume $q_l$ factorizes over the elements of $\vb_l$.   
+\end{itemize}
+\EndColumn
+\end{frame}
+
+\begin{frame}[fragile]{IBSS algorithm, formal notation}
+\begin{algorithm}[H]
+    \caption{Iterative Bayesian forward selection} \label{alg:ibss}
+    \begin{algorithmic}[1]
+    %\Procedure{}{}
+    \Require data $\vy$ and variable matrix $\mx$.
+    \Require Single Effect Regression: $\text{SER}(\vy,\mx) \rightarrow (\valpha,\vmu_1, \vsigma^2_1)$
+    %\While {$\epsilon > \text{tolerance}$}
+    \State Initialize $\valpha_l, \vmu_l, \bar{\vb}_l$ for $l=1,\dots,L$. 
+    \Repeat	
+	\For{$l$ in $1,\dots,L$}
+		\State $\vr_l \gets \vy - \sum_{l'\neq l} \mx \bar{\vb}_{l'}$ 
+        \State $(\valpha_l,\vmu_l,\vsigma^2_l) \gets \SER(\vr_l, \mx)$ 
+        \State $\bar{\vb}_l \gets \valpha_l \circ \vmu_l$ 
+    \EndFor
+    \Until{converged} \\
+    %\EndWhile
+    \Return $\valpha_1,\vmu_1,\dots,\valpha_L,\vmu_L$.
+    %\EndProcedure
+    \end{algorithmic}
+    \end{algorithm}
+\end{frame}
+
+\section{Why SuSiE?}
+
+\begin{frame}[fragile]{\susie for Bayesian variable selection regression}
+\begin{block}{Highlights of \susie as a BVSR method}
+\begin{itemize}
+\item The model yields a fast Variational Bayesian algorithm
+\begin{itemize}
+    \item that scales \hf{linearly} with number of causal variables
+\end{itemize}
+\item The algorithm naturally estimates signal-level uncertainty
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{BVSR is computationally challenging!}
+
+\begin{block}{Posterior inference (sampling) is not trivial}
+\begin{itemize}
+    \item MCMC: BIMBAM, Guan \& Stephens (2011)
+    \item Enumeration: CAVIAR, Hormozdiari \etal (2014)
+    \item Schochastic search: FINEMAP, Benner \etal (2016)
+    \item Deterministic approximation: DAP-G, Wen \etal (2016)
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{\susie is fast}
+Speed comparison (3 causal variables; unit: sec.)
+\begin{center}
+        \begin{tabular}{llll}
+        \hline
+        Method & Avg. & Min. & Max. \\
+        \hline
+        \susie$^\dagger$	& 0.64 &	0.34 &	2.28 \\
+        DAP-G$^\ddagger$	& 2.87 &	2.23 &	8.87 \\
+        FINEMAP	& 23.01 & 10.99 &	48.16 \\
+        CAVIAR & 2907.51 &	2637.34 & 3018.52 \\
+        \hline
+        \end{tabular}
+        \end{center}
+        
+        {\small $^\dagger$ An R implementation of \susie. Others are implemented in \texttt{C++}. $^\ddagger$ \susie and DAP-G are evaluated on individual level data.}
+\end{frame}
+
+\begin{frame}[fragile]{Limitation of conventional BVSR inference}
+
+\includegraphics[width=.5\textwidth]{F28}
+
+\begin{itemize}
+    \item There are 2 signals expected ($0.5\times 4$)
+    \item But \hf{which two?} Any two?
+    \item Can we do better than this?
+\end{itemize}
+{\includegraphics[width=0.4\textwidth]{F37}}
+\end{frame}
+
+\begin{frame}[fragile]{\susie inference has higher resolution}
+\includegraphics[width=0.9\textwidth]{F35-1}
+\end{frame}
+ 
+
+\section{Fine-mapping beyond additivity}
+\begin{frame}{Uncertainty in the genetic coding effect} 
+\only<1> {\includegraphics[width=\textwidth]{figures/coding.png} Figure from An Owner’s Guide to the Human Genome, by JK Pritchard}
+\only<2> {\includegraphics[width=\textwidth]{figures/additive_model.png}Figure from An Owner’s Guide to the Human Genome, by JK Pritchard}
+\only<3> {\includegraphics[width=\textwidth]{figures/different_model.png}}
+
+\end{frame}
+
+\begin{frame}{Unspoken assumption: assuming correct X matrix}
+    \only<1-> {
+\vspace{0.2cm}
+\begin{block}{Sum of SIngle Effect (\susie) regression}
+\BeginColumn{0.45}
+    \begin{align}
+    \vy &= \mx\vb + \ve \nonumber \\ 
+    \vb &= \sum_{l=1}^L \vb_l \nonumber 
+    \end{align}
+\Column{0.55}
+\vspace{0.5cm}
+\includegraphics[width=\textwidth]{F30}
+\EndColumn
+\end{block}
+}
+\end{frame}
+ 
+
+% Mathematical review:
+% Standard SuSiE component posterior conventions:
+% https://stephenslab.github.io/susieR/reference/susie.html
+% Slider formulas and collapsed prior counts cross-checked against
+% output/latex/susie_slide_prior_tissue_em.tex, especially its sections
+% "Closed-form single-effect updates" and "Tissue-level empirical Bayes".
+% The EM slides describe the unfiltered, unregularized batch update;
+% purity selection, online damping, or priors require their own updates.
+\begin{frame}{SuSiE-mix: a discrete coding model}
+\mathslidelayout
+Expand the design to include three genetic codings:
+\[
+ \mx_{\mathrm{mix}}
+   = (\mx_{\mathrm{add}},\mx_{\mathrm{rec}},\mx_{\mathrm{dom}}).
+\]
+\vspace{-0.5em}
+\begin{align*}
+ \vy &= \sum_\ell\mx_{J_\ell,C_\ell}\beta_\ell+\ve,
+ &\ve&\sim\mathcal N(0,\sigma^2 I_n),\\
+ \Pr(C_\ell=c)&=w_{tc},
+ &\Pr(J_\ell=j\mid C_\ell=c)&=a_{gjc},\\
+ \beta_\ell&\sim\mathcal N(0,V_\ell),
+ &V_\ell&\geq0.
+\end{align*}
+Here $c\in\{\mathrm{add},\mathrm{rec},\mathrm{dom}\}$;
+$\sum_cw_{tc}=1$ and $\sum_ja_{gjc}=1$.
+
+\medskip
+$a_{gjc}$ is the fixed SNP prior within coding $c$ for gene $g$;
+$w_{tc}$ is the coding prior learned for tissue $t$.
+
+\medskip
+GTEx application: 27 tissues and 18,263 autosomal genes.
+\end{frame}
+
+
+
+
+\begin{frame}{EM for SuSiE-mix: posterior counts}
+\mathslidelayout
+For one tissue, suppress $t$ and let $r$ index outer iterations.
+
+\textbf{E-step.} Fit each gene by IBSS with $\mathbf w^{(r)}$ fixed.
+For each component residual, the joint assignment probabilities are
+\[
+ q_{g\ell jc}^{(r)}
+ =\frac{a_{gjc}w_c^{(r)}\mathrm{BF}_{g\ell jc}}
+ {\displaystyle\sum_{i,h}a_{gih}w_h^{(r)}\mathrm{BF}_{g\ell ih}}.
+\]
+\textbf{M-step.} Pool expected counts over active components:
+\[
+ N_c=\sum_g\sum_{\ell\in\mathcal A_g}\sum_jq_{g\ell jc}^{(r)},
+ \qquad
+ \boxed{w_c^{(r+1)}=\frac{N_c}{\sum_h N_h}}.
+\]
+\vspace{-0.3em}
+{\footnotesize
+$\mathcal A_g$ contains components with $V_{g\ell}>0$.
+If the total count is zero, retain the previous weights.
+This display assumes no explicit null candidate.
+}
+
+\medskip
+\alert{Pool component assignment probabilities, not marginal SNP PIPs.}
+\end{frame}
+\begin{frame}{EM for SuSiE-mix: fit, update, refit}
+\mathslidelayout
+For each tissue, initialize positive weights and repeat:
+\begin{enumerate}
+ \item \textbf{Fit every gene} by IBSS with the current prior.
+ \item \textbf{Update all three weights} from pooled posterior counts.
+ \item \textbf{Refit}; monitor weight changes and the total ELBO.
+\end{enumerate}
+
+\medskip
+For multiple effects, this is \hf{variational EM}:
+IBSS updates the approximate posterior; the M-step updates the prior.
+
+\medskip
+{\footnotesize
+Exact coordinate updates increase the ELBO for a fixed model and
+gene set. Final fits must use the final prior.
+
+\medskip
+This analysis: about 500,000 fits per iteration,
+3,000--10,000 covariates per fit; approximately one day per iteration.
+}
+\end{frame}
+
+\begin{frame}{EM for SuSiE mix}
+\only<1>{ \includegraphics[width=\textwidth]{figures/EM_cv.png}}
+\only<2>{ \includegraphics[width=\textwidth]{figures/EM_res.png}}
+    \only<3>{ \includegraphics[width=.9\textwidth]{figures/ACKR1_Spleen_add_vs_mix.png}}
+    \only<4>{ \includegraphics[width=.9\textwidth]{figures/LHCGR_Adipose_Tissue_add1_mix2.png}}
+    \only<4>{ \includegraphics[width=.9\textwidth]{figures/C1GALT1_Thyroid_add1_mix2.png}}
+    
+\end{frame}
+ 
+\begin{frame}{Limits of the naive approach}
+\only<1>{ \includegraphics[width=.9\textwidth]{figures/AARD_Testis_add_vs_mix.png}}
+\only<2>{ \includegraphics[width=.9\textwidth]{figures/KCNMA1_Blood_add1_mix2.png}}
+\only<2>{ \includegraphics[width=.9\textwidth]{figures/ACP6_Blood_Vessel_add_vs_mix.png}}
+    
+\end{frame}
+\begin{frame}{Slider}
+    \only<1>{ \includegraphics[width=.9\textwidth]{figures/slider.png}}
+
+    \only<2>{
+    \begin{align*}
+y_i &= \alpha+\beta f_\delta(x_i)+\epsilon_i,
+    \label{eq:model}\\
+f_\delta(x) &= x+\delta\ind_{\{x=1\}}
+ =\begin{cases}
+ 0,&x=0,\\
+ 1+\delta,&x=1,\\
+ 2,&x=2,
+ \end{cases}
+    \label{eq:coding}\\
+\epsilon_i &\overset{\mathrm{iid}}{\sim} N (0,\sigma^2),
+ \qquad \beta\sim N(0,\sigma_0^2),
+    \label{eq:effect-prior}\\
+\Pr(\delta=d_k)&=w_k,\qquad k=1,\ldots,K,
+ \qquad w_k\geq0,\quad \sum_{k=1}^K w_k=1.
+    \label{eq:slider-prior}
+\end{align*}}
+\end{frame}
+
+
+\begin{frame}{Slider posterior: Gaussian update}
+\mathslidelayout
+For one single-effect update, use the partial residual
+\[
+ \vr_\ell=\vy_c-\sum_{b\ne\ell}\overline{\boldsymbol\eta}_b,
+ \qquad
+ \vr_\ell=\mathbf z_{jk}\beta_\ell+\ve.
+\]
+Here $\mathbf z_{jk}$ is the centered coding $f_{d_k}(\mathbf x_j)$,
+with a fixed scale for SNP $j$ across all $k$.
+Let $\beta_\ell\sim\mathcal N(0,V_\ell)$, $V_\ell>0$, and define
+\[
+ S_{jk}=\mathbf z_{jk}^{\mathsf T}\mathbf z_{jk},
+ \qquad T_{\ell jk}=\mathbf z_{jk}^{\mathsf T}\vr_\ell.
+\]
+\vspace{-0.6em}
+\begin{align*}
+ v_{\ell jk}&=\frac{V_\ell\sigma^2}{\sigma^2+V_\ell S_{jk}},
+ &m_{\ell jk}&=\frac{V_\ell T_{\ell jk}}{\sigma^2+V_\ell S_{jk}},\\[0.4em]
+ \log\mathrm{BF}_{\ell jk}
+ &=-\frac12\log\!\left(1+\frac{V_\ell S_{jk}}{\sigma^2}\right)
+   +\frac{m_{\ell jk}^{\,2}}{2v_{\ell jk}}.
+\end{align*}
+{\footnotesize BF compares with $\beta_\ell=0$ at fixed $\sigma^2$.}
+\end{frame}
+
+\begin{frame}{Slider posterior: SNP and coding}
+\mathslidelayout
+Let $a_j=\Pr(J_\ell=j)$ and
+$w_{jk}=\Pr(\delta_\ell=d_k\mid J_\ell=j)$,
+with $\sum_j a_j=1$ and $\sum_k w_{jk}=1$.
+\begin{align*}
+ \mathrm{BF}_{\ell j}
+   &=\sum_k w_{jk}\mathrm{BF}_{\ell jk},
+ &Z_\ell&=\sum_j a_j\mathrm{BF}_{\ell j},\\[0.5em]
+ \alpha_{\ell j}
+   &=\frac{a_j\mathrm{BF}_{\ell j}}{Z_\ell},
+ &\omega_{\ell jk}
+   &=\frac{w_{jk}\mathrm{BF}_{\ell jk}}{\mathrm{BF}_{\ell j}}.
+\end{align*}
+\vspace{-0.4em}
+\[
+ \boxed{\rho_{\ell jk}
+    =\alpha_{\ell j}\omega_{\ell jk}
+    =\frac{a_jw_{jk}\mathrm{BF}_{\ell jk}}{Z_\ell}}.
+\]
+\vspace{-0.4em}
+\noindent
+$\alpha$: SNP probability; $\omega$: coding given the SNP;
+$\rho$: joint SNP--coding probability.
+
+\medskip
+{\footnotesize
+Exact for the current single-effect residual; normalize with log-sum-exp.
+}
+\end{frame}
+
+\begin{frame}{Slider posterior: effects and fitted values}
+\mathslidelayout
+Within component $\ell$, retain the joint distribution:
+\[
+ q_\ell(J_\ell=j,\delta_\ell=d_k,\beta_\ell)
+ =\rho_{\ell jk}\,\mathcal N(\beta_\ell;m_{\ell jk},v_{\ell jk}).
+\]
+For $\alpha_{\ell j}>0$, the effect posterior given SNP $j$ is
+\[
+ q_\ell(\beta_\ell\mid J_\ell=j)
+   =\sum_k\omega_{\ell jk}\,
+      \mathcal N(\beta_\ell;m_{\ell jk},v_{\ell jk}).
+\]
+Its contribution to the fitted phenotype is
+\[
+ \boxed{\overline{\boldsymbol\eta}_\ell
+       =\sum_{j,k}\rho_{\ell jk}\,\mathbf z_{jk}m_{\ell jk}}.
+\]
+\vspace{-0.4em}
+IBSS uses this joint average in the next component's residual.
+
+\medskip
+{\footnotesize
+In $q=\prod_\ell q_\ell$, only components are independent.
+Within a component, SNP, coding and effect size remain dependent.
+}
+\end{frame}
+ 
+\begin{frame}{EM for the tissue-specific slider prior}
+\mathslidelayout
+For one tissue, learn $w_k=\Pr(\delta=d_k)$ on the 17-point grid.
+
+\textbf{E-step.} Fit all genes with $\mathbf w^{(r)}$ fixed.
+For free SNPs,
+\[
+ \rho_{g\ell jk}^{(r)}
+ =\frac{a_{gj}w_k^{(r)}\mathrm{BF}_{g\ell jk}}{Z_{g\ell}^{(r)}}.
+\]
+\textbf{M-step.} With the fitted posteriors fixed,
+\[
+ N_k=\sum_{(g,\ell,j)\in\mathcal E}\rho_{g\ell jk}^{(r)},
+ \qquad
+ \boxed{w_k^{(r+1)}=\frac{N_k}{\sum_h N_h}}.
+\]
+\vspace{-0.3em}
+Here $\mathcal E$ includes positive-variance components and all free,
+non-null SNPs, including those outside credible sets.
+
+{\footnotesize
+This maximizes $Q(\mathbf w)=\sum_kN_k\log w_k+\mathrm{constant}$
+over $w_k\geq0$, $\sum_kw_k=1$.
+}
+\end{frame}
+
+\begin{frame}{Slider EM: forced coding and null assignments}
+\mathslidelayout
+For a free SNP, use $w_{gjk}^{(r)}=w_k^{(r)}$.
+A forced-additive SNP uses $w_{gjk}^{(r)}=\ind\{d_k=0\}$,
+independently of the learned additive weight.
+
+\medskip
+With optional null prior mass $a_{g0}$, the normalizer is
+\[
+ Z_{g\ell}^{(r)}=a_{g0}
+  +\sum_{j,k}a_{gj}w_{gjk}^{(r)}\mathrm{BF}_{g\ell jk}.
+\]
+{\footnotesize
+The sum is over biological SNPs, with $a_{g0}+\sum_j a_{gj}=1$.
+Set $a_{g0}=0$ if no null candidate is included.
+}
+
+\medskip
+Forced and null assignments enter $Z$, but not the learning counts.
+Normalize once after pooling, without rescaling individual rows.
+If the total count is zero, keep the previous prior.
+\end{frame}
+
+\begin{frame}{Why weak signals can slow slider-prior EM}
+\mathslidelayout
+With little evidence about $\delta$, a component's posterior
+coding probabilities stay close to the current prior.
+
+\medskip
+Let $U,I$ denote uninformative and informative posterior-count mass.
+If
+\[
+ \mathbf N\approx
+ U\mathbf w^{(r)}+I\widehat{\mathbf w}_{\mathrm{inf}},
+\]
+then, for $U+I>0$,
+\[
+ \boxed{\mathbf w^{(r+1)}-\mathbf w^{(r)}
+ \approx\frac{I}{U+I}
+ \left(\widehat{\mathbf w}_{\mathrm{inf}}-\mathbf w^{(r)}\right)}.
+\]
+\vspace{-0.3em}
+\alert{Uninformative posterior mass reduces the size of the update.}
+
+{\footnotesize
+$\widehat{\mathbf w}_{\mathrm{inf}}$: normalized informative counts
+at the current E-step. If $I/(U+I)=0.1$, the update is reduced to
+about 10\%. This ratio is not the fraction of significant genes.
+}
+\end{frame}
+
+\end{document}
+
+\begin{frame}{Future}
+
+\begin{itemize}
+    \item Multi tissue slider
+    \begin{itemize}
+        \item When a gene is under non additive regulation in a given tissue it is often the case that in other tissue this gene is also under non additive regulation
+    \end{itemize}
+\end{itemize}
+    
+\end{frame}
+\end{document}

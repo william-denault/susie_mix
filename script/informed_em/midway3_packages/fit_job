@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+bundle=$1
+smoke_work=$2
+source_branch=$3
+smoke_r_module=$4
+trap 'rc=$?; if (( rc != 0 )); then printf "Gene task %s failed (exit %s); inspect logs/fit_*_%s.err and sacct.\n" "$SLURM_ARRAY_TASK_ID" "$rc" "$SLURM_ARRAY_TASK_ID" > "$smoke_work/fit_${SLURM_ARRAY_TASK_ID}_ERROR.txt"; fi' EXIT
+[[ ${SLURM_JOB_ACCOUNT:-} == pi-dfreedman && ${SLURM_JOB_PARTITION:-} == caslake ]]
+module load "$smoke_r_module"
+module load gsl
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1
+export OMP_THREAD_LIMIT=1 RCPP_PARALLEL_NUM_THREADS=1
+export R_LIBS="$smoke_work/r_library" R_LIBS_USER="$smoke_work/r_library"
+[[ -f "$smoke_work/PRIVATE_PACKAGES_PASS.txt" ]]
+Rscript --vanilla "$bundle/smoke.R" fit "$bundle" "$smoke_work" "$source_branch" "$SLURM_ARRAY_TASK_ID"

@@ -1,0 +1,47 @@
+L=1 slider initialization -- local validation, 2026-11-19
+
+Environment: Windows, R 4.6.1, data.table 1.18.4, mixsqp 0.3-54,
+ggplot2 4.0.3, Python 3.13.9. Cluster runtime targets the already-used
+R/4.2.0 module and Python >=3.6; the cached data.table version is checked.
+
+PASS: numerical model tests (tests/test_l1_core.R).
+- Analytic SNP/delta marginal likelihood matches explicit multivariate
+  Gaussian integration, including its normalizing constants.
+- Analytic nuisance-variance gradient matches finite differences.
+- Uniform-SNP likelihood averaging, duplicated-model invariance, frozen
+  variance export, and the explicit V=0 boundary are checked.
+- Fixed-variance likelihoods agree with the original scan implementation.
+- Twelve null/weak/strong examples pass variance fitting checks.
+- A strong-signal optimizer failure is rejected; a reported convergence
+  with an incorrect gradient is independently rejected.
+
+PASS: synthetic end-to-end three-gene workflow (tests/test_l1_workflow.R).
+- Read-only reuse of cached expression, covariates, library sizes and IDs.
+- Three genes, two tissues, six gene-level rows with 17 likelihood columns.
+- PLINK extraction is mocked; the 24G failure / 48G retry is exercised.
+- Completed tissue checkpoints resume without repeating extraction.
+- Insufficient memory, invalid receipts and an all-unavailable report are
+  rejected. Summary, tissue matrices and filtering remain aligned.
+- Ordinary and optional null-augmented mixsqp analyses produce accepted
+  fits, diagnostics and plots. A synthetic plot was visually inspected.
+
+PASS: 28 mocked scheduler/runtime tests (tests/test_runtime.py).
+Includes three-gene-only start, full-scan gate, reuse of smoke fits,
+memory retries, duplicate/ambiguous submission recovery, shared user-slot
+accounting, checkpoint/input validation, and report validation.
+
+PASS: Bash syntax checks on all five shell entry points.
+PASS: Python runtime syntax compatible with Python 3.6.
+PASS: inherited scheduler bundle SHA256 verification, final archive CRC,
+per-file SHA256 manifest, LF text files and Unix executable shell modes.
+
+Additional local numerical check: n=500, 2,000 SNPs and 17 slider values,
+with null/weak/strong simulated signal, converged in all three examples.
+These are numerical checks, not predictions of cluster elapsed time.
+
+Limits: no RCC jobs were submitted from the laptop. Actual Midway3 PLINK,
+data access, R-module compatibility, memory and timings must be verified by
+the three-gene smoke run. start.sh does not enable the full scan.
+The full scan is a separate launch_full.sh command after SMOKE_PASS.json.
+Convergence checks establish a numerical solution; multi-start variance
+optimization does not prove that every fit is a global maximum.

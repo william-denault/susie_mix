@@ -1,0 +1,12 @@
+#!/bin/bash
+#SBATCH --job-name=slide_quota_repair
+#SBATCH --partition=broadwl
+#SBATCH --time=23:00:00
+#SBATCH --mem=4G
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+set -euo pipefail
+cd "$1"
+sha256sum -c SHA256SUMS >/dev/null
+exec python3 -u recover.py repair

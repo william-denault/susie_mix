@@ -1,0 +1,29 @@
+Validated locally on 2026-11-19.
+
+Eight Python tests passed: preserving all pre-existing files except the
+launcher/manifests/installation receipt, compatibility with the installed
+runtime's identity checks, idempotent reruns, active-job blocking, failed
+queue-query blocking, unrelated jobs, unexpected-code rejection,
+interrupted-update recovery, and backup-integrity checking.
+
+A Bash regression copies job.sh into a mock Slurm spool directory and
+captures its exec arguments. The original launcher fails; the corrected
+launcher resolves runtime.py in the installed overlay. The fixture also
+checks a run path containing spaces. All hotfix shell scripts pass bash -n.
+
+Python syntax is checked for Python 3.6 compatibility. ZIP integrity and
+per-file SHA256 manifests are checked at packaging. Shell files have LF
+line endings and executable Unix permissions in the archive. Previously
+delivered bundles are retained unchanged.
+
+The patch changes only job.sh, two checksum manifests, and INSTALL_DONE.json
+in the installed resume overlay, and creates its own backup/audit directory.
+Tests verify byte preservation of completed-fit receipts, checkpoints,
+configuration, retry counts and job records. Scientific code is unchanged;
+the SuSiE L=1 and likelihood tests recorded in the previous bundle remain
+applicable. No new numerical model is introduced by this hotfix.
+
+This is local validation, not an RCC job execution. The copied-script path
+failure is reproduced locally; the cluster's environment-job stderr has
+not been provided. start.sh retries the environment check before resuming
+gene processing. No live RCC jobs were submitted or modified locally.

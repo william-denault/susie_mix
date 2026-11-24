@@ -1,0 +1,54 @@
+Local validation completed 2026-11-17. No jobs submitted to RCC locally.
+
+PASS: R numerical and end-to-end synthetic tests:
+- Additive slopes, standard errors and p-values match ordinary lm(y~x).
+- Log BFs, posterior means and all 17 posterior weights agree with the
+  actual compiled susieRSlidePrior 0.3.0 finite-grid kernel (BF tolerance
+  1e-10; weights/means 1e-11), using the same fixed V and sigma2.
+- Strong additive, dominant and recessive examples recover their grid values.
+- Allele reversal changes delta sign and preserves integrated Bayes factors.
+- Rare genotype classes retain a uniform input prior and nonzero posterior
+  uncertainty; they are flagged rather than forced additive.
+- Original global genotype QC/orientation reproduced, including missing calls.
+- Original phenotype transform and sex residualization reproduced.
+- One-time expression cache uses library totals from all expression rows,
+  including genes outside the target list.
+- Two synthetic gene jobs across two tissues, including zero-variance skips,
+  checkpoint reuse, lead-only storage, and full aggregation exercised.
+- Exact six-column ordering and two rows per gene/tissue retained, with no
+  association filtering. Non-lead results absent from saved checkpoints.
+- Completed tissues survive a later gene-job failure; missing tissues remain
+  explicit NA rows with failed-gene audit status.
+- CSV.gz/RDS tables, HTML preview and unfiltered/optional filtered PDF plots
+  created successfully. Full source tables remain unfiltered.
+The integration fixture mocks external PLINK and gzip transport; all QC,
+normalization, regression, selection, checkpoint and aggregation code runs.
+
+PASS: 18 Python scheduler/receipt tests with mocked Slurm:
+- New directory isolation, original EM files preserved, repeated start safe.
+- Nonempty unrelated destination refused; Slurm dry-run failure submits no job.
+- Ambiguous sbatch acknowledgement reconciled without resubmission; unknown
+  acknowledgement remains blocked rather than duplicating jobs.
+- Completed gene receipts reused without refitting; changed results detected.
+- Rolling arrays, reserved controller successor and automatic aggregation.
+- Other users' own jobs/held jobs count toward the same user's slot budget;
+  no other jobs are changed. No scancel or scontrol exists in runtime.py.
+- Missing accounting is not treated as failure; terminal receipt grace period,
+  three-attempt limit, 8G/24G/48G resources and failed-gene accounting checked.
+- Explicit resume preserves/reuses a queued controller, waits for accounting
+  before replacing an absent orchestrator, and archives the prior error.
+- Changed path settings and wrong cluster rejected; package/ZIP integrity.
+
+PASS: Bash syntax checks for job.sh, start.sh, status.sh and resume.sh.
+PASS: Production Python parses under Python 3.6 syntax.
+
+Local numerical-kernel benchmark: 600 samples x 10,000 SNPs, all 17 slider
+points, one-thread environment: 0.39 s elapsed. This excludes expression
+preparation, PLINK, shared filesystem I/O and Slurm scheduling. It is not a
+prediction of whole-run time or achievable cluster concurrency.
+
+Not yet tested here: native Midway3 PLINK/data access, actual allocation and
+memory usage at full GTEx scale, scheduler limits/availability, and production
+result distributions. Setup checks R data.table, GTEx inputs and PLINK before
+launching gene workers. Production needs only R/4.2.0 plus module data.table;
+it does not depend on the separate ongoing slider-package installation.

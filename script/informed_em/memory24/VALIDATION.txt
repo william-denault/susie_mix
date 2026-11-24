@@ -1,0 +1,56 @@
+Local validation, 2026-11-17
+===========================
+
+Passed 24 Python tests with a mocked Slurm scheduler:
+  python -m unittest discover -s script/informed_em/memory24/tests -v
+
+No RCC commands were executed and no remote jobs were changed during laptop
+validation. Live placement and cluster-specific pending-job edits are verified
+only when the user installs the bundle and inspects its output.
+
+Verified upgrade behavior:
+- The fixture contains the actual deployed memory32 adapter files and an active
+  controller/successor pointing to that adapter. The installer checks its exact
+  manifest/content plus the original frozen online-zero runtime.
+- Only registered first-attempt PENDING workers above 24576 MiB are resized.
+  Both 32 and 48 GiB pending first attempts are handled. Already-24-GiB jobs are
+  not held again. Pending retries keep 48 GiB.
+- Running workers at 32 or 48 GiB retain their allocations. A pending worker
+  that starts during the hold request is not resized, suspended or cancelled.
+- Existing user/admin holds and unrelated jobs remain unchanged. Temporary
+  holds are journaled and recovered when installation is interrupted.
+- Only registered controller IDs are cancelled, reserved successor first.
+  The controller lock is acquired after those controllers stop, including when
+  the old controller was waiting for queue capacity while holding its lock.
+- New first attempts request 24576 MiB; retries and mixed retry/new arrays
+  request 49152 MiB. The retry history is scoped to the same gene and EM stage.
+  The original three-attempt limit is unchanged.
+- Controller requests remain 16384 MiB. Successor controllers point to the
+  installed memory24 adapter and retain their dependency and receipt handling.
+- Repeated installation with an active adapted controller is a no-op. After
+  controller exit, start.sh resumes with the 24/48 GiB policy.
+- Denied pending-memory changes release temporary holds and still enable the
+  policy for future submissions, reporting the incomplete pending update.
+- Existing errors and ambiguous sbatch responses are retained; ambiguous
+  acknowledgements cannot cause duplicate submission.
+- Runtime, configuration, frozen inputs, model, prior, state, progress, plan,
+  completed result/receipt fixtures and previous adapter remain byte-identical
+  across the full tested install and repeat.
+- Corrupt predecessor adapter contents/manifests stop before scheduler changes.
+- Python 3.6 syntax and bundle manifest validation pass.
+
+Scientific R code, worker_job, model settings, priors, rho, cohort, minibatch
+order and update calculations are unchanged. Existing engine transaction
+recovery handles interrupted controller work. R numerical tests were not
+repeated because this patch changes only resource scheduling.
+
+Packaging checks:
+- SHA256 manifests, ZIP CRC, Linux executable permissions and LF line endings.
+- Generated resource_submit.py matches the deployed memory32 version exactly;
+  the new support module supplies the 24576/49152 MiB policy.
+- Previously delivered memory32 and online-zero V2 ZIPs retain their original
+  SHA256 values. They are upgrade baselines and were not rebuilt or edited.
+
+Observed largest completed-worker MaxRSS: 18724.29 MiB (18.285 GiB).
+The 24576 MiB request leaves 5851.71 MiB, approximately 31%, above that peak.
+This is not a bound for unseen genes; 48 GiB retries remain available.

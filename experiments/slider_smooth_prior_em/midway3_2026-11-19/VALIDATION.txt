@@ -1,0 +1,42 @@
+Local validation, 2026-11-19
+
+PASS: 9 Python unittest cases covering:
+- deterministic 18,263-gene cohort partition, 61 balanced batches/pass,
+  four passes and 244 updates, with every gene exactly once per pass;
+- first-update prior damping and subsequent rho=0.8 sufficient-statistic updates;
+- zero-count fallback, normalization and invalid-count rejection;
+- incomplete-batch rejection and recovery after COMMIT but before STATE publish;
+- immutable stage input checks and idempotent prior-history publication;
+- pi-dfreedman/caslake, 24G/48G resource requests and all-user slot accounting;
+- lost sbatch acknowledgement recovery without duplicate submission;
+- active-task protection, accounting lag, receipt grace and exhausted retries;
+- simulated complete four-pass controller, three-gene preflight reuse and stop.
+
+PASS: R tests using actual local susieRSlidePrior native fits, not a substitute
+optimizer. Three cached fixture genes over two tissues were fitted with L=10,
+estimated variances, min_obs=5 and the production count helper. Checks include
+exact 20% initial blending without double-blending; rejection of wrong cutoff
+or unaccepted priors; unchanged cache hashes; extraction failure; reuse of
+completed checkpoints; a saved unconverged fit followed by a warm retry;
+next-pass warm-start refitting under a changed prior; forced-additive count
+exclusion and finite converged full fit outputs.
+
+PASS: Python parses with Python 3.6 syntax. Python count validation accepts the
+actual CSV produced by the R worker, preserving the 17-column/tissue identities.
+
+PASS: Progress plotting reads committed history, selects the initial prior
+plus the latest update of each pass, and writes faceted PNG and PDF plots.
+Confirmed L=10 in the original workhorse.R and the original scan launchers,
+which do not override that default.
+
+PASS: Bash syntax and execution of a Slurm-spooled copy of job.sh, with a stub
+python executable, prove that it resolves runtime.py from the explicit run
+root and resets the library/thread environment. Tested outside the Windows
+sandbox because Rtools Bash cannot initialize inside it; no RCC connection.
+
+The actual saved 27-tissue density object and GTEx data are on RCC and were
+not fitted or read locally. The bundle validates them during preparation and
+performs an automatic three-gene L=10 preflight on Midway3 before scaling.
+No Slurm jobs were submitted from the laptop, and no existing jobs or results
+were modified. The deployment's exact library is reused from the validated
+native L=1 environment rather than rebuilt in this bundle.

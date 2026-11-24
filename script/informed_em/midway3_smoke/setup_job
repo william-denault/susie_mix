@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+bundle=$1
+smoke_work=$2
+source_branch=$3
+smoke_r_module=$4
+trap 'rc=$?; if (( rc != 0 )); then printf "Setup failed (exit %s); inspect logs/setup_*.err and packages.csv.\n" "$rc" > "$smoke_work/setup_ERROR.txt"; fi' EXIT
+[[ ${SLURM_JOB_ACCOUNT:-} == pi-dfreedman && ${SLURM_JOB_PARTITION:-} == caslake ]]
+module load "$smoke_r_module"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1
+export OMP_THREAD_LIMIT=1 RCPP_PARALLEL_NUM_THREADS=1
+export R_LIBS="$smoke_work/r_library:$source_branch/r_library${SMOKE_R_LIBS:+:$SMOKE_R_LIBS}"
+Rscript --vanilla "$bundle/smoke.R" setup "$bundle" "$smoke_work" "$source_branch"
+python3 "$bundle/smoke.py" submit-fits --work "$smoke_work"

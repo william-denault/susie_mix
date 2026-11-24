@@ -1,0 +1,44 @@
+Local validation completed 2026-11-19. Real Midway3 build/smoke still required.
+
+Compiler diagnosis and checks:
+- Downloaded the public R 4.2.0 math-header template from
+  https://svn.r-project.org/R/tags/R-4-2-0/src/include/Rmath.h0.in
+  and substituted only its version/log1p configuration placeholders.
+- A minimal C++17 test reproduced the beta -> Rf_beta macro collision in
+  a using std::beta declaration. The compatibility header fixes that test.
+- All five patched C++ translation units passed syntax compilation with
+  this R 4.2.0 math header, pinned cpp11 0.5.5/cpp11armadillo 0.5.4 headers,
+  Windows GCC 14.3, and the remaining local R 4.6.1 headers.
+- The complete patched package built and loaded in an isolated local
+  test library under R 4.6.1. This is not a full Linux/R 4.2 build; the
+  exact original package failure was not reproduced as a full Windows
+  package build because platform include ordering differs.
+
+Actual patched-package numerical tests:
+- Twelve actual SuSiE L=1 fits and frozen-kernel checks passed.
+- All 17 exported gene-level likelihood columns agree to <1e-8 with the
+  actual package evaluated at frozen variances and point-mass delta priors.
+- Rare-class handling, warm retry, nonconverged-fit rejection passed.
+- Three synthetic genes x two tissues passed the full cached-expression
+  workflow, report validation, and downstream mixsqp fits. PLINK extraction
+  was mocked; the fitted SuSiE and mixsqp routines were real.
+- All six result rows agree before/after the header-only patch within
+  tolerance 1e-12, including estimated variances and likelihood columns.
+
+Repair tests:
+- Eight Python tests passed: preserving native code/config and old fits,
+  refusing active native jobs/existing fits/full-enabled state, dry-run
+  failure, duplicate/uncertain-submission handling, and source comparison.
+- The only source changes are four include lines and one added header.
+  Every R file, numerical C++ function body, and compiler-standard setting
+  remains identical to the native bundle's archived package.
+- The repair launcher works after copying to a mock Slurm spool directory.
+  All shell scripts pass bash -n. Python syntax supports Python 3.6.
+- ZIP CRC, per-file hashes, executable shell permissions and LF line
+  endings are checked. All previously delivered ZIPs remain unchanged.
+
+The repair checks the ten already installed dependency versions and builds
+only susieRSlidePrior on a Midway3 compute node. A fresh actual-L=1 probe
+must pass before environment certification and smoke resumption. It never
+enables the full scan or changes cached expression, QC, fit settings or
+original native code/config. It refuses runs with existing native fits.

@@ -1,0 +1,23 @@
+2026-11-13: 38 tests passed with Python 3.12.14.
+
+python -B -m unittest discover -s recovery/slider_coordinator_fix_2026-11-13/tests -v
+
+Includes all 20 original full-repair coordinator tests plus 18 regressions
+covering pending accounting placeholders, live job identity, persistent
+alternative names, positive submission acknowledgements, genuine failures,
+transient read failures, delayed accounting, bounded waiting, archival of
+stale coordinator errors, and following the existing repair into cleanup.
+
+Installer checks cover preservation of existing job receipts, changes limited
+to full_repair.py and SHA256SUMS (plus backups), rejection of unrelated bundle
+changes, and recovery after interruption between the two file replacements.
+
+The installer never calls sbatch. The restarted coordinator follows the
+existing repair receipt; only successful repair plus its certificates can
+lead to the already-authorized cleanup submission. No scientific routine,
+worker, warm start, saved fit, prior history or batch schedule is changed.
+
+Tests use the original repository full-repair tests and payload as fixtures.
+Slurm, locks, quota polling and detached process execution are mocked; this
+validation did not access RCC. The build parses all Python using Python 3.6
+grammar and verifies ZIP CRC, every file SHA256 and LF-only bundle content.

@@ -1,0 +1,21 @@
+During startup - Warning messages:
+1: Setting LC_COLLATE=C.UTF-8 failed 
+2: Setting LC_CTYPE=C.UTF-8 failed 
+3: Setting LC_MONETARY=C.UTF-8 failed 
+4: Setting LC_TIME=C.UTF-8 failed 
+      gene     snp index additive_r2 used reason prior_variance
+1 gene_001 snp_024    24   0.1157678 TRUE   used      0.2244207
+  residual_variance inner_iterations
+1         0.8770159                4
+Estimating a starting prior from one top additive eQTL per gene ...
+     status selected_genes informative_genes single_snp_fits inner_iterations
+1 converged              4                 4               4               16
+  weight_updates     residual uniform_mix seconds
+1           1877 9.997249e-08        0.05    0.29
+DAAREM / uniform: 5 full evaluations (including trials); trial ELBO -0.0002
+  method   start              run            status iterations batch_updates
+1 DAAREM uniform DAAREM / uniform evaluation_budget          7             0
+  evaluations gene_fits training_gene_fits monitoring_gene_fits
+1           8        32                 32                    0
+  full_evaluations inner_iterations seconds         elbo     residual  l1_truth
+1                8                0    0.03 -2.82789e-06 0.0001387488 0.0062358

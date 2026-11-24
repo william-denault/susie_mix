@@ -1,0 +1,49 @@
+Validated locally on 2026-11-17. No live RCC jobs have been submitted here.
+
+15 Python/mock-Slurm tests passed:
+- One setup job first; three 24G caslake/pi-dfreedman tasks only after setup
+  passes; explicit one-CPU requests and three-task concurrency cap.
+- Byte-identical active scientific files before/after simulated launches.
+- Midway2-host rejection, frozen-runtime/model verification and output-path
+  isolation from the active scientific project.
+- Slurm dry-run rejection and lost submission acknowledgements handled
+  without duplicate submissions; repeat start/submit calls are idempotent.
+- One 48G retry round only for confirmed OOM tasks, after original tasks end;
+  timeouts and successful outputs are not retried.
+- Packaged checksums, ZIP CRCs, executable modes and Python 3.6 syntax.
+
+R integration tests passed with real local susieRSlidePrior 0.3.0 kernels:
+- Synthetic cold and warm-start fits under the 52%/3% prior.
+- Deterministic three-gene selection from reference sizes.
+- Three isolated cold gene replays through the smoke driver, convergence and
+  count validation, matching reference comparisons, gene symbol T handling.
+- Numerical disagreement classified REVIEW, changed sample identities fail,
+  completed replays do not refit, package mismatch stops setup.
+- Complete setup flow using real frozen-style model/input/receipt files and
+  reference copies; only the OS access probe and PLINK executable are mocked.
+- Source/reference files and an active-run sentinel remain unchanged.
+
+The R tests use synthetic genotypes/phenotypes, not the remote GTEx data.
+Local environment: Windows R 4.6.1, susieR 0.16.6, susieRSlidePrior 0.3.0,
+data.table 1.18.4, matrixStats 1.5.0. The Midway3 setup checks the versions from
+the actual frozen model.rds; these local versions are not imposed on it.
+
+All five new shell entry points passed syntax-only parsing. Source worker
+and scientific validation files in runtime/ are exact copies of the deployed
+online-zero-v2 bundle. No fitting function, prior update or EM model changed.
+
+Commands from repository root:
+  python -B -m unittest discover -s output/slider_prior_informed_midway3_smoke_2026-11-17/tests -p test_smoke.py -q
+  Rscript --vanilla output/slider_prior_informed_midway3_smoke_2026-11-17/tests/test_smoke.R
+The local R invocation requires the existing user package library in
+R_LIBS_USER, plus the two repository test libraries loaded by the test script.
+
+Older ZIPs retained their SHA256 values:
+online-zero-v2: b123b1a6cec15d911bec598f2d6891f9b702395c5478842130db141966cb2dad
+dfreedman: 4f0f330e21230904da3b2b634e80491963d0cecae21af12ff493f1624cf62880
+dfreedman-pending: 2036e9b0ef93635adefdc305058fb92c8bebf5c93006dd258d11583c0e7b05c9
+
+Remaining live checks: account/partition acceptance, cluster module/library
+compatibility, PLINK/GTEx access and three complete gene replays. Those are the
+purpose of this bundle. A pass does not establish a whole-cohort speedup or
+guarantee 298 jobs can start simultaneously.

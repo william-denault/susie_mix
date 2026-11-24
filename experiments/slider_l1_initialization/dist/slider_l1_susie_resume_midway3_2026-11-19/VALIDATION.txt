@@ -1,0 +1,53 @@
+SuSiE L=1 resume repair -- local validation 2026-11-19
+
+Scientific change requested by the user:
+The standalone joint variance optimizer is replaced by the existing
+susieRSlidePrior::susie function, L=1, EM variance updates, uniform slider
+prior, fitted residual/effect variances. There is no extra optimization.
+Only converged fits produce new frozen-variance gene likelihood rows.
+
+PASS: real pinned slider-package numerical tests (tests/test_susie.R).
+- Twelve null/weak/strong examples converge using the actual package.
+- At the exported frozen variances, SNP Bayes factors match the compiled
+  slider kernel and the gene-averaged Bayes factor matches too (1e-8).
+- A stub that throws if the standalone optimizer runs is never called.
+- Rare genotype classes retain the initialization scan's 17-value model.
+- A one-iteration unfinished SuSiE fit successfully resumes as a warm start.
+- Unconverged fits are rejected and retain their fit object for warm retry.
+
+PASS: end-to-end synthetic three-gene/two-tissue workflow.
+Actual SuSiE fitting, reused expression cache, mocked PLINK extraction,
+24G/48G resource behavior, tissue checkpoints, six 17-column gene rows,
+empty-report rejection, p-value filtering, and downstream mixsqp output.
+
+PASS: 43 scheduler/repair tests, including the 28 inherited runtime tests
+(40-test suite plus three added environment/status tests; changed paths
+were rerun after the final implementation edits).
+Preservation of completed fits, partial checkpoints, original config/code,
+input caches, smoke reports, and submission/failure history is checked.
+New attempts include both tracked failures and unfinished tasks that drained
+after the old controller stopped. Old completed fits are never refitted.
+Active original jobs, missing accounting, corrupt results/code/audit and
+changed environment are refused. New retries retain the 24G/48G limits and
+five-exhausted-failure stop. Repeated installation/submission is idempotent.
+Environment-job success/failure tests cover automatic controller launch
+only after environment certification. Status labels the old heartbeat as
+stale and does not present old optimizer errors as new SuSiE failures.
+
+PASS: shell syntax, Python 3.6 syntax compatibility, ZIP CRC, executable
+shell modes, and per-file SHA256 checks. Previous delivered bundles remain
+unchanged. Pinned source archives are copied unchanged from the validated
+Midway3 package bundle; their provenance is included.
+
+Local environment: Windows R 4.6.1; pinned susieRSlidePrior 0.3.0; data.table
+1.18.4; mixsqp 0.3-54; ggplot2 4.0.3; Python 3.13.9. Cluster target R/4.2.0
+uses the cache's original data.table and a private slider package library.
+
+No real RCC job was submitted from the laptop and the failed genes' raw
+data were not available locally. The environment job performs the actual
+Midway3 load/synthetic fit check before gene submission. Actual recovery
+of the user's failed genes is verified by the subsequent scan receipts.
+
+The retained legacy fits used direct marginal ML; new fits use SuSiE EM.
+Both export the same conditional likelihood model at their fitted variances.
+The final row metadata records which fitting method generated each row.

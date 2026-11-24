@@ -1,0 +1,62 @@
+During startup - Warning messages:
+1: Setting LC_COLLATE=C.UTF-8 failed 
+2: Setting LC_CTYPE=C.UTF-8 failed 
+3: Setting LC_MONETARY=C.UTF-8 failed 
+4: Setting LC_TIME=C.UTF-8 failed 
+null device 
+          1 
+            method               scenario   start p_zero p_dominant p_recessive
+         Online EM                 smooth spike52 0.5275  5.537e-10   5.867e-59
+         Online EM                 smooth spike85 0.5977  3.413e-10   3.696e-59
+         Online EM             dominant15 spike52 0.4829  1.064e-01   3.975e-62
+         Online EM             dominant15 spike85 0.5280  1.078e-01   1.536e-62
+         Online EM            recessive10 spike52 0.4603  5.491e-20   2.102e-01
+         Online EM            recessive10 spike85 0.4953  1.579e-20   2.092e-01
+         Online EM dominant15_recessive10 spike52 0.4152  1.297e-01   1.085e-01
+         Online EM dominant15_recessive10 spike85 0.4529  1.276e-01   1.085e-01
+ Minibatch SQUAREM             dominant15 spike52 0.3942  5.665e-02  3.453e-212
+ Minibatch SQUAREM             dominant15 spike85 0.4265  6.646e-02  2.288e-218
+ Minibatch SQUAREM            recessive10 spike52 0.4351  3.006e-69   2.693e-01
+ Minibatch SQUAREM            recessive10 spike85 0.4431  2.119e-68   2.673e-01
+ l1_truth mean_l1_last5 total_gene_fits
+   0.3690        0.3512            2100
+   0.4007        0.3944            2100
+   0.3678        0.3497            2100
+   0.3854        0.4010            2100
+   0.3477        0.2670            2100
+   0.3588        0.3401            2100
+   0.4139        0.3641            2100
+   0.3914        0.3970            2100
+   0.8104        0.6874            6100
+   0.7447        0.6591            6060
+   0.6133        0.5495            6100
+   0.5919        0.5403            6100
+
+At most 2,100 fitted genes, including full-data monitoring:
+            method               scenario   start iteration total_gene_fits
+         Online EM                 smooth spike52        10            2100
+         Online EM                 smooth spike85        10            2100
+         Online EM             dominant15 spike52        10            2100
+         Online EM             dominant15 spike85        10            2100
+         Online EM            recessive10 spike52        10            2100
+         Online EM            recessive10 spike85        10            2100
+         Online EM dominant15_recessive10 spike52        10            2100
+         Online EM dominant15_recessive10 spike85        10            2100
+ Minibatch SQUAREM             dominant15 spike52         3            1900
+ Minibatch SQUAREM             dominant15 spike85         3            1880
+ Minibatch SQUAREM            recessive10 spike52         3            1900
+ Minibatch SQUAREM            recessive10 spike85         3            1900
+ l1_truth
+   0.3690
+   0.4007
+   0.3678
+   0.3854
+   0.3477
+   0.3588
+   0.4139
+   0.3914
+   0.6552
+   0.5088
+   0.4255
+   0.4102
+PASS: paired data/batches, requested PVE, normalized priors, first-ten-scan rho and complete checkpoints.

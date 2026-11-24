@@ -1,0 +1,53 @@
+Validation of the new informed-start bundle
+==========================================
+
+Completed laptop pilots:
+* Eight ordinary online EM runs: four true-prior scenarios x two starts.
+* Four minibatch SQUAREM runs: dominant/recessive scenarios x two starts.
+* 100 genes per scenario, 400 causal SNPs, target genetic variance exactly 0.40.
+* Ten full scans and iteration_000 initialization output for every run.
+* Paired data and batch assignments verified across methods and starts.
+* Every saved prior is finite, nonnegative and sums to one; rho=0.8 in every
+  batch. Starting priors are exactly 52/3 or 85/(15/16) percent.
+* All per-gene fitting calls required inner convergence and finite ELBOs.
+* Saved figures were visually inspected.
+
+Algorithm unit checks:
+* Unnormalized sufficient-statistic averaging with unequal active masses.
+* Exact damped-map contraction reaches its fixed point through SQUAREM.
+* All internal maps use the same batch and all evaluations are charged.
+* A deliberately bad extrapolation is rejected by the objective safeguard.
+
+RCC runtime checks performed locally with real susieRSlidePrior fits:
+* Bootstrap uses cold fits and the frozen tissue cohort; prior shape remains
+  exactly 52/3 after pooling initialization counts.
+* Bootstrap changes only the per-tissue total count scale.
+* Subsequent scans warm-start from this new run and perform the rho=0.8 update.
+* An empty-cohort gene and a zero-count batch retain valid probability vectors.
+* Gene symbol T is preserved by typed success receipts.
+* Repeated completed workers do not refit; repeated commits do not double-update.
+* Histories contain no duplicate tissue/grid/update rows and stay in the new root.
+* Existing result sentinels and prior-run folders are unchanged.
+* All iteration gene-result files are retained.
+
+Python checks:
+* The complete 18,263-gene plan has 611 stages: one fixed-prior initialization
+  scan plus ten online scans of 61 batches. Each gene appears exactly once per
+  scan. Each online scan has 24 batches of 300 and 37 batches of 299.
+* Every online batch uses rho=0.8, and the schedule ends after iteration 010.
+* Deterministic batch plan, new-root ownership, foreign-directory refusal,
+  prior-run isolation, retention, and queue blocking of competing sliders.
+* No handoff, cancellation, old-posterior pinning, or cleanup is called.
+* Runtime Python syntax is compatible with Python 3.6; bundle hashes verified.
+
+Local commands:
+  python script/informed_em/tests/test_runtime.py
+  Rscript --vanilla script/informed_em/tests/test_engine.R
+  Rscript --vanilla script/informed_em/tests/test_pilot.R
+  Rscript --vanilla script/informed_em/summarize_pilots.R
+
+The local R tests used the existing user/workspace libraries. Production checks
+the original frozen package versions under R/4.2.0; laptop simulations used
+R/4.6.1 and susieRSlidePrior 0.3.0. Package installation, GTEx data loading,
+PLINK invocation and Slurm submission have not been executed on RCC here.
+This is a prepared and locally checked bundle, not a launched production run.

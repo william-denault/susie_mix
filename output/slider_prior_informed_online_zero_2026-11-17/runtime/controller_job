@@ -1,0 +1,19 @@
+#!/bin/bash
+#SBATCH --job-name=slide_informed_control
+#SBATCH --partition=broadwl
+#SBATCH --time=23:00:00
+#SBATCH --mem=16G
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --open-mode=append
+set -euo pipefail
+module load R/4.2.0
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+export R_LIBS="$1/r_library"
+export R_LIBS_USER="$1/r_library:/home/wdenault/R/x86_64-pc-linux-gnu-library/4.2"
+# Once initialized, the frozen engine enforces exact package versions per fit.
+if [[ ! -f "$1/INITIALIZED.json" ]]; then
+  Rscript --vanilla "$1/code/ensure_packages.R" "$1"
+fi
+exec python3 "$1/code/minibatch.py" control "$1"

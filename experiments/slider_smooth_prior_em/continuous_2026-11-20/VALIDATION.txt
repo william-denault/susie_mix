@@ -1,0 +1,50 @@
+Validation completed locally on 2026-11-20.
+
+Python scheduler/migration tests: 13 passed.
+- Live handoff cancels only exact registered controller IDs with matching names.
+  Running gene tasks, held unrelated jobs, configurations, input priors and
+  partial checkpoints are preserved byte-for-byte.
+- Repeated handoff is idempotent; a changed frozen handoff state is rejected.
+- A legacy commit interrupted before publishing STATE is recovered first.
+- Existing completions and their counts are reused, with no duplicate update.
+- Continuous refill occurs while inherited first-batch genes are still running.
+- Later passes require their own completed previous-pass fit and no active
+  previous-pass worker for that gene.
+- Simulated four-pass run: 1,400 gene-pass completions, all consumed exactly
+  once; at most 300 active workers; updates 300/300/300/300/200.
+- Priors freeze at worker start; retries retain the same prior; late/stale
+  completions retain provenance and are included in the next update.
+- Interrupted commit publication replays exactly once; altered receipts fail.
+- Correct pi-dfreedman/caslake account and 24G/48G requests; all-user slots
+  enforced; missing accounting does not cause duplicate submissions.
+- Lost sbatch acknowledgement reconciles by job identity without resubmission;
+  conflicting array-parent submission identities are rejected.
+
+R tests: passed using actual susieRSlidePrior L=10 on synthetic cached data.
+- Baseline regression test: original 20% blend, normalization, cached QC,
+  estimated variances, convergence, partial retry, changed-prior warm start,
+  forced-additive exclusion from prior counts, and unchanged expression cache.
+- The fitting function is identical to the baseline implementation.
+- Completed native fit reused without refitting or changing file content.
+- Partial checkpoint reused; already fitted tissue remains identical.
+- New prior snapshot outside the original batch directories is used correctly.
+- Later-pass fits warm-start from the previous pass and converge at L=10.
+
+Shell test: passed with Rtools Bash and stubbed module/Python commands.
+- Slurm-spooled launcher resolves the installed adapter from its absolute root
+  argument, rather than from Slurm's spool directory.
+- Private R library and single-thread environment are retained.
+- All launcher scripts pass bash -n.
+
+Python sources also parse with the Python 3.6 grammar used on RCC.
+The R progress script parses successfully.
+The release builder verifies that all vendored helpers are unchanged and that
+the only R engine change is explicit selection of the immutable prior file.
+ZIP CRC, SHA256 manifest and Unix line endings are checked during packaging.
+
+Limits: no production RCC jobs were executed from this laptop. Slurm behaviour
+was simulated locally; production submission/environment checks run at launch.
+The new algorithm is asynchronous online EM and can use counts computed under
+older priors. It preserves the requested rho=0.8 and reports prior-version lag;
+it does not claim equivalence to synchronous EM or guaranteed monotonicity.
+Slurm determines actual parallelism. Final draining naturally uses fewer workers.

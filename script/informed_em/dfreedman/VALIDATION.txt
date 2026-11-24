@@ -1,0 +1,57 @@
+Local validation, 2026-11-17
+===========================
+
+Passed 24 Python tests using a mocked Slurm scheduler:
+  python -m unittest discover -s script/informed_em/dfreedman/tests -v
+
+No RCC commands were executed during laptop validation. Account acceptance,
+allocation timing and actual billing are verified on RCC by the installer's
+dry run, the replacement controller's SLURM_JOB_ACCOUNT check and status.sh.
+
+Verified:
+- The fixture installs the actual deployed memory24 adapter and original
+  online-zero runtime. Their checksums are verified before scheduler changes.
+- A complete handoff changes only registered controller jobs. The reserved
+  successor is stopped before the resident controller. The controller lock is
+  acquired after their exit. All worker job records, including pending jobs,
+  user/admin holds, 24/48 GiB requests and existing accounts, remain identical.
+- No scontrol update, hold, release, requeue, suspend or worker cancellation is
+  invoked. This adapter contains no pending-worker resizing/hold functions.
+- The sbatch --test-only account check occurs before cancelling controllers.
+  Rejection and timeout leave the previous controllers and all workers intact.
+- First-attempt worker submissions explicitly request pi-dfreedman and 24576
+  MiB, overriding inherited SBATCH_ACCOUNT/SBATCH_MEM_PER_NODE preferences.
+- Retried genes and mixed retry/new arrays explicitly request pi-dfreedman and
+  49152 MiB. Existing attempt history is retained and scoped to each EM stage.
+- Controllers request pi-dfreedman and 16384 MiB. Successor submissions retain
+  the account, adapter path, dependency, one-successor rule and receipt metadata.
+- The controller checks its actual Slurm account before submitting more work.
+- Repeated installation is a no-op with an active adapted controller. With no
+  active controller, start.sh resumes the same run under the new account.
+- Frozen code/config/input manifests/model/prior/plan, current state/progress,
+  completed results/receipts, task/submission records and predecessor adapter
+  remain byte-identical across the full tested upgrade.
+- Progress and completed output advanced by the old controller during the dry
+  run are preserved; installation does not reset a snapshot or initialization.
+- Finished runs submit no jobs. Existing errors and ambiguous submissions are
+  not cleared. An ambiguous sbatch acknowledgement cannot trigger a duplicate.
+- Unknown workers/controllers and held controllers block inappropriate changes.
+- Status reports the actual mixture of old/new job accounts and allocations.
+- Python 3.6 syntax and the bundle manifest pass validation.
+
+The generated submission function differs from the deployed memory24 version
+only by the explicit account argument and requested_account receipt field.
+The scientific worker script, R code, fit settings, warm starts, prior updates,
+rho, cohort, batch order and result locations are unchanged. Numerical R tests
+were not repeated for this account-only scheduling change. Recovery of a
+controller interrupted during an atomic commit remains with the original engine.
+
+Packaging checks:
+- SHA256 manifests; ZIP CRC and contents; LF line endings; Linux executable modes.
+- Baseline runtime and previous adapter manifests match their deployed versions.
+- Delivered memory24, memory32 and online-zero V2 ZIPs retain their original
+  SHA256 values and have not been rebuilt or edited.
+
+This changes compute billing only. It does not address the mstephens storage
+file-count quota or change Slurm's per-user job limits. Existing jobs retain
+their original account; only submissions made after the handoff use Freedman.

@@ -1,0 +1,36 @@
+Local validation, 2026-11-13
+
+24 recovery tests passed using Python 3.12.14 on Windows. Production Python
+files parse with Python 3.6 grammar. Slurm, quota responses and Linux locks are
+mocked; this computer has no live RCC access. The fixed RCC script path was
+identified from the user's actual login alias and broken-wrapper stderr.
+Its compute-node execution is checked by the repair before installation.
+
+Tests cover:
+- Both quota callers invoke /project2/rcc/rupat/bin/quota.py explicitly.
+- Nonzero quota exits are rejected even if stdout resembles a valid report.
+- Underlying stderr is retained by the ongoing guard; unavailable quota defers
+  fitting without a new workflow ERROR marker or lost controller successor.
+- A failed initial quota check leaves installed code, saved fits, original
+  ERROR and checkpoint unchanged.
+- The replacement checks the original failed receipt and exact accounting
+  identity/state. Active, successful or unrelated jobs cannot trigger retry.
+- An unresolved submission prevents retry; a positive acknowledgement is not
+  resubmitted. The original receipt and cleanup plan are preserved.
+- Initial and ongoing headroom thresholds, group selection and cached reports.
+- Exact-input bounded retry allowance, tampering and unrelated error rejection.
+- Saved output and warm-start preservation, corruption detection, interrupted
+  installation recovery, checksum integrity and idempotent completed repair.
+- Active jobs block repair. Only exact independent two-tissue job identities
+  are allowed by the unchanged reviewed cleanup concurrency exception.
+
+The revised cleanup payload is byte-identical to the previous quota-resume
+bundle. That cleanup regression suite previously passed 16 tests with one
+Windows symlink-permission skip; it was not rerun for this command-path fix.
+No cleanup archive/unlink logic, R model fitting, SQUAREM mathematics, batch
+settings, gene selection or prior history code is changed by this fix.
+
+Packaging verifies ZIP integrity, every payload checksum and LF-only text.
+The existing successful cleanup inventory is reused; this bundle does not
+recompute it or apply cleanup. Tests use local repository fixtures and are
+not run as part of the production RCC repair job.

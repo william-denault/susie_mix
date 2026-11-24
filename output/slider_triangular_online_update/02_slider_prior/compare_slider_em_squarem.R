@@ -261,8 +261,9 @@ make_slider_evaluator <- function(genes, anchors, config, cluster = NULL) {
 }
 
 learn_slider_prior <- function(method = c("EM", "SQUAREM"), evaluate, initial,
-                               true_prior, config) {
+                               true_prior, config, start_name = "uniform") {
   method <- match.arg(method)
+  run_name <- paste(method, start_name, sep = " / ")
   n_eval <- inner_iterations <- 0L
   start <- proc.time()[["elapsed"]]
   timed_evaluate <- function(prior) {
@@ -275,13 +276,17 @@ learn_slider_prior <- function(method = c("EM", "SQUAREM"), evaluate, initial,
   current <- timed_evaluate(initial)
   history <- list(); weights <- list()
   record <- function(iteration, alpha, accelerated) {
-    history[[length(history) + 1L]] <<- data.frame(method = method, iteration = iteration,
+    history[[length(history) + 1L]] <<- data.frame(method = method, start = start_name,
+      run = run_name, iteration = iteration,
       evaluations = n_eval, gene_fits = n_eval * config$n_genes,
+      training_gene_fits = n_eval * config$n_genes, monitoring_gene_fits = 0L,
+      full_evaluations = n_eval, batch_updates = 0L,
       inner_iterations = inner_iterations, seconds = proc.time()[["elapsed"]] - start,
       elbo = current$objective, residual = current$residual,
       l1_truth = sum(abs(current$prior - true_prior)), alpha = alpha,
-      accelerated = accelerated)
-    weights[[length(weights) + 1L]] <<- data.frame(method = method, iteration = iteration,
+      accelerated = accelerated, rho = NA_real_)
+    weights[[length(weights) + 1L]] <<- data.frame(method = method, start = start_name,
+      run = run_name, iteration = iteration,
       delta = DELTA_GRID, probability = current$prior)
   }
   record(0L, NA_real_, FALSE)
@@ -323,25 +328,123 @@ learn_slider_prior <- function(method = c("EM", "SQUAREM"), evaluate, initial,
       # Report the issue explicitly instead of claiming convergence.
       current <- old; status <- "inner_fit_stall"
       record(iteration, alpha_used, FALSE)
-      warning(method, ": inner-fit objective stalled; try tighter inner_tol or another seed.")
+      warning(run_name, ": inner-fit objective stalled; try tighter inner_tol or another seed.")
       break
     }
     current <- selected
     record(iteration, alpha_used, accelerated)
     if (iteration %% 5L == 0L || n_eval >= config$max_evaluations)
       message(sprintf("%s: %d fits of all genes; ELBO %.4f; prior residual %.3g",
-                      method, n_eval, current$objective, current$residual))
+                      run_name, n_eval, current$objective, current$residual))
   }
   list(prior = current$prior, counts = current$counts, status = status,
        history = do.call(rbind, history), weights = do.call(rbind, weights),
-       summary = data.frame(method = method, status = status, iterations = iteration,
+       summary = data.frame(method = method, start = start_name, run = run_name,
+         status = status, iterations = iteration, batch_updates = 0L,
          evaluations = n_eval, gene_fits = n_eval * config$n_genes,
+         training_gene_fits = n_eval * config$n_genes, monitoring_gene_fits = 0L,
+         full_evaluations = n_eval,
          inner_iterations = inner_iterations, seconds = proc.time()[["elapsed"]] - start,
          elbo = current$objective, residual = current$residual,
          l1_truth = sum(abs(current$prior - true_prior))))
 }
 
-plot_slider_comparison <- function(result, path = NULL) {
+# Online EM averages UNNORMALIZED posterior counts per gene, then normalizes.
+# Averaging normalized gene/batch priors would incorrectly give equal weight to
+# batches with different amounts of active, free posterior mass.
+online_count_update <- function(statistics, batch_counts, batch_n, rho) {
+  stopifnot(length(statistics) == 17L, length(batch_counts) == 17L,
+    all(is.finite(statistics)), all(statistics >= 0),
+    all(is.finite(batch_counts)), all(batch_counts >= 0),
+    batch_n >= 1, rho > 0, rho <= 1)
+  (1 - rho) * statistics + rho * batch_counts / batch_n
+}
+
+learn_online_slider_prior <- function(evaluate, initial, true_prior, config,
+                                      start_name = "uniform") {
+  method <- "Online EM"; run_name <- paste(method, start_name, sep = " / ")
+  n <- config$n_genes; max_fits <- config$max_evaluations * n
+  batch_size <- min(config$online_batch_size, n)
+  gene_fits <- training_fits <- monitoring_fits <- full_evaluations <- 0L
+  inner_iterations <- iteration <- 0L
+  history <- weights <- batch_log <- list()
+  start <- proc.time()[["elapsed"]]
+  timed_evaluate <- function(prior, indices, monitoring = FALSE) {
+    stopifnot(gene_fits + length(indices) <= max_fits)
+    value <- evaluate(prior, indices)
+    gene_fits <<- gene_fits + length(indices)
+    full_evaluations <<- full_evaluations + as.integer(length(indices) == n)
+    if (monitoring) {
+      monitoring_fits <<- monitoring_fits + length(indices)
+    } else training_fits <<- training_fits + length(indices)
+    inner_iterations <<- inner_iterations + value$inner_iterations
+    value
+  }
+  current <- timed_evaluate(initial, seq_len(n), monitoring = TRUE)
+  prior <- current$prior
+  # Initialize the count scale from active mass, while retaining the requested
+  # starting probabilities exactly. No full-data EM update initializes shape.
+  statistics <- prior * sum(current$counts) / n
+  stopifnot(sum(statistics) > 0)
+  record <- function(rho) {
+    history[[length(history) + 1L]] <<- data.frame(method = method, start = start_name,
+      run = run_name, iteration = iteration, evaluations = gene_fits / n,
+      gene_fits = gene_fits, training_gene_fits = training_fits,
+      monitoring_gene_fits = monitoring_fits, full_evaluations = full_evaluations,
+      batch_updates = iteration, inner_iterations = inner_iterations,
+      seconds = proc.time()[["elapsed"]] - start, elbo = current$objective,
+      residual = current$residual, l1_truth = sum(abs(prior - true_prior)),
+      alpha = NA_real_, accelerated = FALSE, rho = rho)
+    weights[[length(weights) + 1L]] <<- data.frame(method = method, start = start_name,
+      run = run_name, iteration = iteration, delta = DELTA_GRID, probability = prior)
+  }
+  record(NA_real_)
+  set.seed(config$online_seed) # Paired batch sequence for uniform and step starts.
+  next_monitor <- config$online_monitor_every * n
+  repeat {
+    # Reserve a full pass to score the FINAL prior. Monitoring fits are charged
+    # to exactly the same total gene-fit budget as EM/SQUAREM trial evaluations.
+    size <- min(batch_size, max_fits - gene_fits - n)
+    if (size < 1L) break
+    iteration <- iteration + 1L
+    indices <- sample.int(n, size, replace = FALSE)
+    rho <- config$online_rho0 *
+      (config$online_rho_offset / (config$online_rho_offset + iteration - 1))^config$online_rho_decay
+    batch <- timed_evaluate(prior, indices)
+    statistics <- online_count_update(statistics, batch$counts, size, rho)
+    if (sum(statistics) <= 0) stop("Online EM has no active posterior mass.")
+    prior <- statistics / sum(statistics)
+    batch_log[[iteration]] <- data.frame(start = start_name, update = iteration,
+      size = size, rho = rho, genes = paste(indices, collapse = ","))
+    final <- max_fits - gene_fits <= n
+    # Near the end, skip an intermediate diagnostic if it would prevent any
+    # further update plus final scoring; use that work for more batch updates.
+    periodic <- training_fits >= next_monitor && max_fits - gene_fits > 2 * n
+    if (periodic || final) {
+      current <- timed_evaluate(prior, seq_len(n), monitoring = TRUE)
+      prior <- current$prior
+      record(rho)
+      next_monitor <- training_fits + config$online_monitor_every * n
+      message(sprintf("%s: %.1f total passes; %d batches; ELBO %.4f; prior residual %.3g",
+                      run_name, gene_fits / n, iteration, current$objective, current$residual))
+    }
+  }
+  # Small updates from a declining rho are NOT a convergence criterion. The
+  # full-data residual is reported only as a diagnostic; stopping is budgeted.
+  list(prior = prior, counts = current$counts, statistics = statistics,
+    status = "evaluation_budget", history = do.call(rbind, history),
+    weights = do.call(rbind, weights), batches = do.call(rbind, batch_log),
+    summary = data.frame(method = method, start = start_name, run = run_name,
+      status = "evaluation_budget", iterations = iteration, batch_updates = iteration,
+      evaluations = gene_fits / n, gene_fits = gene_fits,
+      training_gene_fits = training_fits, monitoring_gene_fits = monitoring_fits,
+      full_evaluations = full_evaluations, inner_iterations = inner_iterations,
+      seconds = proc.time()[["elapsed"]] - start, elbo = current$objective,
+      residual = current$residual, l1_truth = sum(abs(prior - true_prior))))
+}
+
+plot_slider_comparison <- function(result, path = NULL, view = c("priors", "convergence")) {
+  view <- match.arg(view)
   if (!is.null(path)) {
     png(path, width = 1800, height = 1400, res = 160)
     on.exit(dev.off(), add = TRUE)
@@ -349,39 +452,59 @@ plot_slider_comparison <- function(result, path = NULL) {
     oldpar <- par(no.readonly = TRUE); on.exit(par(oldpar), add = TRUE)
   }
   par(mfrow = c(2, 2), mar = c(4.4, 5.6, 3, 1), las = 1)
-  colors <- c(EM = "#2364AA", SQUAREM = "#D95F02")
-  priors <- result$priors
-  matplot(priors$delta, as.matrix(priors[c("truth", "EM", "SQUAREM")]),
-    type = "b", pch = c(4, 16, 17), lty = c(2, 1, 1), lwd = 2,
-    col = c("#222222", colors), xlab = "Slider delta", ylab = "Prior probability",
-    main = "True and estimated 17-point priors")
-  legend("topleft", c("Truth", names(colors)), col = c("#222222", colors),
-         lty = c(2, 1, 1), pch = c(4, 16, 17), bty = "n", cex = .8)
+  methods <- c("EM", "SQUAREM", "Online EM")
+  colors <- setNames(c("#2364AA", "#D95F02", "#16836B"), methods)
+  styles <- c(uniform = 1, step = 2)
   h <- result$history
-  h$elbo_gain <- h$elbo - h$elbo[1L]
-  for (axis in c("evaluations", "seconds")) {
-    plot(range(h[[axis]]), range(h$elbo_gain), type = "n", ylab = "ELBO gain from uniform prior",
-      xlab = if (axis == "evaluations") "Complete passes over all genes" else "Elapsed seconds",
-      main = if (axis == "evaluations") "Objective versus fitting work" else "Objective versus time")
+  h$elbo_gain <- h$elbo - result$reference_elbo
+  convergence_panel <- function(x, y, title, ylab, logarithmic = FALSE) {
+    yy <- h[[y]]
+    if (logarithmic) yy <- pmax(c(yy, result$config$prior_tol), 1e-12)
+    plot(range(h[[x]]), range(yy), type = "n", log = if (logarithmic) "y" else "",
+      xlab = if (x == "seconds") "Elapsed seconds" else "Total gene fits / number of genes",
+      ylab = "", main = title)
+    mtext(ylab, side = 2, line = 4, las = 0)
     grid()
-    for (method in names(colors)) {
-      one <- h[h$method == method, ]
-      lines(one[[axis]], one$elbo_gain, col = colors[method], lwd = 2)
+    if (logarithmic) abline(h = result$config$prior_tol, lty = 3, col = "grey50")
+    for (run in unique(h$run)) {
+      one <- h[h$run == run, ]
+      values <- if (logarithmic) pmax(one[[y]], 1e-12) else one[[y]]
+      online <- one$method[1] == "Online EM"
+      lines(one[[x]], values, col = colors[one$method[1]],
+            lty = styles[one$start[1]], lwd = 2, type = "o",
+            pch = if (online) 15 else 16, cex = if (online) .65 else .35)
     }
-    legend("bottomright", names(colors), col = colors, lty = 1, lwd = 2, bty = "n")
+    position <- if (logarithmic || y == "l1_truth") "topright" else "bottomright"
+    legend(position, methods, col = colors, lty = 1, lwd = 2, bty = "n", cex = .8)
+    legend(if (logarithmic || y == "l1_truth") "bottomleft" else "topleft",
+           c("Uniform start", "Step start"), lty = styles,
+           col = "grey30", bty = "n", cex = .72, inset = .025)
   }
-  plot(range(h$evaluations), range(pmax(c(h$residual, result$config$prior_tol), 1e-12)),
-       type = "n", log = "y",
-       xlab = "Complete passes over all genes", ylab = "",
-       main = "Convergence of prior probabilities")
-  mtext("Maximum EM-map residual", side = 2, line = 4, las = 0)
-  abline(h = result$config$prior_tol, lty = 2, col = "grey50")
-  for (method in names(colors)) {
-    one <- h[h$method == method, ]
-    lines(one$evaluations, pmax(one$residual, 1e-12), col = colors[method], lwd = 2)
+  if (view == "convergence") {
+    convergence_panel("evaluations", "elbo_gain", "Objective versus fitting work", "ELBO gain from uniform start")
+    convergence_panel("seconds", "elbo_gain", "Objective versus time", "ELBO gain from uniform start")
+    convergence_panel("evaluations", "residual", "Full-data EM-map residual", "Maximum prior residual", TRUE)
+    convergence_panel("evaluations", "l1_truth", "Distance from generating prior", "L1 distance to true prior")
+    return(invisible(NULL))
   }
-  legend("topright", c(names(colors), "Tolerance"), col = c(colors, "grey50"),
-         lty = c(1, 1, 2), lwd = c(2, 2, 1), bty = "n")
+  matplot(DELTA_GRID, do.call(cbind, result$initial_priors), type = "b",
+    col = c("#555555", "#8A4FA3"), lty = c(1, 2), pch = c(16, 17), lwd = 2,
+    xlab = "Slider delta", ylab = "", main = "Uniform and stepped starts")
+  mtext("Starting probability", side = 2, line = 4, las = 0)
+  legend("top", c("Uniform", "Step: 25% / 50% / 25%"),
+         col = c("#555555", "#8A4FA3"), lty = c(1, 2), bty = "n", cex = .8)
+  for (start_name in names(result$initial_priors)) {
+    selected <- Filter(function(fit) fit$summary$start == start_name, result$fits)
+    probabilities <- cbind(result$true_prior, result$empirical_prior,
+                            do.call(cbind, lapply(selected, `[[`, "prior")))
+    matplot(DELTA_GRID, probabilities, type = "b", col = c("#222222", "#999999", colors),
+      lty = c(2, 3, 1, 1, 1), pch = c(4, 1, 16, 17, 15), lwd = c(2, 1, 2, 2, 2),
+      xlab = "Slider delta", ylab = "Prior probability",
+      main = paste("Estimated priors:", start_name, "start"))
+    legend("topleft", c("True prior", "Realized causal frequencies", methods),
+      col = c("#222222", "#999999", colors), lty = c(2, 3, 1, 1, 1), bty = "n", cex = .7)
+  }
+  convergence_panel("evaluations", "elbo_gain", "All six fits: same work budget", "ELBO gain from uniform start")
 }
 
 run_slider_experiment <- function(config = SETTINGS) {
@@ -389,17 +512,22 @@ run_slider_experiment <- function(config = SETTINGS) {
   check_slider_package(config$extra_library)
   dir.create(config$output_dir, recursive = TRUE, showWarnings = FALSE)
   genes <- simulate_slider_genes(config)
-  initial <- rep(1 / 17, 17L)
-  truth <- tabulate(match(config$causal_delta, DELTA_GRID), nbins = 17L) / 4
+  initials <- make_starting_priors()
+  truth <- make_true_prior(config$true_probability_at_zero)
   causal <- do.call(rbind, lapply(genes, `[[`, "causal"))
+  empirical <- tabulate(match(causal$delta, DELTA_GRID), nbins = 17L) / nrow(causal)
   gene_summary <- do.call(rbind, lapply(genes, `[[`, "diagnostics"))
-  saveRDS(list(config = config, genes = genes), file.path(config$output_dir, "simulated_genes.rds"))
+  definitions <- data.frame(delta = DELTA_GRID, truth = truth, empirical_truth = empirical,
+                            uniform_start = initials$uniform, step_start = initials$step)
+  write.csv(definitions, file.path(config$output_dir, "prior_definitions.csv"), row.names = FALSE)
+  saveRDS(list(config = config, true_prior = truth, genes = genes),
+          file.path(config$output_dir, "simulated_genes.rds"))
   write.csv(causal, file.path(config$output_dir, "causal_snps.csv"), row.names = FALSE)
   write.csv(gene_summary, file.path(config$output_dir, "gene_summary.csv"), row.names = FALSE)
   message("Preparing shared uniform-prior fits for ", length(genes), " genes ...")
   preparation_start <- proc.time()[["elapsed"]]
   anchors <- lapply(seq_along(genes), function(i) {
-    fit <- fit_slider_gene(genes[[i]], initial, config)
+    fit <- fit_slider_gene(genes[[i]], initials$uniform, config)
     if (i %% 10L == 0L) message("Prepared ", i, "/", length(genes), " genes")
     fit
   })
@@ -409,32 +537,50 @@ run_slider_experiment <- function(config = SETTINGS) {
   message("Using ", workers, " worker(s) for the per-gene fits.")
   evaluate <- make_slider_evaluator(genes, anchors, config, cluster)
   preparation_seconds <- proc.time()[["elapsed"]] - preparation_start
-  fits <- setNames(lapply(c("EM", "SQUAREM"), function(method) {
-    message("Learning slider prior using ", method, " ...")
-    ans <- learn_slider_prior(method, evaluate, initial, truth, config)
-    saveRDS(ans, file.path(config$output_dir, paste0(tolower(method), "_fit.rds")))
-    ans
-  }), c("EM", "SQUAREM"))
+  fits <- list()
+  for (start_name in names(initials)) for (method in c("EM", "SQUAREM", "Online EM")) {
+    message("Learning slider prior: ", method, " / ", start_name, " start ...")
+    if (method == "Online EM") {
+      ans <- learn_online_slider_prior(evaluate, initials[[start_name]], truth, config, start_name)
+    } else ans <- learn_slider_prior(method, evaluate, initials[[start_name]], truth, config, start_name)
+    key <- paste(gsub(" ", "_", method), start_name, sep = "_")
+    fits[[key]] <- ans
+    saveRDS(ans, file.path(config$output_dir, paste0(key, "_fit.rds")))
+  }
   summary <- do.call(rbind, lapply(fits, `[[`, "summary")); rownames(summary) <- NULL
   summary$shared_preparation_seconds <- preparation_seconds
   summary$shared_preparation_gene_fits <- length(genes)
   summary$workers <- workers
-  priors <- data.frame(delta = DELTA_GRID, truth = truth,
-                      EM = fits$EM$prior, SQUAREM = fits$SQUAREM$prior)
+  summary$probability_at_zero <- vapply(fits, function(fit) fit$prior[DELTA_GRID == 0], numeric(1))
+  summary$l1_empirical <- vapply(fits, function(fit) sum(abs(fit$prior - empirical)), numeric(1))
+  priors <- data.frame(delta = DELTA_GRID, truth = truth, empirical_truth = empirical)
+  for (key in names(fits)) priors[[key]] <- fits[[key]]$prior
   result <- list(config = config, priors = priors, summary = summary,
+    true_prior = truth, empirical_prior = empirical, initial_priors = initials,
+    prior_definitions = definitions, reference_elbo = fits$EM_uniform$history$elbo[1L],
     fits = fits, history = do.call(rbind, lapply(fits, `[[`, "history")),
     weight_history = do.call(rbind, lapply(fits, `[[`, "weights")), gene_summary = gene_summary)
+  online_fits <- Filter(function(fit) fit$summary$method == "Online EM", fits)
+  result$online_batches <- do.call(rbind, lapply(online_fits, `[[`, "batches"))
   for (name in c("priors", "summary", "history", "weight_history"))
     write.csv(result[[name]], file.path(config$output_dir, paste0(name, ".csv")), row.names = FALSE)
+  write.csv(result$online_batches, file.path(config$output_dir, "online_batches.csv"), row.names = FALSE)
   saveRDS(result, file.path(config$output_dir, "comparison.rds"))
   writeLines(capture.output(sessionInfo()), file.path(config$output_dir, "sessionInfo.txt"))
   plot_slider_comparison(result, file.path(config$output_dir, "comparison.png"))
-  if (interactive()) plot_slider_comparison(result)
-  cat("\nPrior probabilities:\n"); print(priors, row.names = FALSE, digits = 4)
-  cat("\nEM versus SQUAREM:\n"); print(summary, row.names = FALSE, digits = 5)
+  plot_slider_comparison(result, file.path(config$output_dir, "convergence.png"), view = "convergence")
+  if (interactive()) tryCatch({
+    dev.new(); plot_slider_comparison(result)
+  }, error = function(e) message("Plots were saved; the on-screen device reported: ", conditionMessage(e)))
+  cat("\nTrue and starting prior probabilities:\n"); print(definitions, row.names = FALSE, digits = 4)
+  cat("\nEM, SQUAREM and online EM from both starts:\n")
+  print(summary[c("method", "start", "status", "gene_fits", "monitoring_gene_fits",
+    "seconds", "elbo", "residual", "probability_at_zero", "l1_truth")], row.names = FALSE, digits = 5)
   message("Saved to ", normalizePath(config$output_dir, winslash = "/"))
+  message("Plots: comparison.png and convergence.png. To redraw: plot_slider_comparison(slider_comparison)")
   message(100 * config$pve, "% is the target total PVE per gene; sampled PVE varies.")
-  message("Compare ELBO/residual as well as time; a budget-limited fit is not converged.")
+  message("All six runs share the same data and work budget; online full-data diagnostics count toward it.")
+  message("Online updates need not improve ELBO monotonically. A budget-limited run is not converged.")
   invisible(result)
 }
 

@@ -1,0 +1,38 @@
+Full bundle validation, 2026-11-13
+
+20 new coordinator tests passed on Python 3.12.14/Windows. The unchanged
+included recovery/reporting bundle has 41 passing tests (24 recovery, 17
+reporting). All payload Python files parse with Python 3.6 grammar.
+
+Coordinator tests cover:
+- Identical existing bundle reuse and preservation of logs/submission receipts.
+- Changed existing code blocks installation before missing files are copied.
+- Exact reviewed cleanup scope and immutable plan fingerprint.
+- Delayed accounting, job identity and failed-job detection.
+- Failed or uncertified repair cannot submit cleanup.
+- Existing repair is followed without duplicate submission.
+- Successful repair -> cleanup submission -> successful verified completion,
+  including the actual submission receipt path with mocked Slurm responses.
+- Duplicate cleanup prevention, exact active cleanup adoption, rejection of
+  unrelated jobs, and matching positive acknowledgements after interruption.
+- Ambiguous sbatch timeout preserves its marker and is not blindly replayed.
+- Cleanup completion certificate validation and no unnecessary resubmission.
+- Waiting for a free user slot before submission.
+- Detached startup acknowledgement, failed-child detection and duplicate
+  coordinator prevention.
+
+The quota-monitor payload is byte-identical to the prior delivered monitor
+bundle. Its existing tests include empty successful quota responses, stale
+reports, compute-side readers with no quota subprocess, explicit quota
+failures, corruption, retry scope, preserved fits and checkpoint integrity.
+No numerical fitting/SQUAREM or cleanup archive/unlink implementation changes.
+
+The original cleanup regression suite had 16 passing tests and one skipped
+Windows symlink-permission test. It was not rerun for this orchestration-only
+addition. Its implementation is unchanged inside the included recovery bundle.
+
+Build verification checks ZIP integrity, every payload checksum, LF-only text,
+Python 3.6 grammar and exact included-bundle identity. Slurm, RCC quota,
+detached processes and Linux locks are mocked in local tests. Live GPFS/RCC
+operation has not been tested from this computer. Existing RCC plan, code,
+job and checkpoint checks execute before the corresponding production actions.

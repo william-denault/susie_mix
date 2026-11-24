@@ -1,0 +1,47 @@
+Local validation completed 2026-11-19. No real RCC jobs were submitted.
+
+Python 3.13.9 on Windows; syntax checked for Python 3.6 compatibility:
+- 28 scheduler/cache/runtime tests passed, including smoke-only initial
+  launch, explicit full gate, completed native smoke reuse, queue caps,
+  accounting grace, duplicate-submission protection, 24G/48G retries,
+  partial/empty report rejection, and source-cache identity/preservation.
+- Seven additional native-run/environment tests passed: old-directory
+  fits remain untouched and cannot count as new completions; legacy R and
+  completion receipts are rejected; environment failures block fits and
+  cache preparation; validated environments can be reused, while changed
+  libraries and failed probes cannot pass.
+
+Actual susieRSlidePrior 0.3.0 loaded from the pinned local implementation,
+using R 4.6.1 (Midway3 will use R/4.2.0 and its own compiled library):
+- Twelve actual SuSiE L=1 fits with estimated effect/residual variances;
+  frozen exported likelihoods agree with the package kernel to <1e-8.
+- Every one of the 17 gene-level columns also agrees to <1e-8 with an
+  actual package fit using a point-mass delta prior and frozen variances.
+- Rare-class model, warm restart and nonconverged-fit rejection passed.
+  No custom variance optimizer exists in the new l1_core.R.
+- A cached-expression fixture with three genes and two tissues passed
+  end-to-end: actual package fits, memory-failure retry, tissue checkpoints,
+  six 17-column rows, report and shipped smoke validator, source-cache
+  preservation, p-value filtering, and downstream mixsqp fits.
+- Legacy optimizer rows and tissue checkpoints are rejected by this
+  fixture even when their ordinary output checksums are valid.
+- The fresh-process package environment probe converged and exported
+  17 likelihoods using the pinned actual package.
+
+Bash:
+- The new launcher was copied into a mock Slurm spool directory. It found
+  runtime.py through the explicit new run root, including a path with
+  spaces. It does not derive the runtime location from BASH_SOURCE.
+- All supplied shell scripts passed bash -n.
+
+Release packaging checks:
+- ZIP CRC, per-file SHA256 hashes, Python 3.6 syntax, LF shell scripts,
+  executable Unix shell permissions and exact archive inventory checked.
+- Cached-QC/phenotype helpers and private package sources match their
+  prior frozen bundles. Previous delivered archives remain unchanged.
+
+The genotype extraction in the end-to-end local fixture is mocked; the
+actual local SuSiE and mixsqp routines are not mocked. Production data,
+Slurm scheduling, the Midway3 module/compiler environment and full-cohort
+memory/runtime must be validated by the bundled three-real-gene smoke
+test. Full launch remains a separate command after SMOKE_PASS.json.

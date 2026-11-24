@@ -1,0 +1,41 @@
+Local validation, 2026-11-13
+
+41 tests passed: 24 recovery tests plus 17 quota-report tests, Python 3.12.14
+on Windows. Production Python scripts parse with Python 3.6 grammar.
+Slurm responses, quota service responses, detached-process startup and Linux
+flock are mocked. This computer has no live RCC connection. HOME/GPFS locking
+and actual RCC process lifetime after logout were not exercised locally.
+
+New tests cover the observed failure: a quota command returning exit status
+zero with empty stdout is not treated as a usable quota report. Gateway error
+text, stderr and failures are preserved; failed queries invalidate old good
+reports. Initial polling must succeed before launching the detached reporter.
+
+Other report tests cover: project2/mstephens selection when another filesystem
+also has the same group; duplicate or missing tables; invalid limits; snapshot
+checksums and count consistency; malformed JSON; 15-minute expiry; future
+and invalid timestamps; command timeouts; nonzero exits despite valid stdout;
+startup acknowledgement from the correct process; idempotent monitor startup;
+failed-child detection; and monitor exit after workflow completion.
+
+Compute-node tests prohibit quota polling and demonstrate that the report
+reader calls no subprocess. Ongoing guard checks reject stale data even if the
+previous cached decision was ready. Existing controller successor is retained
+on deferral, without initiating evaluation work or writing a new ERROR marker.
+
+Recovery regression tests cover saved-fit/warm-start preservation, unrelated
+error and corrupted receipt rejection, bounded input-specific retry allowances,
+active-job protection, installation/recovery idempotence, preserved old
+submission receipts and cleanup plan, and prevention of duplicate or ambiguous
+Slurm submissions. The initial quota check and the check before installation
+both read the fresh shared report. Existing code/state/history guards remain.
+
+The cleanup payload and updated fitting runner are byte-identical to the
+previous quota recovery bundle. The cleanup suite had previously passed 16
+tests with one Windows symlink-permission skip; it was not rerun for this
+quota-report change. Archive/unlink scope and logic are unchanged.
+No R fitting code, SQUAREM mathematics, batch settings or prior updates changed.
+
+ZIP verification checks every payload SHA256, LF-only text and archive
+integrity. The successful 2.66-million-file cleanup inventory is reused.
+Tests require repository fixture bundles; production does not run tests on RCC.

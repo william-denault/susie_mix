@@ -1,0 +1,50 @@
+Top-eQTL likelihood-matrix / mixsqp update -- 2026-11-18
+=====================================================
+
+Implementation:
+  Each selected top additive eQTL supplies a row of 17 integrated Gaussian
+  likelihoods, one per slider value. beta is integrated under N(0,V); V and
+  residual variance are calibrated once per selected SNP and frozen.
+  mixsqp maximizes sum_i log(sum_j L_ij*pi_j) over the probability simplex.
+  Log likelihoods are saved to avoid underflow. No posterior means, histogram,
+  uniform blend, pseudocount or likelihood-matrix rank approximation is used.
+  The estimated proportions directly initialize the full-model comparisons.
+  Only near_truth and top_eqtl starts are selected: eight comparisons.
+
+PASS: 02_slider_prior/tests/test_slider_experiment.R
+  * Known mixture MLE with strictly dominated components.
+  * Invariance to likelihood row scaling across 2400 log units.
+  * Flat likelihood matrix and valid probabilities.
+  * Independent simplex KKT conditions, including a nonoptimal zero-weight
+    boundary where an EM-map residual alone incorrectly suggests convergence.
+  * One-SNP likelihoods against independent multivariate Gaussian densities
+    using Cholesky covariance factorizations, and against original slider
+    fitter posterior probabilities.
+  * Top-SNP ranking and independence from simulated causal labels.
+  * Exact use of mixsqp proportions, with no uniform blending.
+  * DAAREM with sparse support, a missing zero-slider probability, and a
+    one-point prior. All methods preserve the initial exact-zero coordinates.
+  * Known SQUAREM/DAAREM fixed points and independent mixture optimization.
+  * Online count updates, paired batches, monitoring isolation, work accounting.
+  * Real serial/parallel full and subset gene evaluation agreement.
+  * All eight end-to-end method/start combinations on four simulated genes,
+    each with 500 individuals and 100 SNPs, 40% PVE and five full evaluations.
+  * Expected files, likelihood-matrix dimensions, starting/final weights,
+    both PNG renderings and visual inspection.
+
+The four-gene top-eQTL mixture KKT residual was 6.91694e-9 (target 1e-7).
+Its log likelihood was -2697.7140984 versus -2700.3677149 at uniform weights.
+This checks the fixed top-eQTL mixture objective, not a full-model ELBO.
+
+Environment: R 4.6.1, susieRSlidePrior 0.3.0, mixsqp 0.3-54, daarem 0.7.
+Artifacts in the sibling local workspace:
+  susie_mix/tmp/slider_top_eqtl_mixsqp_update/validation/20261118_091211/
+Log:
+  susie_mix/tmp/slider_top_eqtl_mixsqp_update/validation.log
+
+Scope: small implementation/integration checks. The full 1000-gene simulation
+has not been rerun. The default production gene count, PVE and fitting budgets
+were preserved. Existing analyses/results were not interrupted or overwritten.
+Exact zero starting weights restrict subsequent full-model fits to that support.
+Top-additive-SNP selection and frozen nuisance estimates remain limitations
+when interpreting this selected-eQTL prior as a population-wide prior.

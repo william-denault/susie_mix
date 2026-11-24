@@ -1,0 +1,310 @@
+% %\documentclass[handout]{beamer}
+% \documentclass[evncountsect]{beamer}
+% \usepackage{amsmath,algorithm,algorithmic,graphicx,amsfonts,amsthm,color,pgf,tikz,wrapfig,amsfonts,multicol,wasysym,animate}
+% \usepackage[absolute,overlay]{textpos}
+% \usetikzlibrary{arrows}
+% \beamertemplatenavigationsymbolsempty
+% \setbeamercovered{transparent = 0}
+% \useoutertheme[subsection=false]{miniframes}
+% \bibliographystyle{apalike}
+% \setlength{\fboxrule}{1pt}
+\documentclass[
+        %aspectratio=169,
+        professionalfont,
+        12pt,
+        default]{beamer}
+% available at https://github.com/matze/mtheme
+% should be found in /usr/share/texlive/texmf-dist/tex/latex/beamertheme-metropolis
+\beamertemplatenavigationsymbolsempty
+\setbeamercovered{transparent = 0}
+%\setbeamercovered{dynamic} % slightly displaying not highlight
+\useoutertheme[progressbar=frametitle]{metropolis}
+\usetheme{metropolis}
+
+\usepackage{mathpazo}
+\usepackage{longtable}
+\usepackage{amsmath,algorithm,graphicx,bm,amsfonts,amsthm,color,pgf,tikz,wrapfig,amsfonts,multicol,wasysym, animate}
+\usepackage[noend]{algpseudocode}
+
+% keep figure ratio
+\usepackage{graphicx,grffile}
+
+\usepackage{etoolbox}
+
+\AtBeginDocument{%
+  \letcs\oig{@orig\string\includegraphics}%
+  \renewcommand<>\includegraphics[2][]{%
+    \only#3{%
+      {\centering\oig[{#1}]{#2}\par}%
+    }%
+  }%
+}
+
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+
+%\setbeamertemplate{footline}[page number]
+
+%\setbeamercolor{structure}{fg=white!20!gray}
+
+%\mathversion{bold}
+\usepackage{amsmath, amssymb, cite, url}
+\usepackage{etex}
+
+\usepackage{color}
+
+\definecolor{ucMaroon}{RGB}{128,0,0}
+\definecolor{ucDarkGray}{RGB}{118,118,118}
+\definecolor{ucLightGray}{RGB}{214,214,206}
+\definecolor{ucRed}{RGB}{143,57,49}
+\definecolor{ucBlue}{RGB}{21,95,131}
+
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\newenvironment{Shaded}{}{}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{{#1}}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.56,0.13,0.00}{{#1}}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{{#1}}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{{#1}}}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{{#1}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.53,0.00,0.00}{{#1}}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{{#1}}}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{{#1}}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{{#1}}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{{#1}}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.73,0.40,0.53}{{#1}}}
+\newcommand{\ImportTok}[1]{{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textit{{#1}}}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.73,0.13,0.13}{\textit{{#1}}}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{{#1}}}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{{#1}}}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{{#1}}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.02,0.16,0.49}{{#1}}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.10,0.09,0.49}{{#1}}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{{#1}}}}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.40,0.40,0.40}{{#1}}}
+\newcommand{\BuiltInTok}[1]{{#1}}
+\newcommand{\ExtensionTok}[1]{{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.74,0.48,0.00}{{#1}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.49,0.56,0.16}{{#1}}}
+\newcommand{\RegionMarkerTok}[1]{{#1}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{{#1}}}}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{{#1}}}}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{{#1}}}}
+\newcommand{\NormalTok}[1]{{#1}}
+% Comment these out if you don't want a slide with just the
+% part/section/subsection/subsubsection title:
+% \AtBeginPart{\frame{\partpage}}
+% \AtBeginSection{\frame{\sectionpage}}
+% \AtBeginSubsection{\frame{\subsectionpage}}
+% \AtBeginSubsubsection{\frame{\subsubsectionpage}}
+\setlength{\parindent}{0pt}
+% \setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\emergencystretch}{3em}  % prevent overfull lines
+\setcounter{secnumdepth}{0}
+
+\graphicspath{ {figures/} }
+\newcommand{\hf}[1]{{\color{ucMaroon}\textbf{#1}}}
+\newcommand{\etal}{\textit{et al}. }
+\newcommand{\ie}{\textit{i}.\textit{e}., }
+\newcommand{\eg}{\textit{e}.\textit{g}. }
+\usepackage{xspace}
+% manuscript symbols
+
+\newcommand{\susie}{\textsl{SuSiE}\xspace}
+\newcommand{\mm}{\textsl{M\&M}\xspace}
+
+\def\bx{\bm x}
+\def\btheta{\bm \theta}
+\def\be{\bm e}
+\def\bs{\bm s}
+\def\U{\mathcal U}
+\def\SU{\mathcal SU}
+\def\SN{\mathcal SN}
+\def\G{\mathcal{G}}
+\def\Q{\mathcal{Q}}
+\def\L{\mathcal{L}}
+\def\C{\mathcal{C}}
+\def\iid{\sim^\text{\it iid}}
+
+\def\glhat{\hat{g}_{\l}}
+\def\gfhat{\hat{g}_{\f}}
+\def\l{\bm l}
+\def\f{\bm f}
+\def\h{\bm h}
+\def\p{p}
+\def\ash{{\it ash}}
+\def\flash{{\it flash}}
+\def\ERsq{\widebar{R^2}}
+\def\precij{\prec_{ij}}
+\def\E{\text{E}}
+\def\PIP{\text{PIP}}
+
+\def\Ef{\text{E}_{\qf}(f_j)}
+\def\Efsq{\text{E}_{\qf}(f^2_j)}
+\def\Efk{\text{E}_{\qf}f_{kj}}
+\def\Efksq{\text{E}_{\qf}(f^2_{kj})}
+\def\Efkdash{\text{E}_{\qf}f_{k'j}}
+
+\def\El{\text{E}_{\ql}(l_i)}
+\def\Elsq{\text{E}_{\ql}(l^2_i)}
+\def\Elk{\text{E}_{\ql}l_{ki}}
+\def\Elksq{\text{E}_{\ql}(l^2_{ki})}
+\def\Elkdash{\text{E}_{\ql}l_{k'i}}
+\def\gfk{g_{\f_k}}
+\def\glk{g_{\l_k}}
+\def\ghk{g_{\h_k}}
+
+\def\pve{\phi}
+
+
+\def\ebnm{\text{\it EBNM}}
+\def\ser{\text{\it SER}}
+\def\prec{\bm \prec}
+\def\T{\mathcal T}
+\def\iter{t}
+
+\def\Q{\mathcal Q}
+\def\G{\mathcal G}
+\def\g{\bm g}
+\def\q{{\bm q}}
+\def\vmu{\bm \mu}
+\def\vy{\bm y}
+\def\vz{\bm z}
+
+\def\vzeta{\bm \zeta}
+\def\my{\bm Y}
+\def\mv{\bm V}
+\def\mvi{\bm{V}^{-1}}
+\def\vx{\bm x}
+\def\vxt{\bm x^{\intercal}}
+\def\mx{\bm X}
+\def\mxtx{(\bm{X}^\intercal\bm{X})}
+\def\vb{\bm b}
+\def\vbh{\hat{\bm{b}}}
+\def\vbt{\bm b^\intercal}
+\def\vs{\bm s}
+\def\mb{\bm B}
+\def\mbb{\widebar{\bm{B}}}
+\def\mc{\bm C}
+\def\md{\bm D}
+\def\ms{\bm S}
+\def\msi{\bm S^{-1}}
+\def\me{\bm E}
+\def\mU{\bm U}
+\def\mr{\bm R}
+\def\mrb{\widebar{\bm{R}}}
+\def\vgamma{\bm \gamma}
+\def\vomega{\bm \omega}
+\def\vtheta{\bm \theta}
+\def\vpi{\bm \pi}
+\def\ve{\bm e}
+\def\vq{\bm q}
+\def\vg{\bm g}
+\def\vr{\bm r}
+\def\rv{\sigma^2} % residual variance
+\def\vrv{\bm \rv}
+\def\vmu{\bm \mu}
+\def\vsigma{\bm \sigma}
+\def\msigma{\bm \Sigma}
+\def\valpha{\bm \alpha}
+\def\Var{\text{Var}}
+
+\def\BF{\text{BF}}
+\def\tr{\text{tr}}
+\def\DKL{D_\text{KL}}
+\def\SEN{\text{\it SEN}}
+\def\SER{\text{SER}}
+\def\FSER{F^{\text{SER}}}
+\def\post{p_\text{post}}
+
+\def\er{\bar{\vr}_l}
+\def\ebl{\E_{q_l}[\vb_l]}
+\def\eb{\sum_l \ebl}
+
+
+% remove `Figure` prefix from caption
+\setbeamertemplate{caption}{\raggedright\insertcaption\par}
+
+
+\setbeamerfont{title}{size=\fontsize{18}{18}}
+\setbeamerfont{author}{size=\fontsize{11}{14}}
+\setbeamerfont{date}{size=\fontsize{11}{14}}
+\setbeamerfont{institute}{size=\fontsize{10}{12}\itshape}
+
+\title{Fine mapping with a slider}
+\author{Michaela Lukacova, Karl Tayeb,   Peter Carbonetto, Matthew Stephens, William Denault}
+\institute{Oslo Center for Biostatistics and Epidemiology and Integreate, UiO/OUS\\ Department of Human Genetics, The University of Chicago}
+\date{}
+
+\InputIfFileExists{macro.tex}{}{}
+% Fallbacks for the slider-model notation when macro.tex is absent.
+\providecommand{\ind}{\mathbf 1}
+\providecommand{\Normal}{\mathcal N}
+\providecommand{\mathslidelayout}{%
+  \small
+  \setlength{\parskip}{3pt}%
+  \setlength{\abovedisplayskip}{5pt}%
+  \setlength{\belowdisplayskip}{5pt}%
+  \setlength{\abovedisplayshortskip}{3pt}%
+  \setlength{\belowdisplayshortskip}{4pt}%
+  \setlength{\jot}{3pt}%
+  \setbeamerfont{itemize/enumerate body}{size=\small}%
+}
+
+% macro
+\def\BeginColumn#1{\begin{columns}\column{#1\textwidth}}
+\def\Column#1{\column{#1\textwidth}}
+\def\EndColumn{\end{columns}}
+\providecommand{\tightlist}{%
+    \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+\begin{document}
+\begin{frame}{Learning the slider prior across genes}
+\small
+\setlength{\parskip}{3pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+
+Learn one shared set of coding weights $\bm w$ from
+\textbf{all genes in one tissue}.
+
+\medskip
+\textbf{Initialize} the weights, for example equally.
+
+\medskip
+\textbf{E-step: fit every gene with the same current weights.}
+
+Run IBSS separately for each gene to obtain posterior coding
+probabilities, averaging over SNP and effect-size uncertainty.
+
+\medskip
+\textbf{M-step: pool the posterior coding probabilities.}
+
+Sum across genes and components to obtain the expected count
+$N_k$ for each coding $d_k$, then normalize:
+\[
+  \boxed{w_k^{\mathrm{new}}
+    =\frac{N_k}{\sum_h N_h}}
+\]
+
+\textbf{Repeat} until the shared weights and total ELBO stabilize.
+
+\medskip
+{\footnotesize
+Counts use positive-variance components and exclude forced-additive
+and null assignments. With IBSS, this is variational EM.
+}
+\end{frame}
+\end{document}

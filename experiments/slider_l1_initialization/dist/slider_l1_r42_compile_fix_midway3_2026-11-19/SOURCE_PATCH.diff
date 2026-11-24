@@ -1,0 +1,56 @@
+--- before/susieRSlidePrior/src/caisa.cpp
++++ after/susieRSlidePrior/src/caisa.cpp
+@@ -1,5 +1,5 @@
+ #include <cpp11.hpp>
+-#include <cpp11armadillo.hpp>
++#include "rmath_beta_compat.hpp"
+ #include "mr_ash.h"
+ 
+ using namespace cpp11;
+--- before/susieRSlidePrior/src/mr_ash.h
++++ after/susieRSlidePrior/src/mr_ash.h
+@@ -2,7 +2,7 @@
+ #ifndef MR_ASH_H
+ #define MR_ASH_H
+ #include <math.h>
+-#include <cpp11armadillo.hpp>
++#include "rmath_beta_compat.hpp"
+ 
+ // Helper: build a random permutation vector of length p * numiter.
+ // Wrapped by a registered entry point in caisa.cpp.
+--- before/susieRSlidePrior/src/mr_ash_rss.cpp
++++ after/susieRSlidePrior/src/mr_ash_rss.cpp
+@@ -1,5 +1,5 @@
+ #include <cpp11.hpp>
+-#include <cpp11armadillo.hpp>
++#include "rmath_beta_compat.hpp"
+ #include "mr_ash_rss.h"
+ 
+ using namespace cpp11;
+--- before/susieRSlidePrior/src/mr_ash_rss.h
++++ after/susieRSlidePrior/src/mr_ash_rss.h
+@@ -1,7 +1,7 @@
+ #ifndef MR_ASH_RSS_H
+ #define MR_ASH_RSS_H
+ 
+-#include <cpp11armadillo.hpp>
++#include "rmath_beta_compat.hpp"
+ #include <cmath>
+ #include <vector>
+ #include <string>
+
+Added susieRSlidePrior/src/rmath_beta_compat.hpp:
+#ifndef SUSIE_SLIDER_RMATH_BETA_COMPAT_HPP
+#define SUSIE_SLIDER_RMATH_BETA_COMPAT_HPP
+
+// R 4.2 maps beta to Rf_beta in Rmath.h. Load its declarations, then
+// remove only that macro before Armadillo includes C++17 math headers.
+// R's beta function remains available under the explicit name Rf_beta.
+#include <cpp11.hpp>
+#include <Rmath.h>
+#ifdef beta
+#undef beta
+#endif
+#include <cpp11armadillo.hpp>
+
+#endif

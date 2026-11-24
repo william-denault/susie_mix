@@ -1,0 +1,133 @@
+Slider-prior implementation audit -- 13 November 2026
+
+Scope
+  The two supplied plots are the 100-gene, 100-SNP, 500-individual, 20% PVE
+  experiment, with four causal SNPs per gene and 17 slider values. This audit
+  addresses that run. During the audit a new 40% PVE run began overwriting the
+  input files. The original comparison was frozen in original_comparison.rds;
+  original_genes.rds was regenerated from its saved settings. Before that
+  overwrite, audit.R verified exact identity between regeneration and the saved
+  original inputs. Original experiment functions are in experiment_source.R.
+
+Conclusion
+  No error was found in the checked posterior integration, pooled-count update,
+  SQUAREM formula, or online sufficient-statistic averaging. These checks do
+  not prove correctness for every input or establish statistical consistency
+  of the nested variational estimator. The original six fits were all stopped
+  by the 40-evaluation budget, not by convergence. Poor recovery of the spike
+  cannot be diagnosed solely from an objective curve or fixed-point residual.
+
+Independent checks performed
+  * Exact one-effect Gaussian integration across 100 SNPs and all 17 slider
+    values, with fixed coefficient/residual variances: joint posterior error
+    1.88e-14, count error 1.72e-14, ELBO error 1.14e-13.
+  * Reconstructed the four-effect variational ELBO from joint posterior
+    probabilities, Gaussian moments, and categorical/Gaussian KL terms on
+    five genes: maximum discrepancy 4.55e-13; pooled-count discrepancy zero.
+  * On a separate exact finite-mixture likelihood, compare the EM/SQUAREM
+    code against the independently implemented mixsqp optimizer. Objective
+    gaps: EM 1.91e-5 after 3000 evaluations; SQUAREM 2.23e-9 after 1395
+    evaluations, residual 9.79e-9. This is an algorithm check, not a speed
+    claim about the genotype simulation.
+  * Online full-batch update with rho=1 agrees with a direct EM update to
+    1e-12. Existing checks additionally cover unnormalized counts with
+    unequal active mass, isolation of monitoring, and paired batch sequences.
+  * All six original final objectives/residuals reproduce exactly when the
+    same original data and frozen anchors are used. All effects are active;
+    pooled count mass is 400. Saved weight histories agree with final fits.
+
+Observed original results, uniform start
+                   elapsed seconds   P(delta=0)   maximum map residual
+  EM                    165.58          0.2618          8.63e-4
+  SQUAREM               154.04          0.2751          5.09e-4
+  Online EM             189.62          0.2578          1.34e-3
+  Generating prior                      0.5000
+  Realized causal frequency             0.4925
+
+  Requested residual tolerance is 1e-5. All six runs exhausted their budgets.
+  At an illustrative common residual threshold of 1e-3, uniform-start EM
+  first reaches it at 36 evaluations/150.55 seconds, versus SQUAREM at
+  29 evaluations/109.48 seconds. That threshold is not the requested stopping
+  tolerance. Timings are from the user's saved run, not concurrent audit jobs.
+
+Why the performance comparison looks weak
+  SQUAREM used only nine outer iterations in 40 full evaluations. Its
+  conservative scheme scores ordinary iterates, evaluates/stabilizes
+  extrapolations, and may backtrack. These evaluations are genuinely charged
+  and are expensive. An accelerator does not necessarily reduce estimation
+  error relative to a generating prior.
+
+  Online EM used 3200 training gene fits and 800 diagnostic gene fits: 20%
+  monitoring overhead. With only 100 genes, batching ten at a time also has
+  worker dispatch overhead. The full-data ELBO plots obscure small differences
+  near their final objective. This experiment is not a demonstration that
+  online EM should be faster.
+
+Statistical resolution
+  There are 400 latent causal slider draws, not 10000 observed slider labels.
+  A local Gaussian information calculation at the true effects, conditional
+  on knowing the four causal SNPs but allowing their effect/slider coefficients
+  to vary, gives median approximate slider SE 0.274 (IQR 0.254--0.297).
+  Grid spacing is 0.125. This is an optimistic local precision diagnostic,
+  not a posterior interval or a proof of non-identifiability.
+
+  Much of the missing zero mass goes into immediate neighbours: SQUAREM's
+  total mass on {-0.125,0,0.125} is 0.674, versus generating mass 0.625,
+  despite its zero-point mass being only 0.275. Pointwise L1 error therefore
+  penalizes poorly resolved changes between neighbouring components heavily.
+
+  The reoptimized variational ELBO at the generating prior is -67941.9342,
+  whereas the saved SQUAREM prior gives -67937.2739. The finite-data fitted
+  objective thus prefers the latter point. This does not prove bias of an
+  exact likelihood estimator or locate the global maximum.
+
+Sensitivity and longer continuation
+  Tightening the inner tolerance from 1e-5 to 1e-7 at the saved SQUAREM prior,
+  using the same anchors, changes total ELBO by about 0.0021; the map residual
+  remains about 5.10e-4. All 100 anchor fits converge. Tight cold starts give
+  a worse total ELBO and one unconverged gene at 2000 iterations, illustrating
+  the limitations of the nonconvex inner solver. No cold-start result was
+  substituted into the original comparison.
+
+  Continuing the saved uniform SQUAREM fit for 160 ADDITIONAL full evaluations
+  gives ELBO -67936.9818, residual 1.30e-4 and P(delta=0)=0.3093. L1 error
+  changes from 0.6993 to 0.7059. It is still budget-limited. Thus more
+  optimization improved its objective without improving L1 recovery here.
+  The optional second continuation was stopped after the first was saved.
+  Continuation timings are not a controlled speed benchmark: other runs
+  were active on the computer.
+
+Model limitations to keep separate from coding correctness
+  The simulator fixes equal standardized causal effect magnitudes (random
+  signs) and rescales total genetic variance. The fitted model integrates
+  Gaussian coefficients with estimated per-effect variances on raw genotype
+  scales. This is not an exact draw from the fitted hierarchical model.
+  Four-effect inference is variational, and the inner solutions can depend on
+  initialization. Repeated simulated datasets and an exact/model-matched or
+  known-causal diagnostic would be needed for stronger recovery conclusions.
+
+Requested extension
+  Third start = 0.90 * generating_prior + 0.10 * uniform_prior.
+  Default zero mass = 0.4558824; all 17 probabilities are positive.
+  This uses known generating probabilities only to initialize the simulation
+  diagnostic. Subsequent updates and stopping criteria do not use the truth.
+  EM, SQUAREM and online EM now each run from three starts: nine fits.
+  The user's current 40% PVE setting is retained. New runs use separate
+  timestamped output folders to prevent mixing files from different runs.
+
+Reproducibility files
+  audit.R / audit.log / reevaluation.csv / analytic_checks.csv
+  multieffect.R / multieffect_checks.csv
+  algorithm_check.R / algorithm_checks.csv
+  sensitivity.R / sensitivity_original20.log / sensitivity.csv
+  slider_precision.csv / metrics.csv
+  extended.R / extended_uniform.rds / extended_summary.csv
+  original_comparison.rds / original_genes.rds / experiment_source.R
+  Earlier sensitivity.log and sensitivity_1e7.log were exploratory checks
+  before isolating the overwritten inputs; they are excluded from conclusions.
+
+Method references
+  Du and Varadhan, SQUAREM:
+    https://www.jstatsoft.org/article/view/v092i07
+  Cappe and Moulines, online sufficient-statistic EM:
+    https://arxiv.org/abs/0712.4273

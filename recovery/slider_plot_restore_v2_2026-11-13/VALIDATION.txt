@@ -1,0 +1,37 @@
+Validation: 2026-11-13
+
+24 local tests passed with Python 3.12.14:
+python -B -m unittest discover -s recovery/slider_plot_restore_v2_2026-11-13/tests -v
+
+Tests use the existing repository's full-repair and parallel-runtime source
+bundles. They are developer regression tests, not a required RCC launch step.
+Real filesystem copies, checksums, backups and receipt updates are exercised.
+Scheduler calls, quota checks, process launches and flock are simulated.
+
+Covered:
+- Exact preservation of edited plotting bytes, including CRLF.
+- Restoration of the reviewed file and full runtime checksum verification.
+- Refusal of other code changes, other manifest changes, unexpected job
+  state, changed analysis error, active jobs/coordinator, stale quota and
+  advanced repair state.
+- Missing plot helper, invalid analysis path and conflicting backups.
+- Recovery after interruption between plot write and completion marker.
+- Checkpoint/history/config/error hashes unchanged during restoration.
+- Scientific locks released before sbatch; coordinator lock released before
+  relaunch. Positive job receipt published before the coordinator resumes.
+- One submission only; a timed-out submission retains its pending marker.
+- Recovery after acknowledgement but before shared receipt publication.
+- Conflicting job receipt cannot be overwritten.
+- Different/missing historical error-log text cannot block direct file
+  verification and cannot authorize altered fitting code. Log bytes,
+  including ANSI/CRLF formatting, are preserved exactly when available.
+- Separate v2 code directory shares the original lock and receipts;
+  rerunning it submits only one repair.
+
+Reviewed plotting helper SHA256:
+019561fbe8f60c435ad5c5903538fecbdbcac94a265634e5e14389302159e2b3
+
+The numerical R/C++ files and the existing full-repair/quota-monitor payloads
+are unchanged. All Python sources are parsed against Python 3.6 grammar.
+The ZIP builder verifies CRC, every SHA256 entry, and LF-only bundle files.
+No RCC job has been executed by this local validation.

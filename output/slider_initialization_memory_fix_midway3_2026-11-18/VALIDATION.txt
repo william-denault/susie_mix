@@ -1,0 +1,47 @@
+Local validation, 2026-11-18
+
+28 Python tests passed, Python 3.13.9 on Windows. Slurm, Linux flock and source
+cluster configuration are mocked. They cover smoke-only initial launch;
+automatic prepare -> smoke controller -> report transitions; cached-file
+reuse without per-gene copying; three-gene submission limits; distinct 24G and
+48G job requests and their R workspace environment; completion reuse; worker
+failure diagnostics; active-job protection and accounting grace; two-attempt
+ceiling; mandatory smoke PASS; blocked empty/partial/tampered reports; explicit
+full launch and reuse of the three smoke fits; five-failure safety stop;
+all-user slot accounting including held jobs; uncertain submission replies
+and no replay; Slurm dry-run failure; delayed accounting; nonempty-directory
+refusal; and changed cache/genotype-file rejection. Original source fixtures
+are compared after every test. No destructive scheduler command is permitted
+by the command mock.
+
+R 4.6.1 integration test passed with the original scan's synthetic expression
+cache adapted to three nonconstant genes and two tissues. Actual preparation,
+cached reads, R association workers, tissue checkpoint reuse, aggregation,
+plots, likelihood reconstruction, and report validation were executed. Only
+the external PLINK executable was mocked. A simulated initial PLINK OOM was
+followed by a successful retry, asserting 18432 then 36864 MiB and the require
+modifier. The original 4000 MiB setting and an undersized Slurm allocation are
+explicitly rejected. Retained PLINK diagnostics and resource records are
+checked. The three genes produced 12 association/likelihood rows; matrices are
+finite with 17 columns and the original six-column summary schema is retained.
+All original cache files remained byte-identical. An all-failed report, like
+the user's observed run, was exercised and refused a successful validation.
+
+Five shell scripts passed sh -n. Both Python runtime files parse with Python
+3.6 grammar. The bundle builder verifies the delivered source-bundle hashes;
+final audit verifies ZIP payload hashes, CRC integrity, LF text, executable
+shell modes, original archive preservation, and byte-identical scientific
+scan_core.R, plot_leads.R, likelihood_helpers.R and export_likelihoods.R.
+
+The engine changes are limited to using the frozen external cache, removing
+the expression setup/reload code, setting/checking the PLINK memory allowance,
+and retaining PLINK resource/log diagnostics. No association formula, QC,
+prior, residual/effect variance, or lead-selection rule changed.
+
+Live limitations: this session has no authenticated RCC connection. Actual
+Midway3 Slurm/GPFS behavior, R/4.2.0 execution and PLINK memory sufficiency on
+the full GTEx genome are not locally tested. These are the purpose of the
+three-gene cluster smoke test. The initial command submits only preparation
+and that smoke workflow; it cannot automatically restart 18,263 genes.
+The full launch remains blocked until all three smoke genes produce genuine
+association estimates and nonempty, validated likelihood matrices.

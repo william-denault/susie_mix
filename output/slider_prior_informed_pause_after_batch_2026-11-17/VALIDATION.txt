@@ -1,0 +1,32 @@
+Local validation completed 2026-11-17. No live RCC actions performed locally.
+
+PASS: 16 Python tests against the frozen deployed runtime with mocked Slurm:
+- Only registered informed-EM controllers cancelled during replacement.
+- All existing workers (including pending/held jobs), receipts, fits, frozen
+  configuration, scientific code and previous progress preserved by install.
+- Idempotent start retains the same selected target and avoids duplicate jobs.
+- Original resident loop polls incomplete batches, then exits immediately
+  after commit/history; it cannot enter the next-batch iteration.
+- Original interrupted-commit recovery runs commit then history before pause.
+- History failure and existing ERROR.json do not produce a successful pause.
+- Reserved successor uses the same adapter and exits at the saved boundary
+  without starting a new batch or creating another successor.
+- A completed boundary pauses without launching an unnecessary extra batch.
+- Slurm preflight rejection leaves all existing jobs untouched.
+- pi-dfreedman account and 24G/48G first-attempt/retry policy retained.
+- Resume dispatches the verified original account adapter in a separate
+  process; resuming before PAUSED and reusing an old target are rejected.
+- Midway3 host rejected before queue mutations.
+- ZIP bytes and manifest agree.
+
+PASS: Four Bash syntax checks (controller_job, start.sh, status.sh, resume.sh).
+PASS: New Python source parses under Python 3.6 syntax.
+The resource submission function, support helpers and controller shell script
+are copied byte-for-byte from the verified pi-dfreedman bundle. Frozen fitting
+and EM update code is not edited. No statistical rerun was needed for this
+controller-only change. Actual Slurm installation remains to be run on Midway2.
+
+Checkpoint reasoning: the original engine publishes progress.csv LAST in
+mb_history, after commit, prior and history outputs. PAUSED requires reaching
+the selected progress stage plus commit.rds, prior_after.csv, history.csv and
+latest_priors.csv. A normal pause is not written to ERROR.json or DONE.json.
