@@ -1,5 +1,11 @@
 # Simulation figures for publication
 
+The dedicated plotting sources are now in
+`../script/simulatio_script_plot/`; see that folder's `README.md` for the new
+entry point. The new entry point reads raw checkpoints from `../simulation_results/`
+and writes to `../plot/sim_plot/`. The scripts and entry point in this folder
+remain intact for existing callers and still use the snapshot workflow below.
+
 Open `generate_publication_plots.R` in RStudio and click **Source** to refresh
 the selected publication panels and Figure 1. It finds its own folder, so RStudio's
 working directory does not need to match. From the repository root, this is:

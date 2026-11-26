@@ -1,7 +1,0 @@
-a <- commandArgs(TRUE)
-stopifnot(length(a)==1L)
-source(file.path(a[1],"code/load_slider.R"))
-load_slider(a[1],file.path(a[1],"code"))
-f <- formals(susieRSlidePrior::susie)
-stopifnot(identical(as.numeric(f$max_iter),100), identical(as.numeric(f$tol),.001))
-cat("Verified installed slider defaults: max_iter=100, tol=0.001.\n")
