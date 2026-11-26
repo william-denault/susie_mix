@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+printf '%s\n' "$@" > "$SMOKE_CAPTURE"
+printf '%s\n' "${R_LIBS-UNSET}" "$R_LIBS_USER" "$OMP_NUM_THREADS" >> "$SMOKE_CAPTURE"
