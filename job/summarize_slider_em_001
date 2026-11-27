@@ -1,0 +1,56 @@
+#!/bin/bash
+# Submit on RCC: sbatch /project2/mstephens/wdenault/susie_mix/job/summarize_slider_em_001
+# Midway3: run the three summaries in order for informed-slider iteration 001.
+#SBATCH --job-name=slider_summary_001
+#SBATCH --account=pi-dfreedman
+#SBATCH --partition=caslake
+#SBATCH --qos=caslake
+#SBATCH --time=23:00:00
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=40G
+#SBATCH --chdir=/project2/mstephens/wdenault/susie_mix
+#SBATCH --output=/project2/mstephens/wdenault/susie_mix/job/slider_summary_001_%j.out
+#SBATCH --error=/project2/mstephens/wdenault/susie_mix/job/slider_summary_001_%j.err
+
+set -euo pipefail
+trap 'printf "Summary job failed at line %s (exit %s).\n" "$LINENO" "$?" >&2' ERR
+
+project_dir="/project2/mstephens/wdenault/susie_mix"
+iteration="001"
+analysis_dir="${project_dir}/script/analysis_slider_em"
+export SUSIE_MIX_PROJECT_DIR="$project_dir"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+
+module load R/4.2.0
+cd "$project_dir"
+
+scripts=(
+    01_summarize_delta.R
+    02_summarize_cross_tissue.R
+    03_summarize_comparisons.R
+)
+
+# Check all entry scripts before starting the first potentially lengthy read.
+for script in "${scripts[@]}"; do
+    if [[ ! -r "${analysis_dir}/${script}" ]]; then
+        printf 'Missing summary script: %s\n' "${analysis_dir}/${script}" >&2
+        exit 1
+    fi
+done
+
+printf 'Job %s | account %s | informed-slider iteration %s\n' \
+    "${SLURM_JOB_ID:-manual}" "${SLURM_JOB_ACCOUNT:-pi-dfreedman}" "$iteration"
+
+# set -e stops the job if an Rscript exits unsuccessfully; no later stage runs.
+# Per-fit errors recorded by the R scripts remain in their summary error CSVs.
+for script in "${scripts[@]}"; do
+    printf '\n[%s] Starting %s\n' "$(date -u '+%Y-%m-%d %H:%M:%S UTC')" "$script"
+    Rscript --vanilla "${analysis_dir}/${script}" "$project_dir" "$iteration"
+    printf '[%s] Finished %s\n' "$(date -u '+%Y-%m-%d %H:%M:%S UTC')" "$script"
+done
+
+printf '\nAll three summary scripts completed. Outputs: %s\n' \
+    "${project_dir}/summary_slider_em/iteration_001/"
+printf 'Inspect delta_errors.csv, cross_tissue_errors.csv and comparison_errors.csv for per-fit errors.\n'
