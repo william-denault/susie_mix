@@ -1,0 +1,210 @@
+# First informed-slider summaries: iteration 001
+
+Upload this whole directory to `script/analysis_slider_em` in the RCC project.
+The defaults read `results_slide_prior_informed_em/iteration_001/results/GENE.rds`
+and the original additive fits in `results/GENE.rds`.
+They never modify the original results or run another EM prior update.
+
+Edit `settings.R` once for shared paths and thresholds. From the project root:
+
+```bash
+Rscript --vanilla script/analysis_slider_em/01_summarize_delta.R
+Rscript --vanilla script/analysis_slider_em/02_summarize_cross_tissue.R
+Rscript --vanilla script/analysis_slider_em/03_summarize_comparisons.R
+Rscript --vanilla script/analysis_slider_em/04_explore_summaries.R
+Rscript --vanilla script/analysis_slider_em/05_plot_cases.R
+```
+
+Each entry also supports RStudio Source, or explicit CLI arguments:
+
+```bash
+Rscript --vanilla script/analysis_slider_em/01_summarize_delta.R /project2/mstephens/wdenault/susie_mix 001
+```
+
+Use an RCC compute allocation for reading the large RDS files and GTEx inputs.
+The scripts process one gene at a time. The summary steps use base R (optionally
+data.table for binding), without requiring the slider package. Plots need
+ggplot2 and gridExtra. Expression reconstruction additionally uses data.table,
+matrixStats, PLINK2, GTEx inputs, and the existing project files
+`script/analysis/fit_mix_expression_plot_utils.R` and
+`script/scan_tissue_attempt/get_gene_annotations.R`.
+Two-CS expression plots need the installed `susieRSlidePrior` package used for
+the informed analysis. Set `slider_library` in `settings.R`, or the environment
+variable `SLIDER_R_LIBRARY`, if it is in a private library. Existing `R_LIBS` /
+`R_LIBS_USER` settings also work.
+
+## Outputs
+
+All generated summaries are under `summary_slider_em/iteration_001/`:
+
+| Script | Main output | Purpose |
+| --- | --- | --- |
+| 01 | `delta_summary.rds` and `.csv` | One row per reported slider CS, with CS and lead posterior summaries |
+| 02 | `cross_tissue_summary.rds` and `.csv` | One row per unique gene/SNP/target tissue |
+| 02 | `cross_tissue_seed_cs.csv` | Original high-purity CSs that nominated each SNP |
+| 03 | `comparison_summary.rds` and `.csv`, `selected_cases.csv` | Additive-versus-slider CS counts and selected cases |
+| 03 | `case_data/*.rds` | Compact PIP/lead metadata for figures, without the large posterior arrays |
+| 04 | `plot/*.png`, `plot/joint_delta_all_tissue_pairs.pdf`, CSVs | Overall/tissue delta distributions and all unordered tissue pairs |
+| 05 | `plot/one_cs_delta/` | Changed leads with exactly one CS in each model |
+| 05 | `plot/additive_1_cs_vs_slider_2_cs/` | Exactly one additive CS and two slider CSs |
+
+Only the two requested subfolders are created inside `plot`; distribution
+figures are written directly in `plot`. Each generator writes an errors CSV.
+`delta_fit_audit.csv` also includes successful fits with **no CS**, convergence
+and available online stage/batch metadata. Every plot attempt is recorded in
+its folder's `plot_audit.csv`.
+
+The scripts accept the files currently present, even if the iteration is
+incomplete. They record file names, sizes and modification times and check that
+the snapshot stays unchanged across 01--03. They do not certify iteration
+completion. If new files arrive or fits are replaced, rerun 01--03. A corrupt
+fit is logged explicitly; inspect errors before interpreting missing rows.
+There is no old `length(out) > 2` filter: genes with only one or two tissues are
+included. Missing `alpha_delta` is an error, never an additive fallback.
+Reruns overwrite the named summary/figure outputs. Old case images that are no
+longer selected are not deleted; `selected_cases.csv` and the current
+`plot_audit.csv` identify the current run.
+
+## Delta and lfsr definitions
+
+For a component `ell` and SNP `j`, delta probabilities are
+`alpha_delta[ell,j,] / sum(alpha_delta[ell,j,])`. For a CS, sum the joint weights
+over its member SNPs first, then normalize. Thus the CS posterior is conditional
+on this component's causal SNP being inside the reported CS; it is not an
+unweighted average of SNP deltas. CS lead SNPs maximize that component's
+`alpha` among its CS members.
+
+Both lead and CS summaries contain posterior mean/SD, negative/zero/positive
+mass, endpoint masses at -1 and +1, and
+
+```text
+lfsr = min(P(delta <= 0), P(delta >= 0))
+     = P(delta = 0) + min(P(delta < 0), P(delta > 0)).
+```
+
+This is lfsr for the **slider parameter**, not the eQTL effect coefficient.
+Zero mass counts against either nonzero sign, so a forced delta=0 has lfsr=1.
+The threshold is strictly `< 0.05`. All forced SNPs remain in summary 01,
+including `lead_delta_forced`, `cs_forced_mass`, `lead_n0/1/2`, and `min_obs`.
+Summary generation applies no P-value, forced-status, convergence, read-count,
+or sample-size filter. Convergence is retained as metadata. High purity means
+saved `min.abs.corr >= high_purity` (default **0.5**, matching the existing
+pipeline); unknown purity is not treated as high purity.
+
+## Cross-tissue matching
+
+Each high-purity CS lead nominates a biological SNP **within its gene**. Source
+CS records remain in the seeds table, but a gene/SNP is only extracted once per
+target tissue, even if nominated in multiple tissues or CSs. No source lfsr or
+forced filter is imposed.
+
+Match exact saved SNP IDs, not column indices or genomic position alone. Among
+the target tissue's **reported CSs containing that SNP**, choose the largest
+component-specific `alpha[ell,j]`. The marginal SNP PIP does not vary across
+components, so it cannot determine this choice. Ties go to the smaller
+component index, then saved CS order. Target CSs need not pass the stricter
+source-purity filter; their purity is retained for later filtering.
+
+| `status` | Meaning of the plotted delta/lfsr |
+| --- | --- |
+| `ok` | Posterior values from the selected containing CS |
+| `forced_delta_zero` | NA; the saved raw delta and lfsr remain in `*_raw` |
+| `not_in_reported_cs` | NA, as requested, even though the SNP passed QC |
+| `forced_delta_zero_no_cs` | NA; both conditions apply |
+| `snp_absent_after_qc` | NA; SNP absent from that tissue's fitted predictor map |
+| `tissue_missing` | NA; no saved tissue fit |
+| `fit_error` | NA; unreadable/invalid fit or a saved tissue failure |
+
+`passed_qc`, `in_reported_cs`, `delta_forced`, `alpha`, `pip`, genotype counts,
+selected component/CS and purity are separate columns. QC absence is inferred
+from absence in the saved fitted SNP list, not a newly rerun QC analysis.
+The default tissue universe is the union of observed fits and the prior table;
+set `tissues` explicitly if you need other missing tissues represented.
+
+## Explore without rereading fits
+
+Use `04_explore_summaries.R` as the editable playground. It loads compact RDS
+summaries and exposes `results`, `lfsr_counts`, `P1`, `P2`, `P_density`,
+`pair_data` and `P_joint` for interactive use. Change `exclude_forced`,
+`high_purity_only`, `keep_tissues`, `joint_significance` (`none/either/both`),
+and the selected `tissue_x` / `tissue_y` there.
+
+By default, a joint tissue-pair panel uses SNPs nominated by a high-purity CS
+in **either member of that pair**, requires finite deltas in both tissues, and
+does not filter lfsr. Set `joint_seed_in_pair = FALSE` to include SNPs nominated
+only in a third tissue. `joint_min_target_purity` can screen target CSs.
+The PDF includes an explicit empty panel for pairs with no eligible SNPs.
+`joint_delta_pair_counts.csv` reports pairwise sample sizes and descriptive
+correlations; repeated SNPs within a gene are not counted twice for a pair.
+
+## Case figures
+
+`one_cs_delta` selects **all** gene/tissue pairs with exactly one reported CS
+in each model and different biological lead SNPs. No lfsr or delta-sign screen
+is used for selection. It also produces lead-distance histograms and a
+distance-versus-PIP plot split by negative/positive/zero slider lead delta.
+Distance is absolute physical distance between the additive and slider leads,
+on the same chromosome. Invalid coordinates remain NA.
+
+`additive_1_cs_vs_slider_2_cs` includes all one-versus-two CS cases, independent
+of whether one slider lead agrees with the additive lead. Both top panels use
+marginal SNP PIP and draw each SNP once, assigning overlapping members to their
+highest-alpha containing CS. CS labels identify the strongest assigned member.
+Both panels annotate delta using the **saved slider posterior for that SNP**:
+
+- lfsr **< 0.05**: a filled blue--white--red circle (negative--zero--positive);
+- lfsr **>= 0.05**, or unavailable: a solid black circle.
+
+The additive model has no nonzero-delta posterior of its own; using the same
+slider annotation on both panels makes PIP changes easy to compare. SNPs
+outside every slider CS have unavailable delta annotation. The PIP-row tables,
+including CS assignments, are stored in each compact case RDS.
+
+The one-CS bottom panels show normalized expression versus each model's lead
+genotype, as in the previous EM figures. For two slider CSs, the bottom panels
+show expression adjusted for the other lead using a new **joint two-SNP slider
+fit** (`L=2`, `standardize=FALSE`, saved `min_obs`, same delta grid). The fitter
+integrates delta using the latest tissue prior. It does not update that prior.
+This restricted regression can allocate effects probabilistically across the
+two leads; it is an exploratory adjustment, not a refit of the full locus.
+
+```text
+adjusted expression for SNP 1 = y - contribution of SNP 2
+contribution of SNP 2 = g2 * E(beta2) + I(g2 = 1) * E(beta2 * delta2)
+```
+
+The calculation uses the package's joint posterior coefficient extraction,
+preserving dependence between beta and delta. It leaves the response intercept
+in place. The x-axis always displays observed **0, 1, 2** genotypes in the
+pipeline's global minor-allele orientation, not delta-transformed predictors.
+Identical leads, perfectly correlated genotypes, reconstruction mismatches, or
+nonconverged regressions produce an explicit plot error.
+
+By default, the latest prior comes from
+`results_slide_prior_informed_em/online_latest_priors.csv` **at plotting time**.
+Set `prior_file` to a frozen CSV if you want a particular learned prior instead.
+It may differ from the prior used in a particular iteration-001 online fit.
+The plotting script reads it once, copies the full table into
+`regression_priors.csv`, and records its source, timestamp and MD5. Each two-CS
+case also saves coefficients, package version and provenance in a small
+`*_regression.rds`. Top-panel posteriors always remain those of iteration 001.
+
+Set `expression_plots = FALSE` for PIP-only case figures without GTEx data.
+`max_cases` can limit a first trial. To reproduce the earlier EM association
+screen, set `association_threshold = 5e-8`; the default is no screen.
+`exclude_forced = TRUE` in `settings.R` filters case figures (either slider lead
+for two-CS cases), while the separate playground switch controls distributions.
+
+## Local validation
+
+```bash
+Rscript --vanilla script/analysis_slider_em/tests/test_slider_analysis.R
+```
+
+Tests cover zero-mass lfsr, overlap assignment, exact threshold colouring,
+forced/no-CS/QC-missing tissue values, deduplication, case selection, empty and
+nonempty tissue pairs, snapshot handling, and plotting. They also run a real
+two-SNP slider regression and the complete four-panel path with synthetic
+transported GTEx data, checking coefficient contributions and sample alignment.
+No iteration-001 production fits or RCC GTEx inputs were available locally, so
+the production data run remains to be performed on RCC.

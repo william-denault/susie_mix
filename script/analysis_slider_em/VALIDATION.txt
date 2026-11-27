@@ -1,0 +1,16 @@
+Validated locally on 2026-11-27 using R 4.6.1 and susieRSlidePrior 0.3.0.
+
+Command (R user library must be visible):
+  Rscript --vanilla script/analysis_slider_em/tests/test_slider_analysis.R
+
+PASS: all R scripts parse; delta/lfsr normalization including forced-zero mass;
+highest-alpha selection among containing CSs; explicit missing-value reasons;
+gene/SNP/tissue deduplication; one-versus-one and one-versus-two selection;
+empty/nonempty pair plotting; exact lfsr 0.05 threshold gives solid black;
+real two-lead slider regression and coefficient/prediction consistency;
+sample-ID reconstruction checks; complete four-panel plotting with synthetic
+transported GTEx data and a frozen prior table.
+
+The generated synthetic four-panel PNG was visually inspected for layout.
+Production iteration-001 RDS files and GTEx/PLINK inputs were not available
+locally. Full production execution is left for the user's RCC run.
