@@ -56,12 +56,20 @@ sem_files <- function(s) {
   x
 }
 sem_write <- function(x, path) {
-  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-  write.csv(x, path, row.names = FALSE, na = "NA")
+  sem_atomic_write(path, function(tmp) write.csv(x, tmp, row.names = FALSE, na = "NA"))
 }
 sem_save <- function(x, path) {
+  sem_atomic_write(path, function(tmp) saveRDS(x, tmp))
+}
+sem_atomic_write <- function(path, writer) {
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-  saveRDS(x, path)
+  tmp <- tempfile(paste0(".", basename(path), ".tmp-"), tmpdir = dirname(path))
+  on.exit(if (file.exists(tmp)) unlink(tmp), add = TRUE)
+  writer(tmp)
+  # Same-filesystem rename publishes a complete file. Never unlink the old
+  # destination first: a killed writer must leave the previous version intact.
+  if (!file.rename(tmp, path)) stop("Cannot atomically publish ", path)
+  invisible(path)
 }
 sem_error <- function(gene, tissue = NA_character_, e) {
   data.frame(gene = gene, tissue = tissue, message = conditionMessage(e))
@@ -254,9 +262,20 @@ sem_distance <- function(a, b) {
   if (anyNA(co) || co$chromosome[1] != co$chromosome[2]) return(NA_real_)
   abs(diff(co$position))
 }
-sem_load_summary <- function(s, name) {
+sem_load_summary <- function(s, name, required = TRUE) {
+  if (exists("sem_load_checkpoint_summary", mode = "function")) {
+    x <- sem_load_checkpoint_summary(s, name)
+    if (!is.null(x)) return(x)
+  }
   path <- file.path(s$output_dir, paste0(name, ".rds"))
-  if (!file.exists(path)) stop("Run the corresponding summary script first: missing ", path)
+  if (!file.exists(path)) {
+    if (name == "comparison_summary" && exists("sem_partial_case_summary", mode = "function")) {
+      x <- sem_partial_case_summary(s)
+      if (!is.null(x)) return(x)
+    }
+    if (!required) return(NULL)
+    stop("Run the corresponding summary script first: missing ", path)
+  }
   x <- readRDS(path)
   if (!identical(x$metadata$settings$iteration, s$iteration)) stop("Wrong summary iteration.")
   if (!identical(x$metadata$settings$results_root, s$results_root)) stop("Summary belongs to another results_root; rerun 01--03.")

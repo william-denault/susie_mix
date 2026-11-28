@@ -1,4 +1,4 @@
-Validated locally on 2026-11-27 using R 4.6.1 and susieRSlidePrior 0.3.0.
+Validated locally on 2026-11-28 using R 4.6.1 and susieRSlidePrior 0.3.0.
 
 Command (R user library must be visible):
   Rscript --vanilla script/analysis_slider_em/tests/test_slider_analysis.R
@@ -16,6 +16,17 @@ run. Tests additionally pass indexed gene-to-symbol mapping, nested tissues,
 iteration_cap retention, QC skips, exclusion of incomplete checkpoints,
 unchanged analysis cohort when new genes arrive, and rejection of modified
 included files. The full legacy tests remain passing.
+
+Resumable summary update: interruption injected after a committed gene in each
+of 01, 02 and 03. Readers recovered the last checkpoint even with a stale compact
+export; restarts processed only remaining genes and matched uninterrupted rows.
+Verified partial upstream status, plotting with absent later summaries, legacy
+finished-stage reuse, recovery of existing case files from unfinished 03,
+atomic overwrite/failure behavior, corrupt-shard recovery, changed-input
+invalidation and explicit discovery of newly arriving files.
+
+Also validated 01/02 on three locally saved native smooth-EM gene checkpoints:
+six tissue fits, six CSs and six cross-tissue rows, with no recorded errors.
 
 The generated synthetic four-panel PNG was visually inspected for layout.
 Production iteration-001 RDS files and GTEx/PLINK inputs were not available

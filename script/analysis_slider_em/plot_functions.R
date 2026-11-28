@@ -67,7 +67,7 @@ sem_joint_plot <- function(pair, tissue_x, tissue_y, bins = 35L) {
                   x = paste(tissue_x, "posterior delta"), y = paste(tissue_y, "posterior delta")) + ggplot2::theme_bw()
 }
 
-sem_distance_plots <- function(cases, s) {
+sem_distance_plots <- function(cases, s, progress = NULL) {
   d <- if (nrow(cases)) cases[which(cases$case_type == "one_cs_delta"), , drop = FALSE] else data.frame()
   output <- file.path(s$plot_dir, "one_cs_delta")
   dir.create(output, recursive = TRUE, showWarnings = FALSE)
@@ -81,7 +81,8 @@ sem_distance_plots <- function(cases, s) {
       n_forced = sum(z$slider1_lead_delta_forced),
       median_kb = if (length(distances)) median(distances) else NA_real_,
       max_kb = if (length(distances)) max(distances) else NA_real_,
-      n_over_10kb = sum(distances > 10), n_over_100kb = sum(distances > 100))
+      n_over_10kb = sum(distances > 10), n_over_100kb = sum(distances > 100),
+      summary_progress = if (is.null(progress)) NA_character_ else progress)
   }))
   sem_write(d, file.path(output, "lead_distances.csv")); sem_write(stats, file.path(output, "lead_distance_summary.csv"))
   valid <- d[is.finite(d$distance_kb), , drop = FALSE]
@@ -90,13 +91,13 @@ sem_distance_plots <- function(cases, s) {
     ggplot2::geom_histogram(bins = 40, show.legend = FALSE) + ggplot2::facet_wrap(~ delta_sign, scales = "free_y") +
     ggplot2::scale_fill_manual(values = c(Negative = "#2166AC", Positive = "#B2182B", Zero = "grey60")) +
     ggplot2::labs(x = "Absolute distance from additive lead to slider lead (kb)", y = "Gene/tissue pairs",
-                  title = "Changed single-CS leads, conditional on slider delta sign") + ggplot2::theme_bw()
+                  title = "Changed single-CS leads, conditional on slider delta sign", caption = progress) + ggplot2::theme_bw()
   ggplot2::ggsave(file.path(output, "lead_distance_by_delta_sign.png"), p, width = 10, height = 5, dpi = 180)
   valid$point_fill <- ifelse(is.finite(valid$slider1_lead_lfsr) & valid$slider1_lead_lfsr < s$lfsr_threshold,
                              valid$slider1_lead_delta_mean, NA_real_)
   q <- ggplot2::ggplot(valid, ggplot2::aes(distance_kb, slider1_lead_pip, fill = point_fill)) +
     ggplot2::geom_point(shape = 21, size = 2) + sem_delta_scale() + ggplot2::facet_wrap(~ delta_sign) +
-    ggplot2::labs(x = "Absolute lead distance (kb)", y = "Slider lead PIP") + ggplot2::theme_bw()
+    ggplot2::labs(x = "Absolute lead distance (kb)", y = "Slider lead PIP", caption = progress) + ggplot2::theme_bw()
   ggplot2::ggsave(file.path(output, "lead_distance_vs_pip.png"), q, width = 10, height = 5, dpi = 180)
   invisible(stats)
 }

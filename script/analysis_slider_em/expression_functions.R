@@ -93,7 +93,10 @@ sem_slider_regression <- function(X, y, prior, grid, min_obs, s) {
 sem_plot_cases <- function(s) {
   if (!requireNamespace("ggplot2", quietly = TRUE) || !requireNamespace("gridExtra", quietly = TRUE))
     stop("Install ggplot2 and gridExtra for the case plots.")
-  result <- sem_load_summary(s, "comparison_summary"); cases <- result$cases
+  result <- sem_load_summary(s, "comparison_summary", required = FALSE)
+  if (is.null(result)) { message("No comparison cases saved yet; rerun 05 after some genes finish in 03."); return(invisible(data.frame())) }
+  cases <- result$cases; progress <- sem_progress_label(result)
+  message("Case plots: ", progress)
   folders <- c("one_cs_delta", "additive_1_cs_vs_slider_2_cs")
   for (folder in folders) dir.create(file.path(s$plot_dir, folder), recursive = TRUE, showWarnings = FALSE)
   if (!nrow(cases)) { message("No selected cases; see comparison_errors.csv."); return(invisible(data.frame())) }
@@ -106,7 +109,7 @@ sem_plot_cases <- function(s) {
   cases <- cases[order(cases$gene, cases$tissue), , drop = FALSE]
   if (is.finite(s$max_cases)) cases <- head(cases, s$max_cases)
   for (folder in folders) sem_write(cases[cases$case_type == folder, , drop = FALSE], file.path(s$plot_dir, folder, "selected_cases.csv"))
-  sem_distance_plots(cases, s)
+  sem_distance_plots(cases, s, progress)
   if (!nrow(cases)) return(invisible(data.frame()))
   priors <- shared <- NULL
   if (s$expression_plots) {
@@ -160,6 +163,7 @@ sem_plot_cases <- function(s) {
       caption <- "PIP panels: each SNP once, assigned to its containing CS with highest alpha; gradient only for slider delta lfsr < 0.05."
       caption <- sub("0.05", format(s$lfsr_threshold), caption, fixed = TRUE)
       if (!is.null(reg)) caption <- paste0(caption, "\nBottom: joint two-lead slider refit with latest frozen tissue prior; 0/1/2 genotypes.")
+      caption <- paste(caption, progress, sep = "\n")
       figure <- gridExtra::arrangeGrob(grobs = panels, ncol = 2,
         top = grid::textGrob(title, gp = grid::gpar(fontsize = 13)),
         bottom = grid::textGrob(caption, gp = grid::gpar(fontsize = 9)))

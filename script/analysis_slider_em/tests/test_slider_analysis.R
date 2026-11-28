@@ -4,6 +4,7 @@ here <- file.path(root, "script/analysis_slider_em")
 for (file in list.files(here, pattern = "\\.R$", full.names = TRUE)) parse(file)
 source(file.path(here, "settings.R"))
 source(file.path(here, "slider_em_utils.R"))
+source(file.path(here, "checkpoint_utils.R"))
 source(file.path(here, "summary_functions.R"))
 source(file.path(here, "plot_functions.R"))
 source(file.path(here, "expression_functions.R"))
@@ -155,6 +156,8 @@ bad_cp <- cp3; bad_cp$gene <- "WRONG"; saveRDS(bad_cp, file.path(s_cp$results_di
 stopifnot(inherits(try(sem_read_gene(file.path(s_cp$results_dir, "gene_000003.rds"), s_cp), silent = TRUE), "try-error"))
 cp1$test_changed <- rep("changed", 1000); saveRDS(cp1, file.path(s_cp$results_dir, "gene_000001.rds"))
 stopifnot(inherits(try(sem_assert_snapshot(d_cp$metadata, s_cp), silent = TRUE), "try-error"))
+
+source(file.path(here, "tests/test_checkpoint_resume.R"))
 
 # Use the installed slider fitter for an actual two-lead regression smoke test.
 if (requireNamespace("susieRSlidePrior", quietly = TRUE)) {

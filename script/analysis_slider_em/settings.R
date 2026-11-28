@@ -9,6 +9,10 @@ slider_settings <- list(
   summary_root = "summary_slider_em",       # Outputs go in iteration_001 below this.
   high_purity = 0.5,                        # min absolute within-CS correlation >= this.
   lfsr_threshold = 0.05,
+  resume = TRUE,                            # Reuse compatible finished summaries and per-gene checkpoints.
+  refresh_inputs = FALSE,                    # TRUE also discovers genes that arrived after the first run.
+  publish_every_genes = 100L,                # Compact partial RDS/CSV exports; checkpoints save EVERY gene.
+  publish_every_seconds = 300,
   tissues = NULL,                          # NULL: union of observed tissues and prior table.
   datadir = "/project2/mstephens/gtex",
   prior_file = NULL,                       # NULL: results_root/latest_priors.csv (legacy name also supported).

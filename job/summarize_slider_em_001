@@ -27,6 +27,13 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 module load R/4.2.0
 cd "$project_dir"
 
+# Prevent two updated summary writers from changing the same checkpoints.
+# For an older running job (without this lock), submit this one with afterany.
+summary_dir="${project_dir}/summary_slider_em/iteration_${iteration}"
+mkdir -p "$summary_dir"
+exec 9>"${summary_dir}/.summary_job.lock"
+flock -n 9 || { printf 'Another summary job is writing this iteration.\n' >&2; exit 1; }
+
 scripts=(
     01_summarize_delta.R
     02_summarize_cross_tissue.R
@@ -47,6 +54,7 @@ printf 'Results source: %s/iteration_%s/results\n' "$SUSIE_SLIDER_RESULTS_ROOT" 
 
 # set -e stops the job if an Rscript exits unsuccessfully; no later stage runs.
 # Per-fit errors recorded by the R scripts remain in their summary error CSVs.
+# Completed stages/genes are reused; submitting this same script resumes work.
 for script in "${scripts[@]}"; do
     printf '\n[%s] Starting %s\n' "$(date -u '+%Y-%m-%d %H:%M:%S UTC')" "$script"
     Rscript --vanilla "${analysis_dir}/${script}" "$project_dir" "$iteration"

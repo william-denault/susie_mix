@@ -1,9 +1,8 @@
-sem_summarize_delta <- function(s) {
-  files <- sem_files(s); metadata <- sem_metadata(s, files); rows <- audits <- errors <- file_audits <- list()
+sem_delta_gene <- function(task, s) {
+  files <- task$file; rows <- audits <- errors <- file_audits <- list()
   included <- character()
   for (i in seq_along(files)) {
     gene <- tools::file_path_sans_ext(basename(files[i]))
-    message(i, "/", length(files), ": ", gene)
     out <- tryCatch(sem_read_gene(files[i], s), error = identity)
     if (inherits(out, "error")) {
       incomplete <- inherits(out, "sem_incomplete_checkpoint")
@@ -53,42 +52,39 @@ sem_summarize_delta <- function(s) {
     if (length(te)) for (tissue in names(te)) errors[[length(errors) + 1L]] <-
       data.frame(gene = gene, tissue = tissue, message = paste("Saved tissue error:", paste(unlist(te[[tissue]]), collapse = "; ")))
   }
-  metadata$discovered_files <- metadata$files
-  metadata$files <- metadata$files[metadata$files$file %in% included, , drop = FALSE]
-  rownames(metadata$files) <- NULL
-  sem_assert_snapshot(metadata, s)
-  result <- list(results = sem_bind(rows), audit = sem_bind(audits), files = sem_bind(file_audits),
-                 errors = sem_bind(errors), metadata = metadata)
-  result$metadata$lfsr_definition <- "min(P(delta <= 0), P(delta >= 0)); zero mass counts against either nonzero sign"
-  result$metadata$forced_filter <- "none"
-  sem_save(result, file.path(s$output_dir, "delta_summary.rds"))
-  sem_write(result$results, file.path(s$output_dir, "delta_summary.csv"))
-  sem_write(result$audit, file.path(s$output_dir, "delta_fit_audit.csv"))
-  sem_write(result$files, file.path(s$output_dir, "delta_file_audit.csv"))
-  sem_write(result$errors, file.path(s$output_dir, "delta_errors.csv"))
-  if (!length(included)) stop("No readable complete gene results. Inspect delta_file_audit.csv and delta_errors.csv.")
-  sem_warn(result$errors, "delta_summary"); invisible(result)
+  list(results = sem_bind(rows), audit = sem_bind(audits), files = sem_bind(file_audits), errors = sem_bind(errors))
 }
 
-sem_cross_tissue <- function(s) {
-  summary <- sem_load_summary(s, "delta_summary")
-  sem_assert_snapshot(summary$metadata, s)
-  if (!identical(summary$metadata$settings$high_purity, s$high_purity))
-    stop("high_purity changed: regenerate 01 before 02.")
-  cs <- summary$results
-  seeds <- if (nrow(cs)) cs[which(cs$high_purity), c("gene", "tissue", "cs", "component", "lead_snp", "lead_alpha",
-       "lead_pip", "lead_delta_mean", "lead_lfsr", "lead_delta_forced", "purity"), drop = FALSE] else data.frame()
-  # Preserve the many source CSs separately; do not duplicate gene/SNP/tissue observations.
-  targets <- if (nrow(seeds)) unique(seeds[c("gene", "lead_snp")]) else data.frame()
-  tissues <- s$tissues
-  if (is.null(tissues)) {
-    tissues <- summary$audit$tissue
-    if (file.exists(s$prior_file)) tissues <- c(tissues, read.csv(s$prior_file, stringsAsFactors = FALSE)$tissue)
-    tissues <- sort(unique(tissues[!is.na(tissues)]))
-  }
+sem_summarize_delta <- function(s) {
+  saved <- sem_finished_summary(s, "delta")
+  if (!is.null(saved)) return(invisible(saved))
+  manifest_file <- sem_manifest_path(s, "delta")
+  if (isTRUE(s$resume) && !isTRUE(s$refresh_inputs) && file.exists(manifest_file)) {
+    prior_plan <- readRDS(manifest_file)
+    if (identical(prior_plan$metadata$settings$results_root, s$results_root) &&
+        identical(prior_plan$metadata$settings$iteration, s$iteration))
+      files <- vapply(prior_plan$tasks, `[[`, character(1), "file")
+    else files <- sem_files(s)
+  } else files <- sem_files(s)
+  tasks <- lapply(files, function(f) {
+    gene <- tools::file_path_sans_ext(basename(f))
+    if (!is.null(s$gene_index)) {
+      j <- match(basename(f), s$gene_index$file)
+      if (!is.na(j)) gene <- s$gene_index$gene[j]
+    }
+    sem_task(f, gene)
+  })
+  result <- sem_run_stage(s, "delta", tasks, sem_metadata(s, files), sem_delta_gene)
+  if (!any(result$files$status == "included")) stop("No readable complete gene results. Inspect delta_file_audit.csv and delta_errors.csv.")
+  invisible(result)
+}
+
+sem_cross_tissue_gene <- function(task, s) {
+  seeds <- task$signature$upstream$seeds
+  tissues <- task$signature$upstream$tissues
+  targets <- unique(seeds[c("gene", "lead_snp")])
   rows <- errors <- list()
   for (gene in unique(targets$gene)) {
-    message("Cross-tissue: ", gene)
     out <- tryCatch(sem_read_gene(sem_gene_path(s, gene), s), error = identity)
     snps <- targets$lead_snp[targets$gene == gene]
     for (tissue in tissues) {
@@ -139,16 +135,31 @@ sem_cross_tissue <- function(s) {
       rows[[length(rows) + 1L]] <- ans
     }
   }
+  list(results = sem_bind(rows), seeds = seeds, errors = sem_bind(errors))
+}
+
+sem_cross_tissue <- function(s) {
+  summary <- sem_load_summary(s, "delta_summary")
   sem_assert_snapshot(summary$metadata, s)
-  result <- list(results = sem_bind(rows), seeds = seeds, errors = sem_bind(errors),
-                 metadata = list(settings = s, generated_at = format(Sys.time(), tz = "UTC", usetz = TRUE),
-                   source_summary = summary$metadata, tissues = tissues,
-                   rule = "Highest alpha among reported CSs containing this SNP; forced and no-CS values are NA"))
-  sem_save(result, file.path(s$output_dir, "cross_tissue_summary.rds"))
-  sem_write(result$results, file.path(s$output_dir, "cross_tissue_summary.csv"))
-  sem_write(result$seeds, file.path(s$output_dir, "cross_tissue_seed_cs.csv"))
-  sem_write(result$errors, file.path(s$output_dir, "cross_tissue_errors.csv"))
-  sem_warn(result$errors, "cross_tissue_summary"); invisible(result)
+  if (!identical(summary$metadata$settings$high_purity, s$high_purity))
+    stop("high_purity changed: regenerate 01 before 02.")
+  cs <- summary$results
+  seeds <- if (nrow(cs)) cs[which(cs$high_purity), c("gene", "tissue", "cs", "component", "lead_snp", "lead_alpha",
+       "lead_pip", "lead_delta_mean", "lead_lfsr", "lead_delta_forced", "purity"), drop = FALSE] else data.frame()
+  tissues <- s$tissues
+  if (is.null(tissues)) {
+    tissues <- summary$audit$tissue
+    if (file.exists(s$prior_file)) tissues <- c(tissues, read.csv(s$prior_file, stringsAsFactors = FALSE)$tissue)
+    tissues <- sort(unique(tissues[!is.na(tissues)]))
+  }
+  saved <- sem_finished_summary(s, "cross_tissue", summary, tissues)
+  if (!is.null(saved)) return(invisible(saved))
+  by_gene <- if (nrow(seeds)) split(seeds, seeds$gene) else list()
+  tasks <- lapply(names(by_gene), function(gene) sem_task(sem_gene_path(s, gene), gene,
+    upstream = list(seeds = sem_frame(by_gene[[gene]]), tissues = tissues)))
+  metadata <- list(settings = s, source_summary = summary$metadata, tissues = tissues,
+    rule = "Highest alpha among reported CSs containing this SNP; forced and no-CS values are NA")
+  sem_run_stage(s, "cross_tissue", tasks, metadata, sem_cross_tissue_gene)
 }
 
 sem_pip_rows <- function(slider, additive) {
@@ -179,66 +190,121 @@ sem_check_comparison <- function(slider, additive) {
     stop("Additive and slider sample IDs/order differ.")
   invisible(TRUE)
 }
-sem_comparisons <- function(s) {
-  summary <- sem_load_summary(s, "delta_summary"); cs <- summary$results
-  sem_assert_snapshot(summary$metadata, s)
-  rows <- errors <- cases <- list()
-  for (gene in unique(cs$gene)) {
-    message("Additive comparison: ", gene)
-    input <- tryCatch(list(slider = sem_read_gene(sem_gene_path(s, gene), s),
-                          baseline = readRDS(file.path(s$baseline_dir, paste0(gene, ".rds")))), error = identity)
-    for (tissue in unique(cs$tissue[cs$gene == gene])) {
-      ans <- tryCatch({
-        if (inherits(input, "error")) stop(conditionMessage(input))
-        x <- input$slider[[tissue]]; a <- input$baseline[[tissue]]
-        sem_check_comparison(x, a)
-        ai <- sem_snps(a$susie_add, a$add_predictor_map); ac <- sem_cs(a$susie_add)
-        sc <- cs[cs$gene == gene & cs$tissue == tissue, , drop = FALSE]
-        if (nrow(sc) != nrow(sem_cs(x$fit_slide_prior))) stop("Slider fits changed since 01; regenerate summaries.")
-        nadd <- nrow(ac); ns <- nrow(sc)
-        row <- data.frame(gene = gene, tissue = tissue, n_cs_additive = nadd, n_cs_slider = ns,
-          min_pv = if (length(x$min_pv)) x$min_pv else if (length(a$min_pv)) a$min_pv else NA_real_,
-          min_pv_source = if (length(x$min_pv)) "slider_metadata" else if (length(a$min_pv)) "baseline_metadata" else "unavailable",
-          slider_fit_status = if (length(x$status)) x$status else if (isTRUE(x$fit_slide_prior$converged)) "ok" else "not_converged",
-          sample_id_check = if (is.null(a$sample_ids)) "baseline_ids_unavailable" else "matched",
-          case_type = NA_character_)
-        if (nadd == 1L && ns %in% 1:2) {
-          lead <- ai[ac$lead_index[1]]
-          if (ns == 1L && lead != sc$lead_snp[1]) row$case_type <- "one_cs_delta"
-          if (ns == 2L) row$case_type <- "additive_1_cs_vs_slider_2_cs"
-          row$additive_lead_snp <- lead; row$additive_lead_pip <- sem_pip(a$susie_add)[ac$lead_index[1]]
-          for (k in seq_len(ns)) {
-            for (field in c("cs", "component", "lead_snp", "lead_pip", "lead_alpha", "lead_delta_mean", "lead_lfsr", "lead_delta_forced", "purity"))
-              row[[paste0("slider", k, "_", field)]] <- sc[[field]][k]
-            row[[paste0("distance", k, "_bp")]] <- sem_distance(lead, sc$lead_snp[k])
-          }
-          if (ns == 2L) row$between_slider_leads_bp <- sem_distance(sc$lead_snp[1], sc$lead_snp[2])
-          if (!is.na(row$case_type)) {
-            cache <- list(case = row, pip = sem_pip_rows(x, a), slider_leads = sc,
+
+sem_reusable_case <- function(s, gene, tissue, sc) {
+  id <- paste0(gene, "__", gsub("[^A-Za-z0-9_.-]", "_", tissue), ".rds")
+  path <- file.path(s$output_dir, "case_data", id)
+  if (!file.exists(path)) return(NULL)
+  z <- tryCatch(readRDS(path), error = function(e) NULL)
+  if (is.null(z) || !identical(z$case$gene, gene) || !identical(z$case$tissue, tissue) ||
+      !isTRUE(all.equal(sem_frame(z$slider_leads), sem_frame(sc), check.attributes = FALSE))) return(NULL)
+  inputs <- c(sem_gene_path(s, gene), file.path(s$baseline_dir, paste0(gene, ".rds")))
+  if (!is.null(z$input_signature) &&
+      !identical(z$input_signature, list(input = sem_stamp(inputs[1]), baseline = sem_stamp(inputs[2])))) return(NULL)
+  times <- as.numeric(file.info(inputs)$mtime)
+  if (anyNA(times) || any(times > as.numeric(file.info(path)$mtime))) return(NULL)
+  z
+}
+sem_case_matches_baseline <- function(cache, a) {
+  snps <- sem_snps(a$susie_add, a$add_predictor_map)
+  tab <- cache$pip[cache$pip$model == "SuSiE 1.0", , drop = FALSE]
+  identical(as.character(tab$snp), snps) &&
+    isTRUE(all.equal(as.numeric(tab$pip), sem_pip(a$susie_add), tolerance = 1e-12))
+}
+sem_comparison_gene <- function(task, s) {
+  gene <- task$gene; cs <- task$signature$upstream
+  baseline <- tryCatch(readRDS(file.path(s$baseline_dir, paste0(gene, ".rds"))), error = identity)
+  slider <- NULL; rows <- errors <- cases <- list(); reused <- 0L
+  for (tissue in unique(cs$tissue)) {
+    ans <- tryCatch({
+      if (inherits(baseline, "error")) stop(conditionMessage(baseline))
+      a <- baseline[[tissue]]
+      if (is.null(a$susie_add)) stop("Missing baseline susie_add.")
+      ai <- sem_snps(a$susie_add, a$add_predictor_map); ac <- sem_cs(a$susie_add)
+      sc <- cs[cs$tissue == tissue, , drop = FALSE]
+      nadd <- nrow(ac); ns <- nrow(sc)
+      minpv <- if (length(sc$min_pv) && is.finite(sc$min_pv[1])) sc$min_pv[1] else if (length(a$min_pv)) a$min_pv else NA_real_
+      row <- data.frame(gene = gene, tissue = tissue, n_cs_additive = nadd, n_cs_slider = ns,
+        min_pv = minpv, min_pv_source = if (length(sc$min_pv) && is.finite(sc$min_pv[1])) "slider_metadata" else
+          if (length(a$min_pv)) "baseline_metadata" else "unavailable",
+        slider_fit_status = if (length(sc$fit_status)) sc$fit_status[1] else "legacy",
+        sample_id_check = "not_checked_nonselected", case_type = NA_character_)
+      if (nadd == 1L && ns %in% 1:2) {
+        lead <- ai[ac$lead_index[1]]
+        if (ns == 1L && lead != sc$lead_snp[1]) row$case_type <- "one_cs_delta"
+        if (ns == 2L) row$case_type <- "additive_1_cs_vs_slider_2_cs"
+        row$additive_lead_snp <- lead; row$additive_lead_pip <- sem_pip(a$susie_add)[ac$lead_index[1]]
+        for (k in seq_len(ns)) {
+          for (field in c("cs", "component", "lead_snp", "lead_pip", "lead_alpha", "lead_delta_mean", "lead_lfsr", "lead_delta_forced", "purity"))
+            row[[paste0("slider", k, "_", field)]] <- sc[[field]][k]
+          row[[paste0("distance", k, "_bp")]] <- sem_distance(lead, sc$lead_snp[k])
+        }
+        if (ns == 2L) row$between_slider_leads_bp <- sem_distance(sc$lead_snp[1], sc$lead_snp[2])
+        if (!is.na(row$case_type)) {
+          cached <- if (isTRUE(s$resume)) sem_reusable_case(s, gene, tissue, sc) else NULL
+          if (!is.null(cached) && identical(cached$additive_lead, lead) && sem_case_matches_baseline(cached, a)) {
+            sem_check_comparison(cached$slider_meta, a)
+            cache <- cached; reused <- reused + 1L
+          } else {
+            # Most genes/tissues are not selected. Their slider CS counts/leads
+            # are already in 01, so avoid rereading their large posterior arrays.
+            if (is.null(slider)) slider <- tryCatch(sem_read_gene(task$file, s), error = identity)
+            if (inherits(slider, "error")) stop(conditionMessage(slider))
+            x <- slider[[tissue]]; sem_check_comparison(x, a)
+            if (nrow(sem_cs(x$fit_slide_prior)) != ns) stop("Slider fits changed since 01; regenerate that summary.")
+            cache <- list(pip = sem_pip_rows(x, a), slider_leads = sc,
               additive_lead = lead, additive_lead_index = ac$lead_index[1],
               slider_meta = list(snps = sem_snps(x$fit_slide_prior, x$predictor_map), sample_ids = x$sample_ids,
                 n_ind = x$n_ind, mean_phe = x$mean_phe, genotype_counts = x$fit_slide_prior$genotype_counts,
                 min_obs = x$fit_slide_prior$min_obs, delta_grid = x$fit_slide_prior$delta_grid),
-              recovery_identity = attr(input$slider, "recovery_identity", exact = TRUE))
-            # One compact cache per gene/tissue, no posterior arrays or phenotypes.
-            id <- paste0(gene, "__", gsub("[^A-Za-z0-9_.-]", "_", tissue), ".rds")
-            row$cache_file <- id; cache$case <- row
-            sem_save(cache, file.path(s$output_dir, "case_data", id))
-            cases[[length(cases) + 1L]] <- row
+              recovery_identity = attr(slider, "recovery_identity", exact = TRUE))
           }
+          row$sample_id_check <- if (is.null(a$sample_ids)) "baseline_ids_unavailable" else "matched"
+          id <- paste0(gene, "__", gsub("[^A-Za-z0-9_.-]", "_", tissue), ".rds")
+          row$cache_file <- id; cache$case <- row; cache$input_signature <- task$signature[c("input", "baseline")]
+          sem_save(cache, file.path(s$output_dir, "case_data", id))
+          cases[[length(cases) + 1L]] <- row
         }
-        row
-      }, error = identity)
-      if (inherits(ans, "error")) errors[[length(errors) + 1L]] <- sem_error(gene, tissue, ans)
-      else rows[[length(rows) + 1L]] <- ans
-    }
+      }
+      row
+    }, error = identity)
+    if (inherits(ans, "error")) errors[[length(errors) + 1L]] <- sem_error(gene, tissue, ans)
+    else rows[[length(rows) + 1L]] <- ans
   }
+  list(results = sem_bind(rows), cases = sem_bind(cases), errors = sem_bind(errors), reused_cases = reused)
+}
+sem_comparisons <- function(s) {
+  summary <- sem_load_summary(s, "delta_summary")
   sem_assert_snapshot(summary$metadata, s)
-  result <- list(results = sem_bind(rows), cases = sem_bind(cases), errors = sem_bind(errors),
-                 metadata = list(settings = s, source_summary = summary$metadata))
-  sem_save(result, file.path(s$output_dir, "comparison_summary.rds"))
-  sem_write(result$results, file.path(s$output_dir, "comparison_summary.csv"))
-  sem_write(result$cases, file.path(s$output_dir, "selected_cases.csv"))
-  sem_write(result$errors, file.path(s$output_dir, "comparison_errors.csv"))
-  sem_warn(result$errors, "comparison_summary"); invisible(result)
+  saved <- sem_finished_summary(s, "comparison", summary)
+  if (!is.null(saved)) return(invisible(saved))
+  cs <- summary$results
+  by_gene <- if (nrow(cs)) split(cs, cs$gene) else list()
+  tasks <- lapply(names(by_gene), function(gene) sem_task(sem_gene_path(s, gene), gene,
+    upstream = by_gene[[gene]], baseline = file.path(s$baseline_dir, paste0(gene, ".rds"))))
+  metadata <- list(settings = s, source_summary = summary$metadata)
+  sem_run_stage(s, "comparison", tasks, metadata, sem_comparison_gene)
+}
+
+# Older 03 already wrote individual case RDS files, even before it could save
+# comparison_summary.rds. These can be inspected while that old job is running.
+sem_partial_case_summary <- function(s) {
+  paths <- list.files(file.path(s$output_dir, "case_data"), pattern = "\\.rds$", full.names = TRUE)
+  if (!length(paths)) return(NULL)
+  delta <- sem_load_summary(s, "delta_summary", required = FALSE)
+  if (is.null(delta) || !nrow(delta$results)) return(NULL)
+  cs <- delta$results; rows <- list()
+  for (path in paths) {
+    z <- tryCatch(readRDS(path), error = function(e) NULL)
+    if (is.null(z) || NROW(z$case) != 1L) next
+    sc <- cs[cs$gene == z$case$gene & cs$tissue == z$case$tissue, , drop = FALSE]
+    if (!nrow(sc) || is.null(sem_reusable_case(s, z$case$gene, z$case$tissue, sc))) next
+    rows[[length(rows) + 1L]] <- z$case
+  }
+  cases <- sem_bind(rows)
+  if (!nrow(cases)) return(NULL)
+  message("Using ", nrow(cases), " validated existing case files from an unfinished comparison summary.")
+  list(results = cases, cases = cases, errors = data.frame(), metadata = list(settings = s,
+    source_summary = delta$metadata, progress = list(processed = length(unique(cases$gene)),
+      total = length(unique(cs$gene)), complete = FALSE, source_complete = sem_is_complete(delta), case_cache_only = TRUE)))
 }
