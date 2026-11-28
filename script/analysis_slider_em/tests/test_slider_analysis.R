@@ -114,6 +114,48 @@ if (requireNamespace("ggplot2", quietly = TRUE) && requireNamespace("gridExtra",
   stopifnot(built$fill[1] != "black", all(built$fill[2:3] == "black"))
 }
 
+# Current smooth-informed RCC checkpoint layout, including capped and skipped tissues.
+s_cp0 <- s0; s_cp0$results_root <- file.path(test_dir, "smooth_checkpoints")
+s_cp0$summary_root <- file.path(test_dir, "smooth_summaries")
+dir.create(file.path(s_cp0$results_root, "inputs"), recursive = TRUE)
+write.csv(data.frame(index = 1:3, gene = c("GENE1", "GENE2", "GENE3")),
+  file.path(s_cp0$results_root, "inputs/genes.csv"), row.names = FALSE)
+write.csv(data.frame(tissue = c("A", "B", "C", "D"), w_01 = .2, w_02 = .6, w_03 = .2),
+  file.path(s_cp0$results_root, "latest_priors.csv"), row.names = FALSE)
+s_cp <- sem_context(s_cp0); dir.create(s_cp$results_dir, recursive = TRUE)
+checkpoint <- function(tissues, index, gene, complete = TRUE) list(index = index, gene = gene, iteration = 1L,
+  complete = complete, stage = 65L, batch = 4L, prior_md5 = "per-gene-prior", fit_policy = "capped100",
+  tissues = lapply(tissues, function(x) list(status = if (isTRUE(x$fit_slide_prior$converged)) "ok" else "iteration_cap",
+    snps = colnames(x$fit_slide_prior$alpha), sample_ids = paste0("id", 1:50), n = 50L,
+    n_snps = ncol(x$fit_slide_prior$alpha), fit_slide_prior = x$fit_slide_prior)))
+cp1 <- checkpoint(out, 1L, "GENE1")
+cp1$tissues$C <- list(status = "too_few_samples", n = 12L, n_snps = 0L, sample_ids = character(), snps = character())
+cp2 <- checkpoint(out2, 2L, "GENE2")
+cp2$tissues$A$status <- "iteration_cap"; cp2$tissues$A$fit_slide_prior$converged <- FALSE
+cp3 <- checkpoint(out2, 3L, "GENE3", FALSE)
+for (i in 1:3) saveRDS(get(paste0("cp", i)), file.path(s_cp$results_dir, sprintf("gene_%06d.rds", i)))
+d_cp <- sem_summarize_delta(s_cp)
+stopifnot(nrow(d_cp$errors) == 0L, nrow(d_cp$results) == 5L,
+          sum(d_cp$files$status == "incomplete_checkpoint") == 1L,
+          any(d_cp$results$gene == "GENE2" & d_cp$results$fit_status == "iteration_cap" & !d_cp$results$converged),
+          all(d_cp$results$prior_md5 == "per-gene-prior"),
+          all(grepl("^gene_[0-9]+[.]rds$", d_cp$results$file)),
+          any(d_cp$audit$fit_status == "too_few_samples"))
+# A previously partial gene finishing later must not alter this frozen analysis cohort.
+cp3$complete <- TRUE; saveRDS(cp3, file.path(s_cp$results_dir, "gene_000003.rds"))
+c_cp <- sem_cross_tissue(s_cp)
+stopifnot(!"GENE3" %in% c_cp$results$gene,
+          all(c_cp$results$status[c_cp$results$gene == "GENE1" & c_cp$results$tissue == "C"] == "tissue_skipped"),
+          any(c_cp$results$fit_status == "iteration_cap", na.rm = TRUE))
+p_cp <- sem_comparisons(s_cp)
+stopifnot(nrow(p_cp$errors) == 0L, nrow(p_cp$cases) == 4L,
+          any(p_cp$cases$gene == "GENE2" & p_cp$cases$slider_fit_status == "iteration_cap"),
+          all(p_cp$cases$min_pv_source == "unavailable"), basename(s_cp$prior_file) == "latest_priors.csv")
+bad_cp <- cp3; bad_cp$gene <- "WRONG"; saveRDS(bad_cp, file.path(s_cp$results_dir, "gene_000003.rds"))
+stopifnot(inherits(try(sem_read_gene(file.path(s_cp$results_dir, "gene_000003.rds"), s_cp), silent = TRUE), "try-error"))
+cp1$test_changed <- rep("changed", 1000); saveRDS(cp1, file.path(s_cp$results_dir, "gene_000001.rds"))
+stopifnot(inherits(try(sem_assert_snapshot(d_cp$metadata, s_cp), silent = TRUE), "try-error"))
+
 # Use the installed slider fitter for an actual two-lead regression smoke test.
 if (requireNamespace("susieRSlidePrior", quietly = TRUE)) {
   set.seed(807)

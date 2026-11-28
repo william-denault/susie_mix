@@ -21,6 +21,7 @@ project_dir="/project2/mstephens/wdenault/susie_mix"
 iteration="001"
 analysis_dir="${project_dir}/script/analysis_slider_em"
 export SUSIE_MIX_PROJECT_DIR="$project_dir"
+export SUSIE_SLIDER_RESULTS_ROOT="${SUSIE_SLIDER_RESULTS_ROOT:-${project_dir}/results_slide_prior_smooth_em_2026-11-19}"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 
 module load R/4.2.0
@@ -42,6 +43,7 @@ done
 
 printf 'Job %s | account %s | informed-slider iteration %s\n' \
     "${SLURM_JOB_ID:-manual}" "${SLURM_JOB_ACCOUNT:-pi-dfreedman}" "$iteration"
+printf 'Results source: %s/iteration_%s/results\n' "$SUSIE_SLIDER_RESULTS_ROOT" "$iteration"
 
 # set -e stops the job if an Rscript exits unsuccessfully; no later stage runs.
 # Per-fit errors recorded by the R scripts remain in their summary error CSVs.

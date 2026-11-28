@@ -11,6 +11,12 @@ real two-lead slider regression and coefficient/prediction consistency;
 sample-ID reconstruction checks; complete four-panel plotting with synthetic
 transported GTEx data and a frozen prior table.
 
+Checkpoint-layout correction: default source is now the 2026-11-19 smooth EM
+run. Tests additionally pass indexed gene-to-symbol mapping, nested tissues,
+iteration_cap retention, QC skips, exclusion of incomplete checkpoints,
+unchanged analysis cohort when new genes arrive, and rejection of modified
+included files. The full legacy tests remain passing.
+
 The generated synthetic four-panel PNG was visually inspected for layout.
 Production iteration-001 RDS files and GTEx/PLINK inputs were not available
 locally. Full production execution is left for the user's RCC run.

@@ -1,9 +1,24 @@
 # First informed-slider summaries: iteration 001
 
 Upload this whole directory to `script/analysis_slider_em` in the RCC project.
-The defaults read `results_slide_prior_informed_em/iteration_001/results/GENE.rds`
-and the original additive fits in `results/GENE.rds`.
+The defaults read
+`results_slide_prior_smooth_em_2026-11-19/iteration_001/results/gene_NNNNNN.rds`
+and the original additive fits in `results/GENE.rds`. The indexed files are
+mapped to gene symbols using the run's `inputs/genes.csv`; their tissue fits
+are inside the checkpoint's `tissues` list. Completed `iteration_cap` fits are
+included and retain their nonconvergence flag. QC-skipped tissues are audited.
+The older `GENE.rds` tissue-list format is also supported when `results_root`
+is explicitly changed. `SUSIE_SLIDER_RESULTS_ROOT` overrides the default root.
 They never modify the original results or run another EM prior update.
+
+For the three summaries in a single Midway3 job, upload the updated scripts
+and `job/summarize_slider_em_001`, then submit:
+
+```bash
+sbatch /project2/mstephens/wdenault/susie_mix/job/summarize_slider_em_001
+```
+
+The job uses `pi-dfreedman`, partition/QoS `caslake`, 40 GB, one CPU and 23 hours.
 
 Edit `settings.R` once for shared paths and thresholds. From the project root:
 
@@ -50,15 +65,21 @@ All generated summaries are under `summary_slider_em/iteration_001/`:
 
 Only the two requested subfolders are created inside `plot`; distribution
 figures are written directly in `plot`. Each generator writes an errors CSV.
-`delta_fit_audit.csv` also includes successful fits with **no CS**, convergence
-and available online stage/batch metadata. Every plot attempt is recorded in
+`delta_fit_audit.csv` also includes successful fits with **no CS**, convergence,
+`fit_status`, skipped-tissue reasons and available online stage/batch metadata.
+`delta_file_audit.csv` lists included files, incomplete checkpoints and file
+errors. The original per-gene prior MD5 is retained where available.
+Every plot attempt is recorded in
 its folder's `plot_audit.csv`.
 
-The scripts accept the files currently present, even if the iteration is
-incomplete. They record file names, sizes and modification times and check that
-the snapshot stays unchanged across 01--03. They do not certify iteration
-completion. If new files arrive or fits are replaced, rerun 01--03. A corrupt
-fit is logged explicitly; inspect errors before interpreting missing rows.
+The scripts accept completed genes currently present, even if the overall
+iteration is incomplete. A checkpoint with `complete=FALSE` is excluded.
+They record included file names, sizes and modification times and check that
+these files stay unchanged across 01--03. Newly arriving genes are ignored by
+02/03 until you rerun 01--03, so the cohort remains fixed during an analysis.
+If an included fit is replaced, the analysis stops and requires regeneration.
+They do not certify iteration completion. A corrupt fit is logged explicitly;
+inspect errors before interpreting missing rows.
 There is no old `length(out) > 2` filter: genes with only one or two tissues are
 included. Missing `alpha_delta` is an error, never an additive fallback.
 Reruns overwrite the named summary/figure outputs. Old case images that are no
@@ -113,6 +134,7 @@ source-purity filter; their purity is retained for later filtering.
 | `forced_delta_zero_no_cs` | NA; both conditions apply |
 | `snp_absent_after_qc` | NA; SNP absent from that tissue's fitted predictor map |
 | `tissue_missing` | NA; no saved tissue fit |
+| `tissue_skipped` | NA; checkpoint records a QC/preprocessing skip (see `fit_status`) |
 | `fit_error` | NA; unreadable/invalid fit or a saved tissue failure |
 
 `passed_qc`, `in_reported_cs`, `delta_forced`, `alpha`, `pip`, genotype counts,
@@ -181,7 +203,8 @@ Identical leads, perfectly correlated genotypes, reconstruction mismatches, or
 nonconverged regressions produce an explicit plot error.
 
 By default, the latest prior comes from
-`results_slide_prior_informed_em/online_latest_priors.csv` **at plotting time**.
+`results_slide_prior_smooth_em_2026-11-19/latest_priors.csv` **at plotting time**.
+The legacy `online_latest_priors.csv` name is supported for older runs.
 Set `prior_file` to a frozen CSV if you want a particular learned prior instead.
 It may differ from the prior used in a particular iteration-001 online fit.
 The plotting script reads it once, copies the full table into
@@ -192,6 +215,8 @@ case also saves coefficients, package version and provenance in a small
 Set `expression_plots = FALSE` for PIP-only case figures without GTEx data.
 `max_cases` can limit a first trial. To reproduce the earlier EM association
 screen, set `association_threshold = 5e-8`; the default is no screen.
+The new checkpoints do not save marginal P-values; comparison cases use the
+baseline's `min_pv` when available and record `min_pv_source`, otherwise NA.
 `exclude_forced = TRUE` in `settings.R` filters case figures (either slider lead
 for two-CS cases), while the separate playground switch controls distributions.
 
@@ -206,5 +231,7 @@ forced/no-CS/QC-missing tissue values, deduplication, case selection, empty and
 nonempty tissue pairs, snapshot handling, and plotting. They also run a real
 two-SNP slider regression and the complete four-panel path with synthetic
 transported GTEx data, checking coefficient contributions and sample alignment.
+Checkpoint tests cover indexed gene IDs, `tissues` extraction, iteration-capped
+fits, QC skips, excluded partial files, new arrivals and changed included fits.
 No iteration-001 production fits or RCC GTEx inputs were available locally, so
 the production data run remains to be performed on RCC.

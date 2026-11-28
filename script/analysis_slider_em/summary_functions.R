@@ -1,21 +1,43 @@
 sem_summarize_delta <- function(s) {
-  files <- sem_files(s); metadata <- sem_metadata(s, files); rows <- audits <- errors <- list()
+  files <- sem_files(s); metadata <- sem_metadata(s, files); rows <- audits <- errors <- file_audits <- list()
+  included <- character()
   for (i in seq_along(files)) {
     gene <- tools::file_path_sans_ext(basename(files[i]))
     message(i, "/", length(files), ": ", gene)
     out <- tryCatch(sem_read_gene(files[i], s), error = identity)
-    if (inherits(out, "error")) { errors[[length(errors) + 1L]] <- sem_error(gene, e = out); next }
+    if (inherits(out, "error")) {
+      incomplete <- inherits(out, "sem_incomplete_checkpoint")
+      file_audits[[i]] <- data.frame(file = basename(files[i]), gene = gene,
+        status = if (incomplete) "incomplete_checkpoint" else "error", message = conditionMessage(out))
+      if (!incomplete) errors[[length(errors) + 1L]] <- sem_error(gene, e = out)
+      next
+    }
+    gene <- attr(out, "gene", exact = TRUE)
+    included <- c(included, basename(files[i]))
+    file_audits[[i]] <- data.frame(file = basename(files[i]), gene = gene, status = "included", message = "")
     for (tissue in names(out)) {
       x <- out[[tissue]]
+      if (is.list(x) && is.null(x$fit_slide_prior) && length(x$status) == 1L &&
+          !x$status %in% c("ok", "iteration_cap", "not_converged")) {
+        audits[[length(audits) + 1L]] <- data.frame(gene = gene, tissue = tissue, file = basename(files[i]),
+          status = "tissue_skipped", fit_status = x$status, n_cs = 0L,
+          n_snps = if (length(x$n_snps)) x$n_snps else NA_integer_, converged = NA)
+        next
+      }
       ans <- tryCatch({
         if (!is.list(x) || is.null(x$fit_slide_prior)) stop("Missing fit_slide_prior.")
         r <- sem_cs_rows(x$fit_slide_prior, x$predictor_map, gene, tissue, s)
         if (nrow(r)) {
           r$file <- basename(files[i]); r$min_pv <- if (length(x$min_pv)) x$min_pv else NA_real_
+          r$fit_status <- if (length(x$status)) x$status else if (isTRUE(x$fit_slide_prior$converged)) "ok" else "not_converged"
+          r$prior_md5 <- if (length(attr(out, "prior_md5"))) attr(out, "prior_md5") else NA_character_
           r$cs_lfsr_below_threshold <- r$cs_lfsr < s$lfsr_threshold
           r$lead_lfsr_below_threshold <- r$lead_lfsr < s$lfsr_threshold
         }
         list(rows = r, audit = data.frame(gene = gene, tissue = tissue, status = "ok",
+          file = basename(files[i]), fit_status = if (length(x$status)) x$status else "legacy",
+          source_format = attr(out, "source_format"),
+          prior_md5 = if (length(attr(out, "prior_md5"))) attr(out, "prior_md5") else NA_character_,
           n_cs = nrow(r), n_snps = ncol(x$fit_slide_prior$alpha), converged = isTRUE(x$fit_slide_prior$converged),
           online_stage = if (length(attr(out, "online_stage"))) attr(out, "online_stage") else NA_integer_,
           online_batch = if (length(attr(out, "online_batch"))) attr(out, "online_batch") else NA_integer_))
@@ -31,14 +53,20 @@ sem_summarize_delta <- function(s) {
     if (length(te)) for (tissue in names(te)) errors[[length(errors) + 1L]] <-
       data.frame(gene = gene, tissue = tissue, message = paste("Saved tissue error:", paste(unlist(te[[tissue]]), collapse = "; ")))
   }
+  metadata$discovered_files <- metadata$files
+  metadata$files <- metadata$files[metadata$files$file %in% included, , drop = FALSE]
+  rownames(metadata$files) <- NULL
   sem_assert_snapshot(metadata, s)
-  result <- list(results = sem_bind(rows), audit = sem_bind(audits), errors = sem_bind(errors), metadata = metadata)
+  result <- list(results = sem_bind(rows), audit = sem_bind(audits), files = sem_bind(file_audits),
+                 errors = sem_bind(errors), metadata = metadata)
   result$metadata$lfsr_definition <- "min(P(delta <= 0), P(delta >= 0)); zero mass counts against either nonzero sign"
   result$metadata$forced_filter <- "none"
   sem_save(result, file.path(s$output_dir, "delta_summary.rds"))
   sem_write(result$results, file.path(s$output_dir, "delta_summary.csv"))
   sem_write(result$audit, file.path(s$output_dir, "delta_fit_audit.csv"))
+  sem_write(result$files, file.path(s$output_dir, "delta_file_audit.csv"))
   sem_write(result$errors, file.path(s$output_dir, "delta_errors.csv"))
+  if (!length(included)) stop("No readable complete gene results. Inspect delta_file_audit.csv and delta_errors.csv.")
   sem_warn(result$errors, "delta_summary"); invisible(result)
 }
 
@@ -61,10 +89,11 @@ sem_cross_tissue <- function(s) {
   rows <- errors <- list()
   for (gene in unique(targets$gene)) {
     message("Cross-tissue: ", gene)
-    out <- tryCatch(sem_read_gene(file.path(s$results_dir, paste0(gene, ".rds")), s), error = identity)
+    out <- tryCatch(sem_read_gene(sem_gene_path(s, gene), s), error = identity)
     snps <- targets$lead_snp[targets$gene == gene]
     for (tissue in tissues) {
       blank <- data.frame(gene = gene, snp = snps, tissue = tissue, status = "tissue_missing",
+        fit_status = NA_character_,
         passed_qc = NA, in_reported_cs = NA, delta_forced = NA,
         cs = NA_character_, component = NA_integer_, purity = NA_real_,
         alpha = NA_real_, pip = NA_real_, delta_mean = NA_real_, lfsr = NA_real_,
@@ -74,8 +103,13 @@ sem_cross_tissue <- function(s) {
         if (is.null(out[[tissue]])) {
           if (tissue %in% names(attr(out, "tissue_errors", exact = TRUE))) blank$status <- "fit_error"
           blank
+        } else if (is.null(out[[tissue]]$fit_slide_prior) && length(out[[tissue]]$status) == 1L &&
+                   !out[[tissue]]$status %in% c("ok", "iteration_cap", "not_converged")) {
+          blank$status <- "tissue_skipped"; blank$fit_status <- out[[tissue]]$status
+          blank
         } else {
           x <- out[[tissue]]; fit <- x$fit_slide_prior
+          blank$fit_status <- if (length(x$status)) x$status else if (isTRUE(fit$converged)) "ok" else "not_converged"
           ids <- sem_validate_slider(fit, x$predictor_map); cstab <- sem_cs(fit); pip <- sem_pip(fit)
           j <- match(snps, ids); k <- sem_selected_cs(fit, j)
           blank$status <- "snp_absent_after_qc"; blank$passed_qc <- !is.na(j)
@@ -151,7 +185,7 @@ sem_comparisons <- function(s) {
   rows <- errors <- cases <- list()
   for (gene in unique(cs$gene)) {
     message("Additive comparison: ", gene)
-    input <- tryCatch(list(slider = sem_read_gene(file.path(s$results_dir, paste0(gene, ".rds")), s),
+    input <- tryCatch(list(slider = sem_read_gene(sem_gene_path(s, gene), s),
                           baseline = readRDS(file.path(s$baseline_dir, paste0(gene, ".rds")))), error = identity)
     for (tissue in unique(cs$tissue[cs$gene == gene])) {
       ans <- tryCatch({
@@ -163,7 +197,9 @@ sem_comparisons <- function(s) {
         if (nrow(sc) != nrow(sem_cs(x$fit_slide_prior))) stop("Slider fits changed since 01; regenerate summaries.")
         nadd <- nrow(ac); ns <- nrow(sc)
         row <- data.frame(gene = gene, tissue = tissue, n_cs_additive = nadd, n_cs_slider = ns,
-          min_pv = if (length(x$min_pv)) x$min_pv else NA_real_,
+          min_pv = if (length(x$min_pv)) x$min_pv else if (length(a$min_pv)) a$min_pv else NA_real_,
+          min_pv_source = if (length(x$min_pv)) "slider_metadata" else if (length(a$min_pv)) "baseline_metadata" else "unavailable",
+          slider_fit_status = if (length(x$status)) x$status else if (isTRUE(x$fit_slide_prior$converged)) "ok" else "not_converged",
           sample_id_check = if (is.null(a$sample_ids)) "baseline_ids_unavailable" else "matched",
           case_type = NA_character_)
         if (nadd == 1L && ns %in% 1:2) {

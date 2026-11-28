@@ -27,9 +27,28 @@ sem_context <- function(settings) {
   s$plot_dir <- file.path(s$output_dir, "plot")
   if (!is.finite(s$high_purity) || s$high_purity < 0 || s$high_purity > 1)
     stop("high_purity must be between 0 and 1.")
-  if (is.null(s$prior_file)) s$prior_file <- file.path(s$results_root, "online_latest_priors.csv")
-  else s$prior_file <- sem_path(s$prior_file, s$project_dir)
+  if (is.null(s$prior_file)) {
+    s$prior_file <- file.path(s$results_root, "latest_priors.csv")
+    legacy <- file.path(s$results_root, "online_latest_priors.csv")
+    if (!file.exists(s$prior_file) && file.exists(legacy)) s$prior_file <- legacy
+  } else s$prior_file <- sem_path(s$prior_file, s$project_dir)
+  s$gene_index <- NULL
+  manifest <- file.path(s$results_root, "inputs/genes.csv")
+  if (file.exists(manifest)) {
+    m <- read.csv(manifest, stringsAsFactors = FALSE)
+    if (!all(c("index", "gene") %in% names(m)) || anyNA(m$index) || anyNA(m$gene) ||
+        any(m$index < 1 | m$index != as.integer(m$index)) || any(!nzchar(m$gene)) ||
+        anyDuplicated(m$index) || anyDuplicated(m$gene)) stop("Invalid inputs/genes.csv gene index.")
+    m$file <- sprintf("gene_%06d.rds", m$index)
+    s$gene_index <- m
+  }
   s
+}
+sem_gene_path <- function(s, gene) {
+  if (is.null(s$gene_index)) return(file.path(s$results_dir, paste0(gene, ".rds")))
+  i <- match(gene, s$gene_index$gene)
+  if (is.na(i)) stop("Gene absent from indexed input manifest: ", gene)
+  file.path(s$results_dir, s$gene_index$file[i])
 }
 sem_files <- function(s) {
   x <- sort(list.files(s$results_dir, pattern = "\\.rds$", full.names = TRUE, ignore.case = TRUE))
@@ -52,19 +71,59 @@ sem_warn <- function(errors, label) {
 }
 sem_metadata <- function(s, files) {
   fi <- file.info(files)
-  list(schema_version = 1L, generated_at = format(Sys.time(), tz = "UTC", usetz = TRUE),
+  list(schema_version = 2L, generated_at = format(Sys.time(), tz = "UTC", usetz = TRUE),
        settings = s, files = data.frame(file = basename(files), bytes = fi$size,
        modified = as.character(fi$mtime)),
        note = "Snapshot of files present, not a claim that the RCC iteration is complete.")
 }
 sem_assert_snapshot <- function(metadata, s) {
-  current <- sem_metadata(s, sem_files(s))$files
+  # New genes may finish while this analysis runs. Follow only the frozen files
+  # selected by 01; never mix newly arriving fits into 02 or 03 implicitly.
+  current <- sem_metadata(s, file.path(s$results_dir, metadata$files$file))$files
   if (!identical(current, metadata$files))
     stop("Iteration result files changed since the delta summary was generated. Rerun 01, then 02 and 03 on the same snapshot.")
 }
 sem_read_gene <- function(file, s) {
   out <- readRDS(file)
   if (!is.list(out) || !is.null(out$error)) stop("Gene result is invalid or contains a gene-level error: ", paste(out$error, collapse = "; "))
+  if (is.list(out$tissues) && !is.null(out$complete)) {
+    cp <- out
+    if (!isTRUE(cp$complete)) stop(structure(list(message = "Incomplete gene checkpoint; excluded from this snapshot.", call = NULL),
+      class = c("sem_incomplete_checkpoint", "error", "condition")))
+    if (length(cp$iteration) != 1L || is.na(cp$iteration) || cp$iteration != as.integer(sub("iteration_", "", s$iteration)))
+      stop("Checkpoint iteration does not match requested iteration.")
+    if (length(cp$index) != 1L || is.na(cp$index) || length(cp$gene) != 1L || is.na(cp$gene) || !nzchar(cp$gene) ||
+        basename(file) != sprintf("gene_%06d.rds", cp$index)) stop("Invalid checkpoint gene/index identity.")
+    if (is.null(s$gene_index)) stop("Indexed checkpoints require results_root/inputs/genes.csv.")
+    m <- match(cp$index, s$gene_index$index)
+    if (is.na(m) || cp$gene != s$gene_index$gene[m]) stop("Checkpoint gene differs from inputs/genes.csv.")
+    out <- cp$tissues
+    for (tissue in names(out)) {
+      x <- out[[tissue]]
+      if (!is.list(x) || length(x$status) != 1L || is.na(x$status)) stop("Missing checkpoint tissue status: ", tissue)
+      if (x$status %in% c("ok", "iteration_cap")) {
+        if (is.null(x$fit_slide_prior) || !length(x$snps) ||
+            !identical(as.character(x$snps), colnames(x$fit_slide_prior$alpha)))
+          stop("Missing fit or inconsistent checkpoint SNP order: ", tissue)
+        x$predictor_map <- data.frame(predictor_index = seq_along(x$snps), predictor_name = x$snps, snp = x$snps)
+        x$n_ind <- x$n
+      } else if (!is.null(x$fit_slide_prior)) stop("Unexpected fitted checkpoint status: ", x$status)
+      out[[tissue]] <- x
+    }
+    attr(out, "gene") <- cp$gene
+    attr(out, "em_iteration") <- cp$iteration
+    attr(out, "online_stage") <- cp$stage
+    attr(out, "online_batch") <- cp$batch
+    attr(out, "prior_md5") <- cp$prior_md5
+    attr(out, "fit_policy") <- cp$fit_policy
+    attr(out, "source_format") <- "indexed_checkpoint"
+    # The cached expression ID disambiguates renamed genes during later plots.
+    if ("expression_id" %in% names(s$gene_index) && !is.na(s$gene_index$expression_id[m]) && nzchar(s$gene_index$expression_id[m]))
+      attr(out, "recovery_identity") <- list(stable_id = sub("\\..*$", "", s$gene_index$expression_id[m]))
+  } else {
+    attr(out, "gene") <- tools::file_path_sans_ext(basename(file))
+    attr(out, "source_format") <- "legacy_tissue_list"
+  }
   if (length(out) && (is.null(names(out)) || anyNA(names(out)) || any(!nzchar(names(out))) || anyDuplicated(names(out))))
     stop("Gene result must have unique tissue names.")
   it <- attr(out, "em_iteration", exact = TRUE)
@@ -200,5 +259,6 @@ sem_load_summary <- function(s, name) {
   if (!file.exists(path)) stop("Run the corresponding summary script first: missing ", path)
   x <- readRDS(path)
   if (!identical(x$metadata$settings$iteration, s$iteration)) stop("Wrong summary iteration.")
+  if (!identical(x$metadata$settings$results_root, s$results_root)) stop("Summary belongs to another results_root; rerun 01--03.")
   x
 }
