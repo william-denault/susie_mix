@@ -1,4 +1,4 @@
-Validated locally on 2026-11-28 using R 4.6.1 and susieRSlidePrior 0.3.0.
+Validated locally on 2026-11-29 using R 4.6.1 and susieRSlidePrior 0.3.0.
 
 Command (R user library must be visible):
   Rscript --vanilla script/analysis_slider_em/tests/test_slider_analysis.R
@@ -29,5 +29,9 @@ Also validated 01/02 on three locally saved native smooth-EM gene checkpoints:
 six tissue fits, six CSs and six cross-tissue rows, with no recorded errors.
 
 The generated synthetic four-panel PNG was visually inspected for layout.
+Case-style update: shared data-driven PIP limits, highest-alpha CS outline
+rings, slider-only dot colours with strict lfsr < 0.10, additive panel without
+delta annotations, and the original genotype 0/1/2 blue palette. Case regression
+RDS outputs now go to plot_data/, with existing plot RDS files moved there.
 Production iteration-001 RDS files and GTEx/PLINK inputs were not available
 locally. Full production execution is left for the user's RCC run.

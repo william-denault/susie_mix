@@ -5,6 +5,7 @@ slider_project <- if (length(slider_cli_args)) slider_cli_args[1] else Sys.geten
 slider_analysis_dir <- file.path(slider_project, "script/analysis_slider_em")
 source(file.path(slider_analysis_dir, "bootstrap.R"), local = TRUE)
 source(file.path(slider_analysis_dir, "plot_functions.R"), local = TRUE)
+sem_prepare_plot_storage(slider_context)
 library(ggplot2)
 
 # Play with these filters; the saved summaries always retain forced SNPs.
@@ -118,4 +119,4 @@ sem_save(list(exclude_forced = exclude_forced, high_purity_only = high_purity_on
   keep_tissues = keep_tissues, threshold = threshold, joint_significance = joint_significance,
   joint_seed_in_pair = joint_seed_in_pair, joint_min_target_purity = joint_min_target_purity,
   summary_progress = list(delta = delta_progress, cross_tissue = joint_progress, comparison = comparison_progress)),
-  file.path(slider_context$plot_dir, "exploration_settings.rds"))
+  file.path(slider_context$output_dir, "plot_data", "exploration_settings.rds"))

@@ -1,24 +1,87 @@
+# Move legacy RDS outputs out of plot/, preserving relative paths and conflicts.
+# New R objects are written to the sibling plot_data/ directory.
+sem_prepare_plot_storage <- function(s) {
+  plot_root <- normalizePath(s$plot_dir, winslash = "/", mustWork = FALSE)
+  expected <- normalizePath(file.path(s$output_dir, "plot"), winslash = "/", mustWork = FALSE)
+  if (!identical(plot_root, expected)) stop("Plot cleanup is restricted to output_dir/plot.")
+  data_root <- file.path(s$output_dir, "plot_data")
+  dir.create(data_root, recursive = TRUE, showWarnings = FALSE)
+  data_root <- normalizePath(data_root, winslash = "/", mustWork = TRUE)
+  paths <- list.files(plot_root, pattern = "\\.rds$", recursive = TRUE, full.names = TRUE, ignore.case = TRUE)
+  for (path in paths) {
+    path <- normalizePath(path, winslash = "/", mustWork = TRUE)
+    if (!startsWith(path, paste0(plot_root, "/"))) stop("RDS source is outside the plot directory.")
+    relative <- substring(path, nchar(plot_root) + 2L)
+    destination <- file.path(data_root, relative)
+    dir.create(dirname(destination), recursive = TRUE, showWarnings = FALSE)
+    destination <- normalizePath(destination, winslash = "/", mustWork = FALSE)
+    if (!startsWith(destination, paste0(data_root, "/"))) stop("RDS destination is outside plot_data.")
+    if (file.exists(destination)) {
+      stem <- tools::file_path_sans_ext(destination); i <- 1L
+      repeat {
+        destination <- paste0(stem, "_from_plot_", i, ".rds")
+        if (!file.exists(destination)) break
+        i <- i + 1L
+      }
+    }
+    if (!file.rename(path, destination)) stop("Cannot move plot RDS: ", path)
+  }
+  if (length(paths)) message("Moved ", length(paths), " RDS file(s) from plot/ to ", data_root)
+  invisible(data_root)
+}
+
 sem_delta_scale <- function(na_colour = "black") ggplot2::scale_fill_gradient2(
   low = "#2166AC", mid = "white", high = "#B2182B", midpoint = 0, limits = c(-1, 1),
   na.value = na_colour, name = "Slider delta")
 
-sem_plot_pip <- function(tab, model, threshold = 0.05, xlim = NULL) {
+sem_pip_ymax <- function(tab) {
+  pip <- tab$pip[tab$model %in% c("SuSiE 1.0", "SuSiE slider")]
+  if (!length(pip) || any(!is.finite(pip)) || any(pip < 0 | pip > 1)) stop("Invalid marginal PIPs for plotting.")
+  max(max(pip), .Machine$double.eps)
+}
+
+sem_plot_pip <- function(tab, model, threshold = 0.10, xlim = NULL, ymax = NULL) {
   d <- tab[tab$model == model, , drop = FALSE]
   if (!nrow(d) || any(!is.finite(d$position))) stop("Cannot parse SNP coordinates for a PIP panel.")
+  if (is.null(ymax)) ymax <- sem_pip_ymax(tab)
+  is_slider <- identical(model, "SuSiE slider")
   d$significant <- is.finite(d$lfsr) & d$lfsr < threshold
   # Every SNP occurs once. CS assignment is max alpha among its containing CSs.
   d$point_fill <- ifelse(d$significant, d$delta_mean, NA_real_)
   label <- d[!is.na(d$cs), , drop = FALSE]
+  cs_levels <- unique(as.character(label$cs[order(label$component)]))
+  # Match the first colours of susieR::susie_plot's credible-set outlines.
+  cs_colours <- setNames(rep(c("dodgerblue2", "green4", "#6A3D9A", "#FF7F00", "gold1", "skyblue2"),
+                            length.out = length(cs_levels)), cs_levels)
   if (nrow(label)) label <- do.call(rbind, lapply(split(label, label$cs), function(z) z[which.max(z$alpha), , drop = FALSE]))
-  p <- ggplot2::ggplot(d, ggplot2::aes(position / 1e6, pip)) +
-    ggplot2::geom_point(ggplot2::aes(fill = point_fill), colour = "black", shape = 21, size = 1.8, stroke = 0.3) +
-    sem_delta_scale() +
-    ggplot2::scale_y_continuous(limits = c(0, 1.1), breaks = seq(0, 1, 0.25)) +
+  p <- ggplot2::ggplot(d, ggplot2::aes(position / 1e6, pip))
+  if (is_slider) {
+    p <- p + ggplot2::geom_point(ggplot2::aes(fill = point_fill), colour = "black", shape = 21, size = 1.5, stroke = 0.15) +
+      sem_delta_scale()
+  } else p <- p + ggplot2::geom_point(colour = "black", shape = 16, size = 1.5)
+  if (length(cs_levels)) p <- p +
+    ggplot2::geom_point(data = d[!is.na(d$cs), , drop = FALSE], ggplot2::aes(colour = cs),
+                        shape = 1, size = 2.8, stroke = 1) +
+    ggplot2::scale_colour_manual(values = cs_colours, breaks = cs_levels, name = "Credible set")
+  p <- p +
+    ggplot2::scale_y_continuous(limits = c(0, ymax), expand = ggplot2::expansion(mult = c(.02, .12)),
+      breaks = function(limits) { ticks <- pretty(c(0, ymax), n = 4); ticks[ticks >= 0 & ticks <= ymax] }) +
     ggplot2::labs(title = model, x = "Genomic position (Mb)", y = "Marginal SNP PIP",
-      subtitle = paste0("Gradient: slider delta lfsr < ", threshold, "; solid black: otherwise")) + ggplot2::theme_bw(base_size = 11)
+      subtitle = if (is_slider) paste0("Dot colour: delta lfsr < ", threshold, "; black otherwise") else NULL) +
+    ggplot2::theme_bw(base_size = 11) +
+    ggplot2::theme(legend.position = "bottom", legend.box = "vertical") +
+    ggplot2::guides(colour = ggplot2::guide_legend(order = 1),
+                    fill = ggplot2::guide_colourbar(order = 2, barwidth = grid::unit(3, "cm"), barheight = grid::unit(.25, "cm")))
   if (nrow(label)) p <- p + ggplot2::geom_text(data = label, ggplot2::aes(label = cs), vjust = -0.8, size = 3)
   if (!is.null(xlim)) p <- p + ggplot2::coord_cartesian(xlim = xlim)
   p
+}
+
+sem_align_pip_panels <- function(plots) {
+  grobs <- lapply(plots, ggplot2::ggplotGrob)
+  widths <- do.call(grid::unit.pmax, lapply(grobs, `[[`, "widths"))
+  heights <- do.call(grid::unit.pmax, lapply(grobs, `[[`, "heights"))
+  lapply(grobs, function(g) { g$widths <- widths; g$heights <- heights; g })
 }
 
 sem_expression_plot <- function(g, y, title, snp, adjusted = FALSE) {
@@ -26,10 +89,12 @@ sem_expression_plot <- function(g, y, title, snp, adjusted = FALSE) {
   d <- data.frame(genotype = factor(g, levels = 0:2), expression = y)
   counts <- table(d$genotype)
   ggplot2::ggplot(d, ggplot2::aes(genotype, expression)) +
-    ggplot2::geom_boxplot(outlier.shape = NA, fill = "#DCEAF7", width = 0.65) +
+    ggplot2::geom_boxplot(ggplot2::aes(fill = genotype), outlier.shape = NA,
+                          colour = "#254E70", width = 0.65, show.legend = FALSE) +
+    ggplot2::scale_fill_manual(values = c(`0` = "#DCEAF7", `1` = "#91BCE2", `2` = "#4C78A8"), drop = FALSE) +
     ggplot2::geom_point(position = ggplot2::position_jitter(width = 0.16, height = 0, seed = 1),
                         shape = 21, size = 1.1, stroke = 0.25, alpha = 0.5, fill = "white") +
-    ggplot2::stat_summary(fun = mean, geom = "point", shape = 23, size = 2.8, fill = "#F28E2B") +
+    ggplot2::stat_summary(fun = mean, geom = "point", shape = 23, size = 2.8, fill = "#F28E2B", colour = "#7F2704") +
     ggplot2::scale_x_discrete(drop = FALSE, labels = paste0(0:2, "\n(n = ", counts, ")")) +
     ggplot2::labs(title = title, x = paste0("Observed minor-allele genotype: ", snp),
       y = if (adjusted) "Expression adjusted for the other lead" else "Normalized expression") +

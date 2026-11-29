@@ -11,6 +11,11 @@ The older `GENE.rds` tissue-list format is also supported when `results_root`
 is explicitly changed. `SUSIE_SLIDER_RESULTS_ROOT` overrides the default root.
 They never modify the original results or run another EM prior update.
 
+The SuSiE 1.0 baseline is read from `baseline_dir` (default `results/`), using
+`readRDS("results/GENE.rds")[[tissue]]$susie_add` and its `add_predictor_map`.
+03 copies these original PIPs/CS assignments into `case_data/*.rds`; 05 reads
+those compact caches, rather than refitting the additive model.
+
 For the three summaries in a single Midway3 job, upload the updated scripts
 and `job/summarize_slider_em_001`, then submit:
 
@@ -235,15 +240,21 @@ on the same chromosome. Invalid coordinates remain NA.
 of whether one slider lead agrees with the additive lead. Both top panels use
 marginal SNP PIP and draw each SNP once, assigning overlapping members to their
 highest-alpha containing CS. CS labels identify the strongest assigned member.
-Both panels annotate delta using the **saved slider posterior for that SNP**:
+The two panels share a PIP y-axis determined by the maximum across both models,
+with a little headroom for CS labels. CS membership is shown with coloured open
+rings around the centre dots, like `susie_plot` (first CS blue, second green).
+The centre dots in the **slider** panel use its saved posterior:
 
-- lfsr **< 0.05**: a filled blue--white--red circle (negative--zero--positive);
-- lfsr **>= 0.05**, or unavailable: a solid black circle.
+- lfsr **< 0.10**: a blue--white--red dot (negative--zero--positive);
+- lfsr **>= 0.10**, or unavailable: a black dot, still with its CS ring.
 
-The additive model has no nonzero-delta posterior of its own; using the same
-slider annotation on both panels makes PIP changes easy to compare. SNPs
-outside every slider CS have unavailable delta annotation. The PIP-row tables,
-including CS assignments, are stored in each compact case RDS.
+SuSiE 1.0 uses black centre dots with its own CS rings, without a slider subtitle
+or delta legend. Edit `case_lfsr_threshold <- 0.10` at the top of 05, then save
+and rerun 05 to change the dot-colour threshold. Changing this plot-only setting
+does not require regenerating summaries or changing `settings.R$lfsr_threshold`.
+SNPs outside every slider CS have unavailable delta annotation. Existing case
+caches remain usable, including caches containing unused additive delta fields.
+Genotype 0/1/2 expression boxes use the original light/medium/dark blue palette.
 
 The one-CS bottom panels show normalized expression versus each model's lead
 genotype, as in the previous EM figures. For two slider CSs, the bottom panels
@@ -273,7 +284,12 @@ It may differ from the prior used in a particular iteration-001 online fit.
 The plotting script reads it once, copies the full table into
 `regression_priors.csv`, and records its source, timestamp and MD5. Each two-CS
 case also saves coefficients, package version and provenance in a small
-`*_regression.rds`. Top-panel posteriors always remain those of iteration 001.
+`plot_data/additive_1_cs_vs_slider_2_cs/*_regression.rds`, outside `plot/`.
+The prior provenance RDS is stored alongside it. Exploration settings and
+clustering RDS files also go under `plot_data/`; images and CSVs remain in `plot/`.
+Updated plotting scripts move existing RDS files out of `plot/`, retaining their
+relative subfolder paths. Conflicting destination names are preserved with a
+`_from_plot_N` suffix. Top-panel posteriors always remain those of iteration 001.
 
 Set `expression_plots = FALSE` for PIP-only case figures without GTEx data.
 `max_cases` can limit a first trial. To reproduce the earlier EM association

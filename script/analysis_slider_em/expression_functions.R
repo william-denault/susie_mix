@@ -93,8 +93,14 @@ sem_slider_regression <- function(X, y, prior, grid, min_obs, s) {
 sem_plot_cases <- function(s) {
   if (!requireNamespace("ggplot2", quietly = TRUE) || !requireNamespace("gridExtra", quietly = TRUE))
     stop("Install ggplot2 and gridExtra for the case plots.")
+  plot_data_dir <- sem_prepare_plot_storage(s)
   result <- sem_load_summary(s, "comparison_summary", required = FALSE)
   if (is.null(result)) { message("No comparison cases saved yet; rerun 05 after some genes finish in 03."); return(invisible(data.frame())) }
+  # Plot-only threshold: preserve the summary identity while using the requested
+  # lfsr < 0.1 for dot colours, including with previously saved 0.05 summaries.
+  plot_threshold <- if (is.null(s$case_lfsr_threshold)) 0.10 else s$case_lfsr_threshold
+  if (length(plot_threshold) != 1L || !is.finite(plot_threshold) || plot_threshold < 0 || plot_threshold > 1)
+    stop("case_lfsr_threshold must be between 0 and 1.")
   cases <- result$cases; progress <- sem_progress_label(result)
   message("Case plots: ", progress)
   folders <- c("one_cs_delta", "additive_1_cs_vs_slider_2_cs")
@@ -109,7 +115,8 @@ sem_plot_cases <- function(s) {
   cases <- cases[order(cases$gene, cases$tissue), , drop = FALSE]
   if (is.finite(s$max_cases)) cases <- head(cases, s$max_cases)
   for (folder in folders) sem_write(cases[cases$case_type == folder, , drop = FALSE], file.path(s$plot_dir, folder, "selected_cases.csv"))
-  sem_distance_plots(cases, s, progress)
+  plot_settings <- s; plot_settings$lfsr_threshold <- plot_threshold
+  sem_distance_plots(cases, plot_settings, progress)
   if (!nrow(cases)) return(invisible(data.frame()))
   priors <- shared <- NULL
   if (s$expression_plots) {
@@ -117,7 +124,7 @@ sem_plot_cases <- function(s) {
     if (any(cases$case_type == "additive_1_cs_vs_slider_2_cs")) {
       priors <- sem_read_priors(s) # Freeze exactly once before any refits.
       sem_write(priors$table, file.path(s$plot_dir, "additive_1_cs_vs_slider_2_cs", "regression_priors.csv"))
-      sem_save(priors$provenance, file.path(s$plot_dir, "additive_1_cs_vs_slider_2_cs", "regression_prior_provenance.rds"))
+      sem_save(priors$provenance, file.path(plot_data_dir, "additive_1_cs_vs_slider_2_cs", "regression_prior_provenance.rds"))
     }
     shared <- sem_load_expression_inputs(s)
   }
@@ -129,7 +136,9 @@ sem_plot_cases <- function(s) {
       cache <- readRDS(file.path(s$output_dir, "case_data", row$cache_file))
       if (!identical(cache$case$gene, gene) || !identical(cache$case$tissue, tissue)) stop("Case-cache identity mismatch.")
       xlim <- range(cache$pip$position / 1e6, finite = TRUE)
-      top <- lapply(c("SuSiE 1.0", "SuSiE slider"), function(model) sem_plot_pip(cache$pip, model, s$lfsr_threshold, xlim))
+      ymax <- sem_pip_ymax(cache$pip)
+      top <- sem_align_pip_panels(lapply(c("SuSiE 1.0", "SuSiE slider"),
+        function(model) sem_plot_pip(cache$pip, model, plot_threshold, xlim, ymax)))
       panels <- top; reg <- NULL
       if (s$expression_plots) {
         if (!identical(cached_gene, gene)) {
@@ -160,8 +169,8 @@ sem_plot_cases <- function(s) {
       dist <- row$distance1_bp / 1000
       title <- paste0(gene, " | ", tissue, " | ", s$iteration,
         if (is.finite(dist)) sprintf(" | additive-to-slider lead 1: %.1f kb", dist) else " | lead distance unavailable")
-      caption <- "PIP panels: each SNP once, assigned to its containing CS with highest alpha; gradient only for slider delta lfsr < 0.05."
-      caption <- sub("0.05", format(s$lfsr_threshold), caption, fixed = TRUE)
+      caption <- paste0("Rings: highest-alpha containing CS. Slider dot colour: delta lfsr < ",
+                        format(plot_threshold), "; black otherwise. SuSiE 1.0 dots: black.")
       if (!is.null(reg)) caption <- paste0(caption, "\nBottom: joint two-lead slider refit with latest frozen tissue prior; 0/1/2 genotypes.")
       caption <- paste(caption, progress, sep = "\n")
       figure <- gridExtra::arrangeGrob(grobs = panels, ncol = 2,
@@ -175,7 +184,7 @@ sem_plot_cases <- function(s) {
           package_version = as.character(utils::packageVersion("susieRSlidePrior")),
           converged = reg$fit$converged, leads = leads, settings = s,
           formula = "y - other SNP's [g E(beta) + I(g=1) E(beta*delta)]"),
-          file.path(s$plot_dir, row$case_type, paste0(tools::file_path_sans_ext(row$cache_file), "_regression.rds")))
+          file.path(plot_data_dir, row$case_type, paste0(tools::file_path_sans_ext(row$cache_file), "_regression.rds")))
       }
       data.frame(gene = gene, tissue = tissue, case_type = row$case_type,
         status = if (s$expression_plots) "plotted" else "pip_only", file = filename, message = "",

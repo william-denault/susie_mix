@@ -5,6 +5,8 @@ slider_project <- if (length(slider_cli_args)) slider_cli_args[1] else Sys.geten
   if (dir.exists("script/analysis_slider_em")) getwd() else "/project2/mstephens/wdenault/susie_mix")
 slider_analysis_dir <- file.path(slider_project, "script/analysis_slider_em")
 source(file.path(slider_analysis_dir, "bootstrap.R"), local = TRUE)
+source(file.path(slider_analysis_dir, "plot_functions.R"), local = TRUE)
+sem_prepare_plot_storage(slider_context)
 library(ggplot2)
 
 # Optional subset, using exact saved tissue names. NULL keeps all tissues.
@@ -72,6 +74,6 @@ sem_write(data.frame(position = seq_along(tissue_order), tissue = tissue_order),
 sem_save(list(clustering = tissue_cluster, tissue_order = tissue_order, correlation = R_clustered,
   colour_limits = colour_limits, palette = heatmap_palette, distance = "1 - Pearson r", linkage = "average",
   input_csv = normalizePath(matrix_file, winslash = "/"), input_md5 = unname(tools::md5sum(matrix_file))),
-  file.path(slider_context$plot_dir, "joint_delta_correlation_clustering.rds"))
+  file.path(slider_context$output_dir, "plot_data", "joint_delta_correlation_clustering.rds"))
 message("Saved ", length(tissue_order), "-tissue clustered heatmap: ", heatmap_path)
 message(sprintf("Between-tissue correlation range: %.3f to %.3f", colour_limits[1], colour_limits[2]))

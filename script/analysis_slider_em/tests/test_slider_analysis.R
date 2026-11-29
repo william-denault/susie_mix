@@ -111,8 +111,21 @@ if (requireNamespace("ggplot2", quietly = TRUE) && requireNamespace("gridExtra",
   stopifnot(nrow(pair2) == 3L, !anyDuplicated(pair2[c("gene", "snp")]))
   # Exact 0.05 and unavailable lfsr must be solid black; only <0.05 is coloured.
   ptab <- cache$pip; ptab$lfsr[ptab$model == "SuSiE slider"] <- c(.049, .05, NA)
-  built <- ggplot2::ggplot_build(sem_plot_pip(ptab, "SuSiE slider"))$data[[1]]
+  built <- ggplot2::ggplot_build(sem_plot_pip(ptab, "SuSiE slider", threshold = .05))$data[[1]]
   stopifnot(built$fill[1] != "black", all(built$fill[2:3] == "black"))
+  # Updated case styling: colour only slider centres below .1, retain CS rings,
+  # and use the same data-driven PIP range for both models, even with low PIPs.
+  ptab$pip <- ptab$pip / 10
+  ptab$lfsr[ptab$model == "SuSiE slider"] <- c(.099, .1, NA)
+  pa <- sem_plot_pip(ptab, "SuSiE 1.0"); ps <- sem_plot_pip(ptab, "SuSiE slider")
+  ba <- ggplot2::ggplot_build(pa); bs <- ggplot2::ggplot_build(ps)
+  stopifnot(all(ba$data[[1]]$colour == "black"), is.null(pa$scales$get_scales("fill")),
+            is.null(pa$labels$subtitle), bs$data[[1]]$fill[1] != "black", all(bs$data[[1]]$fill[2:3] == "black"),
+            all(bs$data[[2]]$shape == 1), nrow(bs$data[[2]]) == 2L,
+            identical(ba$layout$panel_params[[1]]$y.range, bs$layout$panel_params[[1]]$y.range),
+            max(bs$layout$panel_params[[1]]$y.range) < .15)
+  boxes <- ggplot2::ggplot_build(sem_expression_plot(rep(0:2, each = 4), 1:12, "test", "rs1"))$data[[1]]
+  stopifnot(identical(boxes$fill, c("#DCEAF7", "#91BCE2", "#4C78A8")))
 }
 
 # Current smooth-informed RCC checkpoint layout, including capped and skipped tissues.
@@ -212,6 +225,8 @@ if (requireNamespace("susieRSlidePrior", quietly = TRUE)) {
   env$sem_prepare_gene <- function(...) gd
   full <- env$sem_plot_cases(s_expr)
   stopifnot(all(full$status == "plotted"), !is.na(full$prior_md5[full$case_type == "additive_1_cs_vs_slider_2_cs"]))
+  stopifnot(!length(list.files(s$plot_dir, pattern = "\\.rds$", recursive = TRUE)),
+    length(list.files(file.path(s$output_dir, "plot_data/additive_1_cs_vs_slider_2_cs"), pattern = "_regression\\.rds$")) == 1L)
   # Keep a full titled case image for visual inspection, separate from summaries.
   image_row <- full[full$case_type == "additive_1_cs_vs_slider_2_cs", ]
   file.copy(file.path(s$plot_dir, image_row$case_type, image_row$file),
