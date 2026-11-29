@@ -90,7 +90,6 @@ Rscript --vanilla script/analysis_slider_em/02_summarize_cross_tissue.R
 Rscript --vanilla script/analysis_slider_em/03_summarize_comparisons.R
 Rscript --vanilla script/analysis_slider_em/04_explore_summaries.R
 Rscript --vanilla script/analysis_slider_em/05_plot_cases.R
-Rscript --vanilla script/analysis_slider_em/06_plot_clustered_correlations.R
 ```
 
 Each entry also supports RStudio Source, or explicit CLI arguments:
@@ -126,7 +125,6 @@ All generated summaries are under `summary_slider_em/iteration_001/`:
 | 04 | `plot/*.png`, `plot/joint_delta_all_tissue_pairs.pdf`, CSVs | Overall/tissue delta distributions and all unordered tissue pairs |
 | 05 | `plot/one_cs_delta/` | Changed leads with exactly one CS in each model |
 | 05 | `plot/additive_1_cs_vs_slider_2_cs/` | Exactly one additive CS and two slider CSs |
-| 06 | `plot/joint_delta_correlation_heatmap_clustered.png` | Clustered tissue correlations from the saved matrix |
 
 Only the two requested subfolders are created inside `plot`; distribution
 figures are written directly in `plot`. Each generator writes an errors CSV.
@@ -223,42 +221,6 @@ only in a third tissue. `joint_min_target_purity` can screen target CSs.
 The PDF includes an explicit empty panel for pairs with no eligible SNPs.
 `joint_delta_pair_counts.csv` reports pairwise sample sizes and descriptive
 correlations; repeated SNPs within a gene are not counted twice for a pair.
-With `write_all_tissue_pairs = TRUE` and `write_pair_pngs = TRUE` (the defaults),
-04 also writes one `joint_delta_<tissue1>_vs_<tissue2>.png` directly in `plot/`.
-Spaces and filename punctuation are replaced by underscores; the count CSV's
-`png_file` column maps each pair to its filename. `keep_tissues` restricts both
-the PDF and PNG exports. Empty pairs still get an explicit empty panel. Rerunning
-overwrites matching filenames; set `write_pair_pngs = FALSE` for PDF-only export.
-
-The same export also writes `joint_delta_correlation_matrix.csv` (Pearson r),
-`joint_delta_pair_n_matrix.csv` (number of displayed gene/SNP pairs), and
-`joint_delta_correlations.rds` with both matrices, pair details, filters and
-progress. In RStudio use `joint_correlations$correlation` and
-`joint_correlations$n_pairs`. With `keep_tissues = NULL` and 27 observed tissues,
-the matrices are 27 by 27; CSVs have an additional first column for row labels.
-Off-diagonal correlations use exactly the observations selected for each panel,
-including its lfsr, seed, missing/forced and target-purity rules. They are NA with
-fewer than three observations or zero variance. The correlation diagonal is 1
-by convention and the count diagonal is NA. Pair-specific filtering means the
-gene/SNP subset can differ between entries; this is a descriptive correlation
-matrix and need not be positive semidefinite.
-
-Run `06_plot_clustered_correlations.R` to plot the existing correlation CSV
-without rereading fits or regenerating the tissue-pair plots. It clusters using
-average linkage and dissimilarity `1 - r`, then applies one leaf order to both
-axes. The sequential plasma colour scale spans the observed off-diagonal
-correlations; the self-correlation diagonal is white and excluded from that
-range. The input correlations are unchanged. This groups tissues with high
-pairwise slider correlation; it does not cluster Euclidean distances between
-their full correlation profiles. The pair-specific observations make this an
-exploratory grouping. Automatic colour limits can differ between runs; inspect
-the legend when comparing figures.
-
-06 also saves the reordered matrix, tissue order, clustering object and input
-CSV MD5 in `plot/`. Set `heatmap_tissues` to restrict the figure. Undefined
-pairwise correlations require choosing a complete subset; the script does not
-impute correlations. In RStudio the plot is `P_heatmap_clustered` and the
-clustering is `tissue_cluster` (use `plot(tissue_cluster)` to inspect its tree).
 
 ## Case figures
 
