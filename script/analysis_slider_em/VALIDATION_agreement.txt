@@ -1,0 +1,23 @@
+Validated locally on 2026-11-29 with R 4.6.1 and susieRSlidePrior 0.3.0.
+
+PASS: tests/test_slider_analysis.R
+Existing delta/cross-tissue/case-selection checks, checkpoint interruption/resume,
+exact lfsr threshold colouring, shared low-PIP scale, genotype box colours,
+full-model likelihood annotation, migration of RDS files out of plot folders,
+real two-lead slider regression and four-panel figures with synthetic transport.
+
+PASS: tests/test_agreement.R
+Valid zero-CS versus unavailable fits; known sample mismatch; interrupted 07
+and resumed output; plotting partial results before compact exports catch up;
+3-vs-1 and 1-vs-3 overlaps; one-to-one matching versus exhaustive enumeration;
+positive/negative-strand TSS; ambiguous annotations and stable gene IDs;
+missing likelihood inputs and mismatched case provenance; cache reuse;
+all aggregate exports and the RStudio 08 entry script.
+
+PASS: native indexed-checkpoint integration
+Six local saved slider fits (3 genes) in the smooth-EM format had finite ELBO+KL
+metrics. Synthetic additive controls verified exact set matching, the expected
+metric difference and sample-ID checks. Production RCC fits were not used.
+
+Visual inspection: synthetic full four-panel case PNG and agreement TSS PNG.
+The scripts have not been run on production RCC data or submitted to Slurm here.

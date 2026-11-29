@@ -23,14 +23,16 @@ make_slider <- function(alpha = rbind(c(.75, .2, .05), c(.1, .8, .1)),
   f <- list(alpha = alpha, alpha_delta = w, delta_grid = grid, pip = 1 - apply(1 - alpha, 2, prod),
     delta_forced = forced, genotype_counts = cbind(`0` = c(30, 25, 45), `1` = c(15, 20, 4), `2` = c(5, 5, 1)),
     min_obs = 5L, sets = list(cs = cs, cs_index = seq_along(cs),
-      purity = data.frame(min.abs.corr = rep(.9, length(cs)), row.names = names(cs))), converged = TRUE)
+      purity = data.frame(min.abs.corr = rep(.9, length(cs)), row.names = names(cs))), converged = TRUE,
+    elbo = c(-102, -90), KL = 3)
   list(fit_slide_prior = f, predictor_map = data.frame(predictor_index = 1:3, predictor_name = ids, snp = ids),
        n_ind = 50L, min_pv = 1e-10)
 }
 make_add <- function(lead) {
   a <- matrix(c(.025, .025, .025), 1, dimnames = list(NULL, ids)); a[1, lead] <- .95
   list(susie_add = list(alpha = a, pip = as.numeric(a), sets = list(cs = list(L1 = as.integer(lead)),
-    cs_index = 1L, purity = data.frame(min.abs.corr = 1, row.names = "L1"))),
+    cs_index = 1L, purity = data.frame(min.abs.corr = 1, row.names = "L1")), converged = TRUE,
+    elbo = c(-110, -100), KL = 5),
     add_predictor_map = data.frame(predictor_index = 1:3, predictor_name = ids, snp = ids), n_ind = 50L)
 }
 stopifnot(sem_delta(c(0, 1, 0), c(-1, 0, 1))$lfsr == 1,
@@ -87,7 +89,7 @@ stopifnot(sem_distance(ids[1], ids[3]) == 200, is.na(sem_distance(ids[1], "chr2_
 
 if (requireNamespace("ggplot2", quietly = TRUE) && requireNamespace("gridExtra", quietly = TRUE)) {
   audit <- sem_plot_cases(s)
-  stopifnot(all(audit$status == "pip_only"))
+  stopifnot(all(audit$status == "pip_only"), all(audit$likelihood_difference == 16), all(audit$likelihood_status == "ok"))
   pair <- sem_tissue_pair(cross, "A", "B")
   stopifnot(nrow(pair) == 0L)
   ggplot2::ggsave(file.path(test_dir, "empty_pair.png"), sem_joint_plot(pair, "A", "B"), width = 5, height = 4)

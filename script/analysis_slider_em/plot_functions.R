@@ -40,7 +40,7 @@ sem_pip_ymax <- function(tab) {
   max(max(pip), .Machine$double.eps)
 }
 
-sem_plot_pip <- function(tab, model, threshold = 0.10, xlim = NULL, ymax = NULL) {
+sem_plot_pip <- function(tab, model, threshold = 0.10, xlim = NULL, ymax = NULL, n_cs = NULL) {
   d <- tab[tab$model == model, , drop = FALSE]
   if (!nrow(d) || any(!is.finite(d$position))) stop("Cannot parse SNP coordinates for a PIP panel.")
   if (is.null(ymax)) ymax <- sem_pip_ymax(tab)
@@ -56,22 +56,28 @@ sem_plot_pip <- function(tab, model, threshold = 0.10, xlim = NULL, ymax = NULL)
   if (nrow(label)) label <- do.call(rbind, lapply(split(label, label$cs), function(z) z[which.max(z$alpha), , drop = FALSE]))
   p <- ggplot2::ggplot(d, ggplot2::aes(position / 1e6, pip))
   if (is_slider) {
-    p <- p + ggplot2::geom_point(ggplot2::aes(fill = point_fill), colour = "black", shape = 21, size = 1.5, stroke = 0.15) +
+    p <- p + ggplot2::geom_point(ggplot2::aes(fill = point_fill), colour = "black", shape = 21, size = 2.1, stroke = 0.15) +
       sem_delta_scale()
-  } else p <- p + ggplot2::geom_point(colour = "black", shape = 16, size = 1.5)
+  } else p <- p + ggplot2::geom_point(colour = "black", shape = 16, size = 2.1)
   if (length(cs_levels)) p <- p +
     ggplot2::geom_point(data = d[!is.na(d$cs), , drop = FALSE], ggplot2::aes(colour = cs),
-                        shape = 1, size = 2.8, stroke = 1) +
+                        shape = 1, size = 3.5, stroke = 1) +
     ggplot2::scale_colour_manual(values = cs_colours, breaks = cs_levels, name = "Credible set")
   p <- p +
     ggplot2::scale_y_continuous(limits = c(0, ymax), expand = ggplot2::expansion(mult = c(.02, .12)),
       breaks = function(limits) { ticks <- pretty(c(0, ymax), n = 4); ticks[ticks >= 0 & ticks <= ymax] }) +
-    ggplot2::labs(title = model, x = "Genomic position (Mb)", y = "Marginal SNP PIP",
+    ggplot2::labs(title = if (is.null(n_cs)) model else paste0(model, ": ", n_cs, " credible set", if (n_cs == 1) "" else "s"),
+      x = "Genomic position (Mb)", y = "PIP",
       subtitle = if (is_slider) paste0("Dot colour: delta lfsr < ", threshold, "; black otherwise") else NULL) +
     ggplot2::theme_bw(base_size = 11) +
-    ggplot2::theme(legend.position = "bottom", legend.box = "vertical") +
-    ggplot2::guides(colour = ggplot2::guide_legend(order = 1),
-                    fill = ggplot2::guide_colourbar(order = 2, barwidth = grid::unit(3, "cm"), barheight = grid::unit(.25, "cm")))
+    ggplot2::theme(panel.grid = ggplot2::element_blank(),
+      plot.title = ggplot2::element_text(face = "bold", hjust = .5, size = 13),
+      plot.subtitle = ggplot2::element_text(hjust = .5, size = 10),
+      legend.position = "bottom", legend.box = "horizontal", legend.margin = ggplot2::margin(0, 0, 0, 0),
+      legend.text = ggplot2::element_text(size = 9), legend.title = ggplot2::element_text(size = 10)) +
+    ggplot2::guides(colour = "none",
+                    fill = ggplot2::guide_colourbar(barwidth = grid::unit(3.5, "cm"), barheight = grid::unit(.22, "cm"),
+                      title.position = "top", title.hjust = .5))
   if (nrow(label)) p <- p + ggplot2::geom_text(data = label, ggplot2::aes(label = cs), vjust = -0.8, size = 3)
   if (!is.null(xlim)) p <- p + ggplot2::coord_cartesian(xlim = xlim)
   p
@@ -84,21 +90,45 @@ sem_align_pip_panels <- function(plots) {
   lapply(grobs, function(g) { g$widths <- widths; g$heights <- heights; g })
 }
 
-sem_expression_plot <- function(g, y, title, snp, adjusted = FALSE) {
+sem_expression_plot <- function(g, y, title, snp, adjusted = FALSE, ylim = NULL) {
   if (length(g) != length(y) || any(!is.finite(y)) || any(!g %in% 0:2)) stop("Invalid expression panel data.")
   d <- data.frame(genotype = factor(g, levels = 0:2), expression = y)
   counts <- table(d$genotype)
-  ggplot2::ggplot(d, ggplot2::aes(genotype, expression)) +
+  p <- ggplot2::ggplot(d, ggplot2::aes(genotype, expression)) +
     ggplot2::geom_boxplot(ggplot2::aes(fill = genotype), outlier.shape = NA,
                           colour = "#254E70", width = 0.65, show.legend = FALSE) +
     ggplot2::scale_fill_manual(values = c(`0` = "#DCEAF7", `1` = "#91BCE2", `2` = "#4C78A8"), drop = FALSE) +
     ggplot2::geom_point(position = ggplot2::position_jitter(width = 0.16, height = 0, seed = 1),
                         shape = 21, size = 1.1, stroke = 0.25, alpha = 0.5, fill = "white") +
     ggplot2::stat_summary(fun = mean, geom = "point", shape = 23, size = 2.8, fill = "#F28E2B", colour = "#7F2704") +
+    ggplot2::geom_hline(yintercept = 0, colour = "grey75", linetype = "dotted", linewidth = .4) +
     ggplot2::scale_x_discrete(drop = FALSE, labels = paste0(0:2, "\n(n = ", counts, ")")) +
-    ggplot2::labs(title = title, x = paste0("Observed minor-allele genotype: ", snp),
-      y = if (adjusted) "Expression adjusted for the other lead" else "Normalized expression") +
-    ggplot2::theme_bw(base_size = 11) + ggplot2::theme(plot.title = ggplot2::element_text(size = 10))
+    ggplot2::labs(title = title, x = paste0("Minor-allele genotype: ", snp),
+      y = if (adjusted) "Conditional normalized gene expression" else "Normalized gene expression") +
+    ggplot2::theme_bw(base_size = 11) +
+    ggplot2::theme(panel.grid = ggplot2::element_blank(), plot.title = ggplot2::element_text(size = 10, face = "bold", hjust = .5))
+  if (!is.null(ylim)) p <- p + ggplot2::coord_cartesian(ylim = ylim)
+  p
+}
+
+sem_case_header <- function(gene, tissue, cache, metric) {
+  leads <- cache$slider_leads
+  distances <- vapply(leads$lead_snp, function(snp) sem_distance(cache$additive_lead, snp), numeric(1))
+  closest <- if (any(is.finite(distances))) which.min(replace(distances, !is.finite(distances), Inf)) else NA_integer_
+  distance_text <- if (is.na(closest)) "Closest lead distance unavailable" else sprintf(
+    "Closest lead distance: additive -> %s = %s bp (GRCh38)", leads$cs[closest],
+    format(distances[closest], big.mark = ",", scientific = FALSE, trim = TRUE))
+  metric_text <- if (is.finite(metric$value)) sprintf("2(log lik slider - log lik additive) = %.2f", metric$value) else
+    paste0("2(log lik slider - log lik additive): unavailable (", metric$status, ")")
+  note <- "ELBO + sum(KL) metric; positive favours slider; no calibrated p-value"
+  if (identical(metric$sample_check, "counts_match_ids_unavailable")) note <- paste0(note, "; baseline sample IDs unavailable")
+  gridExtra::arrangeGrob(
+    grid::textGrob(paste(gene, "-", tissue), gp = grid::gpar(fontsize = 15, fontface = "bold")),
+    grid::textGrob(paste("Additive lead:", cache$additive_lead), gp = grid::gpar(fontsize = 10)),
+    grid::textGrob(distance_text, gp = grid::gpar(fontsize = 10)),
+    grid::textGrob(metric_text, gp = grid::gpar(fontsize = 11)),
+    grid::textGrob(note, gp = grid::gpar(fontsize = 8, col = "grey40")),
+    ncol = 1, heights = grid::unit(c(.29, .22, .22, .24, .22), "in"))
 }
 
 sem_tissue_pair <- function(cross, tissue_x, tissue_y, require_significant = "none", threshold = 0.05,

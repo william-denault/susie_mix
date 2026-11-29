@@ -11,6 +11,11 @@ The older `GENE.rds` tissue-list format is also supported when `results_root`
 is explicitly changed. `SUSIE_SLIDER_RESULTS_ROOT` overrides the default root.
 They never modify the original results or run another EM prior update.
 
+The 2026-11-29 update adds larger case-plot dots, the full-model ELBO+KL
+comparison annotation, and independent resumable CS agreement scripts 07/08.
+See [README_agreement.md](README_agreement.md) for installation, the separate
+Slurm job, zero-CS denominators, overlapping-CS matching and TSS density plots.
+
 The SuSiE 1.0 baseline is read from `baseline_dir` (default `results/`), using
 `readRDS("results/GENE.rds")[[tissue]]$susie_add` and its `add_predictor_map`.
 03 copies these original PIPs/CS assignments into `case_data/*.rds`; 05 reads

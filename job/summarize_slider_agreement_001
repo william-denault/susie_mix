@@ -1,0 +1,37 @@
+#!/bin/bash
+# Optional: submit after the current summary job to avoid competing for disk I/O:
+# sbatch --dependency=afterany:64216025 job/summarize_slider_agreement_001
+# Requires saved 01 output, but does not depend on 03 finishing successfully.
+#SBATCH --job-name=slider_agree_001
+#SBATCH --account=pi-dfreedman
+#SBATCH --partition=caslake
+#SBATCH --qos=caslake
+#SBATCH --time=23:00:00
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=40G
+#SBATCH --chdir=/project2/mstephens/wdenault/susie_mix
+#SBATCH --output=/project2/mstephens/wdenault/susie_mix/job/slider_agreement_001_%j.out
+#SBATCH --error=/project2/mstephens/wdenault/susie_mix/job/slider_agreement_001_%j.err
+
+set -euo pipefail
+trap 'printf "Agreement job failed at line %s (exit %s).\n" "$LINENO" "$?" >&2' ERR
+project_dir="/project2/mstephens/wdenault/susie_mix"
+export SUSIE_MIX_PROJECT_DIR="$project_dir"
+export SUSIE_SLIDER_RESULTS_ROOT="${SUSIE_SLIDER_RESULTS_ROOT:-${project_dir}/results_slide_prior_smooth_em_2026-11-19}"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+module load R/4.2.0
+cd "$project_dir"
+summary_dir="${project_dir}/summary_slider_em/iteration_001"
+mkdir -p "$summary_dir"
+exec 9>"${summary_dir}/.agreement_job.lock"
+flock -n 9 || { printf 'Another agreement job is writing this iteration.\n' >&2; exit 1; }
+printf 'Job %s | iteration 001 | agreement from %s\n' "${SLURM_JOB_ID:-manual}" "$SUSIE_SLIDER_RESULTS_ROOT"
+for script in 07_summarize_agreement.R 08_explore_agreement.R; do
+    printf '\n[%s] Starting %s\n' "$(date -u '+%Y-%m-%d %H:%M:%S UTC')" "$script"
+    Rscript --vanilla "${project_dir}/script/analysis_slider_em/${script}" "$project_dir" 001
+    printf '[%s] Finished %s\n' "$(date -u '+%Y-%m-%d %H:%M:%S UTC')" "$script"
+done
+printf '\nAgreement finished. Inspect %s/agreement_errors.csv for per-fit errors.\n' "$summary_dir"
+printf 'Figures: %s/plot/agreement_*.png\n' "$summary_dir"

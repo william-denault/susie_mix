@@ -9,10 +9,12 @@ sem_stamp <- function(path) {
 }
 sem_stage_identity <- function(s, stage) {
   manifest <- file.path(s$results_root, "inputs/genes.csv")
-  list(checkpoint_schema = 1L, stage = stage, iteration = s$iteration, results_root = s$results_root,
-       baseline_dir = if (stage == "comparison") s$baseline_dir else NULL,
+  identity <- list(checkpoint_schema = 1L, stage = stage, iteration = s$iteration, results_root = s$results_root,
+       baseline_dir = if (stage %in% c("comparison", "agreement")) s$baseline_dir else NULL,
        high_purity = s$high_purity, lfsr_threshold = s$lfsr_threshold,
        gene_manifest_md5 = if (file.exists(manifest)) unname(tools::md5sum(manifest)) else NULL)
+  if (stage == "agreement") identity$agreement_schema <- 1L
+  identity
 }
 sem_frame <- function(x) { rownames(x) <- NULL; x }
 sem_task <- function(file, gene, upstream = NULL, baseline = NULL) {
@@ -44,6 +46,7 @@ sem_is_complete <- function(x) is.null(x$metadata$progress) || isTRUE(x$metadata
 
 sem_assemble_stage <- function(manifest, parts) {
   fields <- c("results", "audit", "files", "errors", "seeds", "cases")
+  if (manifest$stage == "agreement") fields <- c(fields, "cs", "overlap_pairs", "matches")
   result <- setNames(lapply(fields, function(f) sem_bind(lapply(parts, function(p) p[[f]]))), fields)
   metadata <- manifest$metadata
   done <- sum(!vapply(parts, is.null, logical(1)))
@@ -65,7 +68,7 @@ sem_assemble_stage <- function(manifest, parts) {
   result
 }
 sem_export_stage <- function(result, s, stage) {
-  prefix <- switch(stage, delta = "delta", cross_tissue = "cross_tissue", comparison = "comparison")
+  prefix <- switch(stage, delta = "delta", cross_tissue = "cross_tissue", comparison = "comparison", agreement = "agreement")
   sem_write(result$results, file.path(s$output_dir, paste0(prefix, "_summary.csv")))
   sem_write(result$errors, file.path(s$output_dir, paste0(prefix, "_errors.csv")))
   if (stage == "delta") {
@@ -74,6 +77,8 @@ sem_export_stage <- function(result, s, stage) {
   }
   if (stage == "cross_tissue") sem_write(result$seeds, file.path(s$output_dir, "cross_tissue_seed_cs.csv"))
   if (stage == "comparison") sem_write(result$cases, file.path(s$output_dir, "selected_cases.csv"))
+  if (stage == "agreement") for (field in c("cs", "overlap_pairs", "matches"))
+    sem_write(result[[field]], file.path(s$output_dir, paste0("agreement_", field, ".csv")))
   sem_save(result$metadata$progress, file.path(s$output_dir, paste0(prefix, "_progress.rds")))
   # Last: publish the self-contained RDS used by interactive readers.
   sem_save(result, file.path(s$output_dir, paste0(prefix, "_summary.rds")))

@@ -93,6 +93,7 @@ sem_slider_regression <- function(X, y, prior, grid, min_obs, s) {
 sem_plot_cases <- function(s) {
   if (!requireNamespace("ggplot2", quietly = TRUE) || !requireNamespace("gridExtra", quietly = TRUE))
     stop("Install ggplot2 and gridExtra for the case plots.")
+  source(file.path(s$project_dir, "script/analysis_slider_em/model_comparison_functions.R"), local = TRUE)
   plot_data_dir <- sem_prepare_plot_storage(s)
   result <- sem_load_summary(s, "comparison_summary", required = FALSE)
   if (is.null(result)) { message("No comparison cases saved yet; rerun 05 after some genes finish in 03."); return(invisible(data.frame())) }
@@ -129,16 +130,23 @@ sem_plot_cases <- function(s) {
     shared <- sem_load_expression_inputs(s)
   }
   audits <- list(); cached_gene <- NULL; gene_data <- NULL
+  metric_gene <- NULL; model_comparison <- NULL
   for (i in seq_len(nrow(cases))) {
     row <- cases[i, , drop = FALSE]; gene <- row$gene; tissue <- row$tissue
     message(i, "/", nrow(cases), " plots: ", gene, " / ", tissue)
     audit <- tryCatch({
       cache <- readRDS(file.path(s$output_dir, "case_data", row$cache_file))
       if (!identical(cache$case$gene, gene) || !identical(cache$case$tissue, tissue)) stop("Case-cache identity mismatch.")
+      if (!identical(metric_gene, gene)) {
+        model_comparison <- tryCatch(sem_get_model_comparison(s, gene), error = identity)
+        metric_gene <- gene
+      }
+      metric <- sem_case_model_metric(cache, model_comparison, tissue)
       xlim <- range(cache$pip$position / 1e6, finite = TRUE)
       ymax <- sem_pip_ymax(cache$pip)
       top <- sem_align_pip_panels(lapply(c("SuSiE 1.0", "SuSiE slider"),
-        function(model) sem_plot_pip(cache$pip, model, plot_threshold, xlim, ymax)))
+        function(model) sem_plot_pip(cache$pip, model, plot_threshold, xlim, ymax,
+          n_cs = if (model == "SuSiE 1.0") row$n_cs_additive else row$n_cs_slider)))
       panels <- top; reg <- NULL
       if (s$expression_plots) {
         if (!identical(cached_gene, gene)) {
@@ -152,7 +160,7 @@ sem_plot_cases <- function(s) {
           ids <- c(cache$additive_lead, leads)
           if (!all(ids %in% colnames(d$all_genotypes))) stop("Expression lead SNP absent after reconstruction.")
           panels <- c(top, lapply(seq_along(ids), function(j) sem_expression_plot(
-            d$all_genotypes[, ids[j]], d$y, paste(c("Additive", "Slider")[j], "CS lead"), ids[j])))
+            d$all_genotypes[, ids[j]], d$y, paste(c("Additive", "Slider")[j], "CS lead"), ids[j], ylim = range(d$y))))
         } else {
           t <- match(tissue, priors$table$tissue)
           if (is.na(t)) stop("Tissue is missing from the latest prior table.")
@@ -163,22 +171,21 @@ sem_plot_cases <- function(s) {
           reg <- sem_slider_regression(d$X[, leads, drop = FALSE], d$y, prior,
             cache$slider_meta$delta_grid, cache$slider_meta$min_obs, s)
           panels <- c(top, lapply(seq_along(leads), function(j) sem_expression_plot(d$X[, leads[j]], reg$adjusted[, j],
-            paste0(cache$slider_leads$cs[j], " lead, adjusted for ", cache$slider_leads$cs[3 - j], " lead"), leads[j], TRUE)))
+            paste0(cache$slider_leads$cs[j], " lead: ", leads[j], "\nAdjusted for ", cache$slider_leads$cs[3 - j], " lead"),
+            leads[j], TRUE, ylim = range(reg$adjusted))))
         }
       }
-      dist <- row$distance1_bp / 1000
-      title <- paste0(gene, " | ", tissue, " | ", s$iteration,
-        if (is.finite(dist)) sprintf(" | additive-to-slider lead 1: %.1f kb", dist) else " | lead distance unavailable")
       caption <- paste0("Rings: highest-alpha containing CS. Slider dot colour: delta lfsr < ",
                         format(plot_threshold), "; black otherwise. SuSiE 1.0 dots: black.")
       if (!is.null(reg)) caption <- paste0(caption, "\nBottom: joint two-lead slider refit with latest frozen tissue prior; 0/1/2 genotypes.")
-      caption <- paste(caption, progress, sep = "\n")
+      if (s$expression_plots) caption <- paste0(caption, " Orange diamonds: genotype group means.")
+      caption <- paste(caption, paste(s$iteration, progress, sep = " | "), sep = "\n")
       figure <- gridExtra::arrangeGrob(grobs = panels, ncol = 2,
-        top = grid::textGrob(title, gp = grid::gpar(fontsize = 13)),
+        top = sem_case_header(gene, tissue, cache, metric),
         bottom = grid::textGrob(caption, gp = grid::gpar(fontsize = 9)))
       filename <- paste0(tools::file_path_sans_ext(row$cache_file), ".png")
       path <- file.path(s$plot_dir, row$case_type, filename)
-      ggplot2::ggsave(path, figure, width = 14, height = if (s$expression_plots) 10 else 5.8, dpi = 170, bg = "white")
+      ggplot2::ggsave(path, figure, width = 13, height = if (s$expression_plots) 11 else 6.5, dpi = 170, bg = "white")
       if (!is.null(reg)) {
         sem_save(list(coefficients = reg$coefficients, prior = prior, prior_provenance = priors$provenance,
           package_version = as.character(utils::packageVersion("susieRSlidePrior")),
@@ -188,6 +195,7 @@ sem_plot_cases <- function(s) {
       }
       data.frame(gene = gene, tissue = tissue, case_type = row$case_type,
         status = if (s$expression_plots) "plotted" else "pip_only", file = filename, message = "",
+        likelihood_difference = metric$value, likelihood_status = metric$status, likelihood_sample_check = metric$sample_check,
         prior_md5 = if (is.null(reg)) NA_character_ else priors$provenance$md5)
     }, error = function(e) data.frame(gene = gene, tissue = tissue, case_type = row$case_type,
                                       status = "error", file = NA_character_, message = conditionMessage(e)))
