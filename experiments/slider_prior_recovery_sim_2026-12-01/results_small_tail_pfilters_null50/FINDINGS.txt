@@ -1,0 +1,79 @@
+50% NULL GENES: COMPLETED SENSITIVITY EXPERIMENT, 2026-12-02
+
+Exactly 9,000 of 18,000 genes have no causal QTL. The other 9,000 retain 1-4
+causal SNPs with 15-25% total genetic PVE. All other scientific settings match
+the previous 20% null experiment: n=500, 100 independent candidate SNPs, the
+same generating slider prior, and the same seeds. The true slider probabilities
+are positive everywhere, with 0.1% at each endpoint and a 97% central plateau.
+The old null genes remain null, and unchanged genes keep their data.
+
+This changes the true null fraction; it does not force exactly 50% of fitted
+genes to have zero credible sets. The simulation does not calibrate credible-
+set detection. Null genes are also distinct from causal additive effects with
+slider delta=0.
+
+RECOVERY
+Errors are 100 * total variation distance from the generating prior; lower is
+better. Frozen fits use the matching L1 NPMLE/zero-mode initialization.
+
+Keep genes with   Retained   L1 NPMLE   L1 zero-mode   Frozen NPMLE   Frozen zero-mode
+No filter          18,000       6.99         6.44           6.57              6.24
+p < 1e-2           14,726       6.99         6.45           6.50              6.18
+p < 1e-4            9,083       7.33         6.92           6.32              6.03
+p < 1e-6            8,813       7.43         6.91           6.41              6.10
+
+Filtering modestly improves the frozen L4 refits, while it worsens the L1
+estimates. The p<1e-4 cutoff is best among those tested for both frozen methods
+in this dataset. Compared with no filter, its improvement is 0.249 percentage
+points of TV for NPMLE and 0.213 for zero-mode. The corresponding improvements
+in the earlier 20% null run were only 0.054 and 0.042 percentage points.
+
+The common-matrix control gives the same pattern: all thresholds use subsets
+of exactly the same unfiltered frozen likelihoods. At p<1e-4 its TV errors are
+6.329 for NPMLE and 6.005 for zero-mode. Thus the modest benefit does not rely
+on threshold-specific starting priors.
+
+Retaining p<1e-4 removes 8,911 of 9,000 null genes, loses only 6 of 9,000 signal
+genes, and reduces the number of L4 gene fits by about 49.5% relative to the
+unfiltered analysis. Retaining p<1e-6 removes all null genes but loses 187 signal
+genes (2.08%), with slightly worse recovery than p<1e-4.
+
+REAL-DATA COMPARISON
+The supplied RCC log retains 6.81%-28.44% of genes at minimum additive p<1e-4,
+with a median of 16.91% across 27 tissues. The 50% null simulation retains
+50.46%, versus 80.12% in the earlier 20% null simulation. Nearly all simulated
+signal genes pass: 8,994/9,000 at p<1e-4. The higher null fraction therefore
+does not by itself reproduce the real-data retention pattern under the current
+strong signal and sample-size settings.
+
+The log gives p-value-filter counts, not credible-set counts or true null labels.
+It cannot identify the true null fraction. Matching real tissues would require
+checking signal strength, sample size, candidate SNP structure and possibly the
+null fraction. A mixture including weaker QTLs is a useful next sensitivity
+analysis, but has not been run in this experiment.
+
+All simulated filters use the minimum nominal p-value over 100 SNPs; these are
+not multiplicity-adjusted gene-level p-values. Same-data selection is not
+corrected for in the fitted likelihood. The simulation uses no pseudocounts
+and no bootstrap, as in the preceding simulation; the user's pasted real-data
+run instead uses two zero pseudocounts and 20 gene-bootstrap replicates.
+
+TAILS AND LIMITATIONS
+There are 22,444 realized causal effects, including 29 at delta=-1 and 20 at
+delta=+1. Both L1 fits place zero mass at +1 despite positive generating mass;
+the frozen refits recover positive endpoint mass after using a positive
+starting prior. Positive truth does not guarantee an everywhere-positive MLE.
+
+These are single datasets. The 50% run also contains fewer true causal effects
+than the 20% run, so the difference in overall error between scenarios cannot
+be attributed solely to additional null genes. The true prior is unimodal at
+zero, favoring that shape restriction. The frozen optimization is a conditional
+likelihood surrogate, not the full multi-effect marginal likelihood.
+
+VALIDATION AND FILES
+All 18,000 L1 and 101,244 fixed-prior L4 fits converged. Maximum iteration counts
+were 460 and 59. All 24 main prior fits passed independent KKT checks below
+1e-6, and all zero-mode estimates satisfied monotonicity through zero.
+The main plots, tail zoom, null-fraction comparison, real-data retention plot,
+CSV tables, RDS results and saved likelihood matrices are provided. Original
+20% null outputs remain unchanged in their separate directory.

@@ -1,0 +1,33 @@
+LOCAL VALIDATION -- 2026-12-03
+
+R 4.6.1, mixsqp 0.3-54, ggplot2 4.0.3 on Windows.
+
+Synthetic integration test: PASS.
+  Unequal component counts per gene; interleaved rows; a gene with no active
+  components; genes with missing/weak p values remain in the all-gene cohort.
+  Independent gene-multiplicity likelihood calculation matches each fitted
+  bootstrap objective, with exactly two fixed zero pseudocounts per fit.
+  Both methods share the same draws. Unimodal fits satisfy the zero-mode shape.
+  Percentile intervals match direct quantiles of the stored weight matrix.
+  Random-number stream construction/draws preserve the caller's RNG state.
+  Accepted checkpoints retain their modification times on resume.
+  A partially completed pair refits only the missing method.
+  Changed-seed resume is rejected.
+  Injected optimizer failure does not stop other replicates; resumption retries
+  exactly the failed fit on the same saved gene draw.
+
+Actual Adipose matrix: a TWO-replicate paired bootstrap validation PASSED.
+  17,984 eligible genes and 179,840 effect rows. Original fits plus four
+  bootstrap fits passed the exact KKT check. Means, percentile intervals,
+  checkpoint files and plots were produced. The CI plot was inspected visually.
+  This short test validates execution, not the stability of bootstrap intervals.
+  The user-facing script defaults to 100 replicates; those were not run here.
+
+User-facing entry point: PASS with RUN settings overridden in memory to resume
+the two-replicate test. It worked from an unrelated working directory and did
+not modify completed fit checkpoints. The saved script still defaults to 100.
+
+Re-run the synthetic test from the project root with packages available:
+  source("script/analysis_slider_em/frozen_bootstrap_local/tests/test_bootstrap.R")
+
+The original fixed-fit/RCC engine files and source data were not changed.

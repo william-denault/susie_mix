@@ -1,5 +1,10 @@
 # First informed-slider summaries: iteration 001
 
+For a direct sensitivity comparison with the older minibatch iteration 025,
+Source `09_compare_prior_sensitivity.R`. It compares saved fitted results and
+the actual priors used, without matching minibatches or refitting. See
+[the prior-sensitivity guide](README_prior_sensitivity.md).
+
 Upload this whole directory to `script/analysis_slider_em` in the RCC project.
 The defaults read
 `results_slide_prior_smooth_em_2026-11-19/iteration_001/results/gene_NNNNNN.rds`

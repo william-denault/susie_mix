@@ -1,0 +1,42 @@
+Local validation: 2026-12-06, fast100 isolated release.
+
+PASS: 13 deterministic Python scheduler tests, with Slurm mocked.
+  All 36,526 gene/method tasks are inventoried, including gene 18263.
+  Production defaults dispatch 300 jobs across both methods; completed jobs
+  are replaced at the next 60-second poll without a batch barrier.
+  A smaller total-user budget reserves controller-handoff capacity.
+  Controller handoff retains afterany dependency and continuation semantics.
+  Both scans -> validated completion check -> all eight automatic analyses,
+  at most two analyses at once; completion requires their receipts.
+  Interrupted tasks, accounting lag, ambiguous submissions, retries, explicit
+  resume, completed-fit reuse, pause and duplicate-controller guards pass.
+  Old workflow jobs/submission records are preserved; no scancel is called.
+  Status reports live jobs/receipt counts without refreshing the heartbeat.
+
+PASS: native susieRSlidePrior small-data integration on Windows R 4.6.1.
+  Three cached-expression genes, two tissues, both imported fixed priors.
+  Each fitter call asserts L=10, tol=0.0001, max_iter=100, cold start, effect
+  and residual variance estimation; original exact zero prior support stays.
+  Injected tissue failure retries only the missing tissue; other method and
+  completed-gene results are unchanged. Validated completion receipts work.
+  Old-output fixture and expression cache hashes remain unchanged.
+  Changed numerical settings or unknown code cannot resume the same run.
+  All eight numbered summary entry scripts work with isolated output paths.
+  The synthetic fixture lacks gene annotations, so TSS distances are audited
+  as unavailable; GTEx/PLINK extraction is replaced by synthetic genotypes.
+  Actual run_analysis.R tasks 2 and 3 complete on the native fixture:
+  unimodal summaries/SuSiE comparisons and six matched NPMLE/unimodal fits.
+  Both tasks publish their own analysis completion receipts.
+
+PASS: Bash syntax and job-wrapper dispatch tests with module/R/Slurm mocked.
+  Single gene/method, index 18263, controller, analysis, check and launcher
+  routing pass; memory/PLINK and single-thread environment settings pass.
+
+Archive construction verifies Unix line endings, member bytes, SHA256SUMS,
+ZIP integrity and executable job permissions. Release audit separately
+verifies that archive paths cannot overwrite the old code/results, and all
+original December 4 source files and ZIP archives keep their SHA-256 hashes.
+
+Scope: local tests only. No RCC production jobs have been submitted, no live
+RCC resource limits have been verified, and full-scale runtime/convergence
+has not been measured. The 300-job setting is a target subject to Slurm.

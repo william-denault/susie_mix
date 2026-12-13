@@ -6,6 +6,8 @@ source(file.path(here, "settings.R"))
 source(file.path(here, "slider_em_utils.R"))
 source(file.path(here, "checkpoint_utils.R"))
 source(file.path(here, "summary_functions.R"))
+source(file.path(here, "model_comparison_functions.R"))
+source(file.path(here, "case_pip_functions.R"))
 source(file.path(here, "plot_functions.R"))
 source(file.path(here, "expression_functions.R"))
 test_dir <- tempfile("slider_analysis_")
@@ -37,6 +39,25 @@ make_add <- function(lead) {
 }
 stopifnot(sem_delta(c(0, 1, 0), c(-1, 0, 1))$lfsr == 1,
           abs(sem_delta(c(.98, .01, .01), c(-1, 0, 1))$lfsr - .02) < 1e-12)
+# Prune components, not SNPs: posterior tails outside the retained CS remain.
+prune_fit <- make_slider(cs = list(L1 = 1L))$fit_slide_prior
+stopifnot(isTRUE(all.equal(sem_cs_pruned_pip(prune_fit), c(.75, .2, .05))),
+  all(sem_cs_pruned_pip(prune_fit) < prune_fit$pip))
+# Check the calculation against the installed fitter's implementation,
+# including reordered/nonconsecutive CS indices, zero V, weights and no CS.
+package_pip <- get("susie_get_pip", asNamespace("susieRSlidePrior"))
+check_pruning <- function(f) {
+  class(f) <- "susie"
+  stopifnot(isTRUE(all.equal(sem_cs_pruned_pip(f), as.numeric(package_pip(f, prune_by_cs = TRUE)), tolerance = 1e-12)))
+}
+check_pruning(prune_fit)
+prune_fit$sets <- list(cs = list(L2 = 2L), cs_index = 2L)
+check_pruning(prune_fit)
+prune_fit$V <- c(1, 0); check_pruning(prune_fit)
+stopifnot(all(sem_cs_pruned_pip(prune_fit) == 0))
+prune_fit$V <- c(1, 1); prune_fit$slot_weights <- c(.5, .8); check_pruning(prune_fit)
+prune_fit$sets <- list(cs = list(L2 = 2L, L1 = 1L), cs_index = c(2L, 1L)); check_pruning(prune_fit)
+prune_fit$sets <- list(cs = NULL, cs_index = NULL); check_pruning(prune_fit)
 f <- make_slider()$fit_slide_prior
 stopifnot(identical(sem_selected_cs(f), c(1L, 2L, NA_integer_)))
 # Selection must consider membership, not a larger alpha in a non-containing component.
@@ -82,6 +103,17 @@ cmp <- sem_comparisons(s)
 stopifnot(nrow(cmp$errors) == 0, sum(cmp$cases$case_type == "one_cs_delta") == 3L,
           sum(cmp$cases$case_type == "additive_1_cs_vs_slider_2_cs") == 1L)
 cache <- readRDS(file.path(s$output_dir, "case_data", cmp$cases$cache_file[cmp$cases$gene == "GENE2"]))
+plot_models <- sem_get_case_plot_models(s, "GENE2")
+pip_for_plot <- sem_case_pruned_pips(cache, plot_models, "A")
+stopifnot(identical(pip_for_plot$pip, cache$pip$pip), !"pip_cs_pruned" %in% names(cache$pip))
+saved_reader <- sem_read_gene
+sem_read_gene <- function(...) stop("Should reuse plot-only cache")
+stopifnot(identical(sem_get_case_plot_models(s, "GENE2"), plot_models))
+sem_read_gene <- saved_reader
+bad_plot_models <- plot_models; bad_plot_models$signature$slider$bytes <- 0
+stopifnot(inherits(try(sem_case_pruned_pips(cache, bad_plot_models, "A"), silent = TRUE), "try-error"))
+bad_plot_cache <- cache; bad_plot_cache$pip$pip[1] <- .3
+stopifnot(inherits(try(sem_case_pruned_pips(bad_plot_cache, plot_models, "A"), silent = TRUE), "try-error"))
 points <- cache$pip[cache$pip$model == "SuSiE slider", ]
 stopifnot(nrow(points) == 3L, !anyDuplicated(points$snp), points$component[2] == 2L,
           abs(points$delta_mean[2] - .97) < 1e-12)
@@ -112,20 +144,38 @@ if (requireNamespace("ggplot2", quietly = TRUE) && requireNamespace("gridExtra",
   pair2 <- sem_tissue_pair(joint2, "A", "B", "both")
   stopifnot(nrow(pair2) == 3L, !anyDuplicated(pair2[c("gene", "snp")]))
   # Exact 0.05 and unavailable lfsr must be solid black; only <0.05 is coloured.
-  ptab <- cache$pip; ptab$lfsr[ptab$model == "SuSiE slider"] <- c(.049, .05, NA)
+  ptab <- pip_for_plot; ptab$lfsr[ptab$model == "SuSiE slider"] <- c(.049, .05, NA)
   built <- ggplot2::ggplot_build(sem_plot_pip(ptab, "SuSiE slider", threshold = .05))$data[[1]]
   stopifnot(built$fill[1] != "black", all(built$fill[2:3] == "black"))
   # Updated case styling: colour only slider centres below .1, retain CS rings,
-  # and use the same data-driven PIP range for both models, even with low PIPs.
-  ptab$pip <- ptab$pip / 10
+  # plot CS-pruned probabilities unchanged, with a separate range per model.
+  ptab$pip_cs_pruned <- ptab$pip_cs_pruned / 10
   ptab$lfsr[ptab$model == "SuSiE slider"] <- c(.099, .1, NA)
+  original_ptab <- ptab
   pa <- sem_plot_pip(ptab, "SuSiE 1.0"); ps <- sem_plot_pip(ptab, "SuSiE slider")
   ba <- ggplot2::ggplot_build(pa); bs <- ggplot2::ggplot_build(ps)
   stopifnot(all(ba$data[[1]]$colour == "black"), is.null(pa$scales$get_scales("fill")),
             is.null(pa$labels$subtitle), bs$data[[1]]$fill[1] != "black", all(bs$data[[1]]$fill[2:3] == "black"),
             all(bs$data[[2]]$shape == 1), nrow(bs$data[[2]]) == 2L,
-            identical(ba$layout$panel_params[[1]]$y.range, bs$layout$panel_params[[1]]$y.range),
+            !identical(ba$layout$panel_params[[1]]$y.range, bs$layout$panel_params[[1]]$y.range),
+            min(ba$data[[1]]$y) > 0, min(bs$data[[1]]$y) > 0,
             max(bs$layout$panel_params[[1]]$y.range) < .15)
+  stopifnot(identical(ptab, original_ptab), identical(ps$data$pip, ptab$pip[ptab$model == "SuSiE slider"]),
+    identical(bs$data[[1]]$y, ps$data$pip_cs_pruned), identical(ps$labels$y, "CS-pruned PIP"))
+  stopifnot(inherits(try(sem_plot_pip(cache$pip, "SuSiE slider"), silent = TRUE), "try-error"))
+  flat <- ptab; flat$pip_cs_pruned <- 0
+  flat_plot <- ggplot2::ggplot_build(sem_plot_pip(flat, "SuSiE slider"))
+  stopifnot(all(flat_plot$data[[1]]$y == 0), max(flat_plot$layout$panel_params[[1]]$y.range) > 0)
+  # Saved slider CS order is not a ranking by distance. ADD2/Nerve's L1 is
+  # identical to the additive lead, although its first saved CS is L2.
+  dist_case <- data.frame(additive_lead_snp = "chr2_70739788_C_A_b38_C",
+    slider1_cs = "L2", slider1_lead_snp = "chr2_70333807_C_T_b38_C",
+    slider2_cs = "L1", slider2_lead_snp = "chr2_70739788_C_A_b38_C")
+  dist_case <- sem_case_plot_distances(dist_case)
+  stopifnot(dist_case$closest_lead_distance_bp == 0, dist_case$closest_slider_cs == "L1")
+  closest <- sem_closest_lead(ids[1], data.frame(cs = c("L2", "L1"), lead_snp = c("chr2_100_A_G", ids[2])))
+  stopifnot(closest$distance_bp == 100, closest$slider_cs == "L1")
+  stopifnot(is.na(sem_closest_lead(ids[1], data.frame(cs = "L1", lead_snp = "chr2_100_A_G"))$distance_bp))
   boxes <- ggplot2::ggplot_build(sem_expression_plot(rep(0:2, each = 4), 1:12, "test", "rs1"))$data[[1]]
   stopifnot(identical(boxes$fill, c("#DCEAF7", "#91BCE2", "#4C78A8")))
 }
@@ -185,7 +235,7 @@ if (requireNamespace("susieRSlidePrior", quietly = TRUE)) {
             max(abs(reg$adjusted[, 2] + reg$contribution[, 1] - y)) < 1e-10,
             max(abs(rowSums(reg$contribution) + reg$coefficients[1, "additive"] - predict(reg$fit, newx = X))) < 1e-8)
   fig <- gridExtra::arrangeGrob(
-    sem_plot_pip(cache$pip, "SuSiE 1.0"), sem_plot_pip(cache$pip, "SuSiE slider"),
+    sem_plot_pip(pip_for_plot, "SuSiE 1.0"), sem_plot_pip(pip_for_plot, "SuSiE slider"),
     sem_expression_plot(X[, 1], reg$adjusted[, 1], "CS1 adjusted for CS2", "SNP1", TRUE),
     sem_expression_plot(X[, 2], reg$adjusted[, 2], "CS2 adjusted for CS1", "SNP2", TRUE), ncol = 2)
   preview <- file.path(root, "tmp/slider_analysis_test_preview.png")

@@ -1,0 +1,59 @@
+LOCAL VALIDATION -- 2026-12-02
+
+v2 regression coverage: tests/test_identity_map.R checks exact-match
+precedence, harmless repeated mapping pairs, genuinely ambiguous aliases,
+missing/empty IDs, source-ID collisions, PAR_Y and non-version suffix
+preservation, and all-gene versus p-filtered cohort inclusion. The integration
+fixture includes duplicate/ambiguous L1 mappings and exercises check_inputs.R.
+
+Environment: Windows; R 4.6.1; mixsqp 0.3-54; ggplot2 4.0.3.
+RCC R/4.2.0 and real RCC inputs were not available for execution here.
+No RCC job was submitted.
+
+Passed: tests/test_pipeline.R
+  Synthetic indexed iteration-001 checkpoints for 12 genes, two fitted
+  tissues, one QC-only tissue; varying saved priors, active/V=0 effects,
+  a forced-additive SNP, an iteration-cap fit, missing p values, renamed
+  gene identity and p values exactly at all three selection boundaries.
+  - Both methods and all four filters with two zero pseudocounts.
+  - Strict p-threshold selection and preference for saved log-p values.
+  - Discrete unimodality at zero, simplex constraints and KKT acceptance.
+  - Independent reconstruction of all-gene log scores and penalty scores.
+  - Identical evaluation rows for all estimates within each tissue.
+  - Source files unchanged by successful analysis.
+  - Resume reuses extraction checkpoints without changing their mtimes.
+  - Changed input/settings rejected on resume.
+  - Incomplete checkpoints audited and rejected before any final fit.
+
+Passed earlier in this project: native frozen-reconstruction test
+  script/analysis_slider_em/tests/test_frozen_prior_refit.R
+  Native L1 likelihood reconstruction agreed within 1e-8; forced/null
+  offsets, zero-prior rejection, V=0 omission and known mixture optima
+  with/without zero pseudocounts were checked.
+  For a multi-effect fit, earlier saved-coordinate rows differed from
+  fresh final-residual rows, while the last coordinate agreed numerically.
+  This supports the saved-coordinate qualification in README.txt.
+  This native test requires the project's simulation helpers/SuSiE package
+  and is not bundled as a standalone RCC test.
+
+Passed: GNU Bash 5.3 syntax parsing of both job scripts.
+Passed: local mock Slurm/R launcher test
+  - Explicit pi-dfreedman account overrides inherited SBATCH_ACCOUNT.
+  - caslake, one CPU, 40 GB and 23-hour resource arguments.
+  - New output creation, log paths and submission receipt.
+  - Same output selected on resume; unrelated output path rejected.
+  - R entry-point arguments, single-thread environment and private library.
+  - Concurrent-writer rejection.
+  Slurm and R were mocks in this shell test; Windows realpath/flock
+  boundaries were emulated. No live scheduler or Linux flock was tested.
+
+Visually inspected a generated two-tissue comparison PNG: both curves,
+zero dots, nonzero triangles, facets, labels and caption render correctly.
+Actual RCC output will have facets for the available real tissues.
+
+Packaging verification checks ZIP CRCs, project-relative paths, LF text,
+executable flags for job scripts, and per-file SHA256 manifest entries.
+The portable integration test is also run from the extracted bundle.
+
+The jobs fail at runtime on incompatible saved fields or missing packages.
+Requested resources are defaults, not a benchmark on the full RCC dataset.

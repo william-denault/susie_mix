@@ -1,0 +1,15 @@
+# Read-only metadata check. No raw gene-fit reads and no optimization.
+.old_cs_run<-getOption("frozen_cs.run")
+options(frozen_cs.run=FALSE)
+.src<-sub("^--file=","",grep("^--file=",commandArgs(FALSE),value=TRUE))
+.dir<-if(length(.src))dirname(normalizePath(.src,winslash="/"))else "script/analysis_slider_em/frozen_cs_refit"
+source(file.path(.dir,"run.R"))
+options(frozen_cs.run=.old_cs_run)
+s<-cs_settings;s$project_dir<-normalizePath(s$project_dir,winslash="/",mustWork=TRUE)
+s$cache_dir<-normalizePath(fc_path(s$cache_dir,s$project_dir),winslash="/",mustWork=TRUE)
+s$cs_summary<-normalizePath(fc_path(s$cs_summary,s$project_dir),winslash="/",mustWork=TRUE)
+ctx<-hp_load_cs(s);plan<-hp_plan(s,ctx)
+print(as.data.frame(table(ctx$cs$tissue)),row.names=FALSE)
+cat("PASS: matching source snapshot and available compact inputs. Mode:",plan$mode,"\n")
+cat("Selected reported CSs:",nrow(ctx$cs),"; source files checked:",nrow(ctx$source),"\n")
+cat("The full job validates every selected CS-to-likelihood row match.\n")

@@ -1,0 +1,29 @@
+#!/bin/bash
+#SBATCH --job-name=frozen_cs
+#SBATCH --account=pi-dfreedman
+#SBATCH --partition=caslake
+#SBATCH --qos=caslake
+#SBATCH --time=23:00:00
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=16G
+set -euo pipefail
+project_dir="${SUSIE_MIX_PROJECT_DIR:-/project2/mstephens/wdenault/susie_mix}"
+out="${1:?Use bash job/submit_frozen_slider_cs.sh}"
+project_dir=$(realpath "$project_dir")
+out=$(realpath "$out")
+case "$out/" in
+  "$project_dir/summary_slider_em/frozen_cs_refit/"*) ;;
+  *) printf 'Output is outside frozen_cs_refit\n' >&2; exit 1 ;;
+esac
+export SUSIE_MIX_PROJECT_DIR="$project_dir" SUSIE_FROZEN_CS_OUTPUT_DIR="$out"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1
+module load R/4.2.0
+export R_LIBS_USER="${SUSIE_ANALYSIS_R_LIBRARY:-$HOME/R/frozen_slider_001_R42}"
+cd "$project_dir"
+exec 9>"${out}/.run.lock"
+flock -n 9 || { printf 'Another job is writing %s\n' "$out" >&2; exit 1; }
+printf 'Account: %s | high-purity CS refit and bootstrap | output: %s\n' "${SLURM_JOB_ACCOUNT:-pi-dfreedman}" "$out"
+Rscript --vanilla script/analysis_slider_em/frozen_cs_refit/run.R "$project_dir" "$out"
+printf 'Finished stage %s; output: %s\n' "${SUSIE_FROZEN_CS_STAGE:-all}" "$out"

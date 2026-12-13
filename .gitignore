@@ -1,6 +1,47 @@
-# Local scratch work and generated output; retained on disk, untracked in Git.
+# Local scratch, recovery bundles and generated output
 /tmp/
 /output/
+/git_history_backups/
+*.bundle
+
+# Slurm, R and tool logs
+*.out
+*.err
+*.stdout
+*.stderr
+*.log
+*.Rout
+*.Rout.fail
+# These three logs are part of the recovery packages' SHA256SUMS.
+!/recovery/slider_package_restore_2026-11-16/tests/slider_smoke.log
+!/recovery/slider_package_restore_v2_2026-11-16/tests/slider_smoke.log
+!/recovery/slider_package_restore_v2_2026-11-16/tests/repair_tests.log
+
+# Local session files, caches and editor backups
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+__pycache__/
+*.py[co]
+*.bak
+
+# Fitted scans and generated comparisons. Keep run.sh and runtime/ in Git.
+/slider_fit_npmle_unimod/current/
+/slider_fit_npmle_unimod/summaries/
+/slider_fit_npmle_unimod/archive/
+/slider_fit_npmle_unimod/maintenance/
+/temp_frozen_prior/
+/summary_slider_em/*_local/
+/summary_slider_em/iteration_*/cross_tissue_summary.csv
+/summary_slider_em/iteration_*/delta_fit_audit.csv
+/summary_slider_em/iteration_*/plot/*/*__*.png
+/results_em/iteration_*/descriptive_results/cs_agreement/region_audit.csv
+
+# Large simulation intermediates. Keep the source, reports and summary tables.
+/experiments/slider_prior_recovery_sim_*/compiled_cache/
+/experiments/slider_prior_recovery_sim_*/results_*/checkpoints/
+/experiments/slider_prior_recovery_sim_*/results_*/*likelihoods.rds
 
 # Raw simulation output is retained locally.
 /simulation_results/
@@ -19,5 +60,3 @@
 /tmp/gwas-coloc-validation/
 /gwas_cache/
 /results_em/iteration_*/coloc_gwas/
-/script/analysis/__pycache__/
-/script/analysis/tests/__pycache__/

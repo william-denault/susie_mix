@@ -1,0 +1,80 @@
+SMALL POSITIVE TAILS / P-VALUE FILTERING: COMPLETED 2026-12-02
+
+The main finding is that filtering has very little effect on prior recovery in
+this dataset. The frozen L4 refit improves on the L1 estimate; imposing a mode
+at zero also helps, in a simulation whose true prior satisfies that constraint.
+
+Design: 18,000 genes; 3,600 null; 1-4 causal SNPs in the other genes; n=500,
+100 independent candidate SNPs per gene, and 15-25% total genetic PVE in signal
+genes. The true prior has a flat four-point middle carrying 97% of the mass.
+The two extreme probabilities are 0.1% each, and every grid point is positive.
+There are no online/minibatch prior updates.
+
+ERROR AGAINST THE GENERATING PRIOR
+Entries below are 100 * total variation distance; lower is better.
+TV = one half of the sum of absolute errors across the 17 probabilities.
+Frozen rows use the corresponding NPMLE or zero-mode L1 starting prior.
+
+Keep genes with     Genes    L1 NPMLE   L1 zero-mode   Frozen NPMLE   Frozen zero-mode
+No filter          18,000       9.91         7.54           7.48              6.79
+p < 1e-2           16,720       9.91         7.54           7.46              6.78
+p < 1e-4           14,421       9.97         7.66           7.42              6.75
+p < 1e-6           14,121       9.99         7.68           7.46              6.81
+
+The best filtered frozen fit uses p<1e-4, but its improvement over no filter is
+only 0.054 percentage points of TV for NPMLE and 0.042 for zero-mode. These are
+small differences in one simulated dataset, without replicate uncertainty.
+Filtering slightly worsens both L1 estimates.
+
+Retaining p<1e-4 removes 3,570 of 3,600 null genes while losing only 9 of 14,400
+signal genes. It saves about 20% of fixed L4 gene fits relative to no filter.
+Retaining p<1e-6 removes all null genes but loses 279 signal genes (1.94%). Of
+these lost signals, 238 are four-causal-SNP genes. Thus stricter selection also
+changes the composition of the signal cohort.
+
+The filter is the minimum nominal additive p-value among 100 SNPs. It is not
+a multiplicity-adjusted gene-level p-value. For example, p<1e-2 still retains
+2,320 null genes. Same-data selection is not corrected for in the likelihood.
+
+WHY THE ESTIMATES HARDLY MOVE
+Null genes usually have little information about the slider: their median
+range across the 17 L1 log-likelihoods is 0.020, versus 13.815 in signal genes.
+Removing many null genes therefore need not noticeably change the prior.
+The realized causal slider distribution also changes little across these cuts.
+
+The common-matrix control holds the unfiltered gene fits fixed and applies the
+thresholds only when refitting the prior. It gives the same pattern, with the
+largest difference from the main matched-start comparison below 0.008
+percentage points of TV. The conclusion is not caused by threshold-specific
+starting priors.
+
+The frozen zero-mode estimates are almost identical across the two starting
+priors: TV between them is 0.000285-0.000312. Frozen NPMLE is somewhat more
+sensitive: TV between starts is 0.00516-0.00521.
+
+TAILS
+Positive generating probabilities do not force an unconstrained NPMLE to be
+positive everywhere. The NPMLE retains zero interior tail weights. Inspect
+filter_comparison_tails.png, where probabilities below 1e-6 are shown as dots
+at zero and other fitted probabilities as triangles.
+Without filtering, the frozen zero-mode endpoint probabilities are 0.0720%
+and 0.0912%, versus 0.1% and 0.1% in the generating prior. The actual sample
+contains 39 and 43 endpoint causal effects among 35,926 causal effects.
+
+INTERPRETATION
+This run supports p<1e-4 as a possible computation-saving filter in this design;
+it provides little evidence of an accuracy benefit. The frozen multi-effect
+refit contributes more than filtering. The zero-mode advantage depends in part
+on its shape restriction matching the truth. Independent SNPs, strong signals
+and one simulated dataset limit what can be inferred for real tissues.
+The frozen optimization maximizes a conditional likelihood surrogate, not the
+full multi-effect marginal likelihood.
+
+VALIDATION
+All 18,000 L1 and 126,524 fixed-prior L4 fits converged. The maximum iteration
+counts were 460 and 59, respectively. All 24 main prior fits passed independent
+KKT checks below 1e-6 and all zero-mode constraints. Frozen likelihoods matched
+direct partial-residual calculations in testing to about 3.2e-13.
+The main and common-matrix results, source code, plots and saved likelihoods
+are included in the portable bundle. Full local checkpoints are retained in
+the experiment directory.

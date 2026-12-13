@@ -1,0 +1,34 @@
+STATUS: Resumed at the user's request and COMPLETED all 60 updates on 2026-12-01.
+Final results: results_18000_null20/result.rds. Completed-run audit passed.
+The record below describes the earlier pause; no work is currently paused.
+
+Paused at the user's request on 2026-12-01 for a PC restart.
+The simulation process and its local worker process tree were stopped.
+Preserved: all 60 L=1 checkpoints (18,000 genes) and 45/60 multi-effect checkpoints.
+The interrupted batch was 46. Completed checkpoint files are published atomically.
+
+Resume from the project root:
+& 'C:/Program Files/R/R-4.6.1/bin/Rscript.exe' --vanilla experiments/slider_prior_recovery_sim_2026-12-01/run_null20_local.R
+
+Or Source run_null20.R in RStudio with the required libraries available.
+Keep CONFIG and the output directory unchanged to reuse the checkpoints.
+After completion run report_null20.R, inspect plots and metrics, then package
+with tmp/package_null20_and_refit.ps1 after writing README_null20.txt.
+
+The saved-coordinate extractor is implemented and tested:
+script/analysis_slider_em/10_refit_saved_slider_prior.R
+script/analysis_slider_em/frozen_prior_refit_functions.R
+script/analysis_slider_em/README_frozen_prior_refit.txt
+Its native-likelihood, forced/null-offset, shape, pseudocount and end-to-end tests passed.
+Null simulation native/fast validation passed 32 fits; results are in
+null20_backend_validation.csv.
+
+Still to deliver: completed null-gene simulation plots and metrics; explanation
+of discrete zero-mode constraints versus ASH; comparison of minibatch EM with
+frozen conditional likelihood refits; math and RCC saved-fit extraction script.
+Latest real iteration-001 RCC gene checkpoints are not available locally.
+Saved counts/prior reconstruction gives last-coordinate likelihoods, not necessarily
+likelihoods recomputed using all final partial residuals. This distinction must
+be explicit in the explanation. The earlier best refit also reimposed a shape
+constraint, while online updates were unrestricted; do not attribute that gain
+solely to optimization method.

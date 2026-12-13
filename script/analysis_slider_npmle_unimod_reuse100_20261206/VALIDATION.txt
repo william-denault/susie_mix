@@ -1,0 +1,68 @@
+Local validation: 2026-12-06, reuse100 frozen-prior preparation fix.
+
+PASS: regression reproducing the reported incomplete-bootstrap failure.
+  The original bootstrap reader rejects the incomplete fixture as on RCC.
+  Reuse preparation then succeeds with the raw reader replaced by a throwing
+  stub and the configured bootstrap path nonexistent. Frozen prior vectors,
+  exact zeros and historical bootstrap hashes match the source manifest.
+  The incomplete bootstrap files and all source fit hashes remain unchanged.
+  Negative/unnormalized weights, a nonzero mode and CSV/manifest mismatches
+  are rejected. Restart and interrupted import recovery still pass.
+  New fits retain tol=0.0001/max_iter=100; old fits are copied byte-for-byte.
+  Scheduler and job wrappers are unchanged by this fix; their validation
+  results below are retained from the preceding reuse100 release.
+
+PASS: 14 deterministic Python scheduler tests, with Slurm mocked.
+  All 36,526 gene/method tasks are inventoried, including gene 18263.
+  Production defaults dispatch 300 jobs across both methods; completed jobs
+  are replaced at the next 60-second poll without a batch barrier.
+  A smaller total-user budget reserves controller-handoff capacity.
+  Controller handoff retains afterany dependency and continuation semantics.
+  The controller's handoff budget includes time spent preparing/importing.
+  Both scans -> validated completion check -> all eight automatic analyses,
+  at most two analyses at once; completion requires their receipts.
+  Interrupted tasks, accounting lag, ambiguous submissions, retries, explicit
+  resume, completed-fit reuse, pause and duplicate-controller guards pass.
+  Old workflow jobs/submission records are preserved; no scancel is called.
+  Status reports live jobs/receipt counts without refreshing the heartbeat.
+
+PASS: native susieRSlidePrior small-data integration on Windows R 4.6.1.
+  Three cached-expression genes, two tissues, both imported fixed priors.
+  Each new-scan fitter call asserts L=10, tol=0.0001, max_iter=100, cold start, effect
+  and residual variance estimation; original exact zero prior support stays.
+  Injected tissue failure retries only the missing tissue; other method and
+  completed-gene results are unchanged. Validated completion receipts work.
+  Old-output fixture and expression cache hashes remain unchanged.
+  Changed numerical settings or unknown code cannot resume the same run.
+  All eight numbered summary entry scripts work with isolated output paths.
+  The synthetic fixture lacks gene annotations, so TSS distances are audited
+  as unavailable; GTEx/PLINK extraction is replaced by synthetic genotypes.
+  Actual run_analysis.R tasks 1 and 3 complete on the mixed-controls fixture:
+  NPMLE summaries/SuSiE comparisons and six matched NPMLE/unimodal fits.
+  Both tasks publish their own analysis completion receipts.
+
+PASS: native completed-fit reuse, independent of method.
+  Original source fits are made at tol=1e-5/max_iter=1000; a secondary source
+  supplies completed fast100 fits. Original completed fits take precedence.
+  Four completed pairs are reused, two unfinished/invalid pairs are fitted
+  only at tol=1e-4/max_iter=100. Copied result RDS checksums exactly match the
+  sources. A fitter/extractor that throws is never called for reused pairs.
+  Partial source genes and corrupt completion receipts are excluded/audited.
+  Different priors, cached-input proof and model settings are rejected.
+  Interruption after copying a result but before its receipt is recoverable.
+  Repeated preparation does not change results or refit completed pairs.
+  fit_provenance.csv retains original/new settings and source identity;
+  comparison tasks consume the combined fits. All source hashes stay unchanged.
+
+PASS: Bash syntax and job-wrapper dispatch tests with module/R/Slurm mocked.
+  Single gene/method, index 18263, controller, analysis, check and launcher
+  routing pass; memory/PLINK and single-thread environment settings pass.
+
+Archive construction verifies Unix line endings, member bytes, SHA256SUMS,
+ZIP integrity and executable job permissions. Release audit separately
+verifies that archive paths cannot overwrite the old code/results, and all
+original December 4 source files and ZIP archives keep their SHA-256 hashes.
+
+Scope: local tests only. No RCC production jobs have been submitted, no live
+RCC resource limits have been verified, and full-scale runtime/convergence
+has not been measured. The 300-job setting is a target subject to Slurm.

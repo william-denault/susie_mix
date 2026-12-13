@@ -1,0 +1,78 @@
+Validation completed locally, 2026-12-04, v2. No RCC jobs submitted by these tests.
+
+PASS: native susieRSlidePrior 0.3.0 small-data scan integration.
+  Three expression-cache genes, two tissues, two imported bootstrap priors.
+  Exact bootstrap arithmetic means, exact zero support, normalization and
+  unimodality checks; fixed priors passed into native L=10 fits. Both residual
+  and effect variance estimation enabled; no cross-method warm starts.
+  Each single-method call fits that method only, with its own extraction.
+  Injected tissue failure; successful tissues and the other method preserved.
+  Resume performs only the missing fit; completed genes trigger no new fit or
+  genotype extraction. Source expression/cache files retain identical hashes.
+  Completeness gate rejects missing results and checks all final receipts.
+  Python inventory covers all 36,526 gene/method pairs, including gene 18263.
+  R scheduler receipts/inventory recognize all completed native fixture fits.
+  Verified v1 manifest migration preserves run identity and completed fit hashes;
+  an unrecognized old code hash is rejected without replacing results.
+  All eight summary entry scripts produce their new dedicated output paths.
+  Actual run_analysis.R entry points tested for summaries and NPMLE/unimodal
+  sensitivity; summaries reuse existing checkpoints on a second invocation.
+  Numerical iteration caps are explicitly saved/audited, not called converged.
+
+PASS: prior sensitivity synthetic integration.
+  Exact gene/tissue and SNP identity matching; reordered SNPs/components,
+  changed leads/PIPs, missing and invalid fits, zero-CS fits, sample mismatches,
+  iteration-capped fits, wrong-iteration rejection and input immutability.
+  Compatible compact extraction cache avoids rereading large posterior files.
+  Exact <0.05 threshold and x-only blue / y-only red / both green / neither grey.
+  Gene-level lfsr computed from the same equal-CS mixture plotted on each axis.
+  Rendered ggplot colour values checked and synthetic posterior PNG inspected.
+  PNG/PDF prior, posterior, maximum-PIP, CS-count and PIP-change figures generated.
+
+PASS: inherited summary/case helper regression tests in the new namespace.
+  CS membership, delta/lfsr summaries, cross-tissue missing-value reasons,
+  case selection, PIPs, checkpoint resume and display thresholds.
+  Native two-lead slider regressions and complete synthetic expression case
+  plots generated. Actual GTEx/PLINK transport was mocked in these local tests.
+
+PASS: 11 deterministic Python scheduler tests (test_scheduler.py).
+  One Slurm job per gene/method, bounded pending/running population; immediate
+  replacement at the next poll while other jobs from the original batch remain.
+  Simulated 120-second polling and controller handoff with afterany dependency.
+  Durable submission intent exists before sbatch; lost accepted responses are
+  recovered by unique job name without duplication. Unresolved submissions
+  reserve capacity and are quarantined. Accounting lag does not trigger retries.
+  Terminal failures retry at most three times; explicit resume resets exhausted
+  counters, automatic continuation does not. Valid completion receipts are
+  required; stale check/analysis receipts from another attempt are rejected.
+  Complete inventory skips fits on resume; malformed/incomplete inventory fails.
+  A restarted controller adopts already running jobs without submitting duplicates.
+  Python accepts actual CSV receipts produced by the native R fixture, including
+  the successful summary and prior-comparison markers with matching job IDs.
+  Total-user queue cap, pause, duplicate controller protection and old-v1 guard.
+  All fits -> validated completeness check -> eight automatically monitored
+  analyses, two at a time. Existing unrelated EM jobs remain untouched.
+
+PASS: job-wrapper mocks (test_job_wrapper.sh).
+  Individual gene/method arguments including gene 18263, controller dispatch,
+  explicit analysis IDs without array variables, invalid method/index rejection.
+  Bash syntax, absolute entry paths, 24/48 GiB / 18/36 GiB PLINK budgets,
+  thread limits and package-library environment. Rscript/module/flock/Slurm are
+  mocked; kernel flock behavior and RCC scheduling are not exercised locally.
+
+Limits:
+  Full GTEx inputs, the production bootstrap directory and historical RCC
+  result files are not accessible locally. No actual RCC scheduling, full
+  18,263-gene computation or production-data scientific results are claimed.
+  The miniature expression fixture lacks a GTF, so its integration test
+  exercises the explicit missing-annotation audit. The production analysis
+  uses the existing GTEx GTF for TSS calculations.
+  Local R was 4.6.1; RCC commands deliberately use the original R/4.2.0 module,
+  source-cache data.table version and original private slider library.
+  Source bootstrap completeness and every tissue's weights are checked on RCC
+  before launching fitting workers. Package/data provenance is frozen there.
+
+Tests are in tests/. test_scan.R uses the existing local miniature cache under
+tmp/l1_workflow_b494312d3c77/cache; it is a developer test, not an RCC prerequisite.
+The release ZIP is separately checked for CRC, Unix job-script line endings,
+file inventory and every SHA256SUMS entry.

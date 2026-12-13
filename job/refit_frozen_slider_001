@@ -1,0 +1,37 @@
+#!/bin/bash
+# Prefer: bash job/submit_frozen_slider_001.sh [OUTPUT_DIR_TO_RESUME]
+#SBATCH --job-name=frozen_slider_001
+#SBATCH --account=pi-dfreedman
+#SBATCH --partition=caslake
+#SBATCH --qos=caslake
+#SBATCH --time=23:00:00
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=40G
+#SBATCH --chdir=/project2/mstephens/wdenault/susie_mix
+#SBATCH --output=/project2/mstephens/wdenault/susie_mix/job/frozen_slider_001_%j.out
+#SBATCH --error=/project2/mstephens/wdenault/susie_mix/job/frozen_slider_001_%j.err
+set -euo pipefail
+project_dir="${SUSIE_MIX_PROJECT_DIR:-/project2/mstephens/wdenault/susie_mix}"
+out="${1:-${SUSIE_FROZEN_OUTPUT_DIR:-}}"
+if [[ -z "$out" ]]; then
+  parent="${project_dir}/summary_slider_em/frozen_refit_001"
+  mkdir -p "$parent"
+  out=$(mktemp -d "${parent}/run_$(date -u +%Y%m%d_%H%M%S)_${SLURM_JOB_ID:-manual}_XXXXXX")
+fi
+out=$(realpath "$out")
+case "$out/" in
+  "$project_dir/summary_slider_em/frozen_refit_001/"*) ;;
+  *) printf 'Output must be under %s/summary_slider_em/frozen_refit_001\n' "$project_dir" >&2; exit 1 ;;
+esac
+export SUSIE_MIX_PROJECT_DIR="$project_dir" SUSIE_FROZEN_OUTPUT_DIR="$out"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1
+module load R/4.2.0
+if [[ -n "${SUSIE_ANALYSIS_R_LIBRARY:-}" ]]; then export R_LIBS_USER="$SUSIE_ANALYSIS_R_LIBRARY"; fi
+cd "$project_dir"
+exec 9>"${out}/.run.lock"
+flock -n 9 || { printf 'Another job is writing %s\n' "$out" >&2; exit 1; }
+printf 'Account: %s | source iteration: 001 | output: %s\n' "${SLURM_JOB_ACCOUNT:-pi-dfreedman}" "$out"
+Rscript --vanilla script/analysis_slider_em/frozen_refit_001/run.R "$project_dir" "$out"
+printf 'Finished: %s/COMPLETE.txt\n' "$out"

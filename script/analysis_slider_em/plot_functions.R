@@ -34,16 +34,19 @@ sem_delta_scale <- function(na_colour = "black") ggplot2::scale_fill_gradient2(
   low = "#2166AC", mid = "white", high = "#B2182B", midpoint = 0, limits = c(-1, 1),
   na.value = na_colour, name = "Slider delta")
 
-sem_pip_ymax <- function(tab) {
-  pip <- tab$pip[tab$model %in% c("SuSiE 1.0", "SuSiE slider")]
+sem_pip_ymax <- function(tab, column = "pip") {
+  pip <- tab[[column]][tab$model %in% c("SuSiE 1.0", "SuSiE slider")]
   if (!length(pip) || any(!is.finite(pip)) || any(pip < 0 | pip > 1)) stop("Invalid marginal PIPs for plotting.")
-  max(max(pip), .Machine$double.eps)
+  # A panel with no retained components has zero PIPs; keep its axis readable.
+  if (max(pip) > 0) max(pip) else .01
 }
 
 sem_plot_pip <- function(tab, model, threshold = 0.10, xlim = NULL, ymax = NULL, n_cs = NULL) {
   d <- tab[tab$model == model, , drop = FALSE]
   if (!nrow(d) || any(!is.finite(d$position))) stop("Cannot parse SNP coordinates for a PIP panel.")
-  if (is.null(ymax)) ymax <- sem_pip_ymax(tab)
+  if (!"pip_cs_pruned" %in% names(d)) stop("CS-pruned PIPs are missing; load them from the original fits before plotting.")
+  panel_ymax <- sem_pip_ymax(d, "pip_cs_pruned")
+  if (is.null(ymax)) ymax <- panel_ymax
   is_slider <- identical(model, "SuSiE slider")
   d$significant <- is.finite(d$lfsr) & d$lfsr < threshold
   # Every SNP occurs once. CS assignment is max alpha among its containing CSs.
@@ -54,7 +57,7 @@ sem_plot_pip <- function(tab, model, threshold = 0.10, xlim = NULL, ymax = NULL,
   cs_colours <- setNames(rep(c("dodgerblue2", "green4", "#6A3D9A", "#FF7F00", "gold1", "skyblue2"),
                             length.out = length(cs_levels)), cs_levels)
   if (nrow(label)) label <- do.call(rbind, lapply(split(label, label$cs), function(z) z[which.max(z$alpha), , drop = FALSE]))
-  p <- ggplot2::ggplot(d, ggplot2::aes(position / 1e6, pip))
+  p <- ggplot2::ggplot(d, ggplot2::aes(position / 1e6, pip_cs_pruned))
   if (is_slider) {
     p <- p + ggplot2::geom_point(ggplot2::aes(fill = point_fill), colour = "black", shape = 21, size = 2.1, stroke = 0.15) +
       sem_delta_scale()
@@ -67,7 +70,7 @@ sem_plot_pip <- function(tab, model, threshold = 0.10, xlim = NULL, ymax = NULL,
     ggplot2::scale_y_continuous(limits = c(0, ymax), expand = ggplot2::expansion(mult = c(.02, .12)),
       breaks = function(limits) { ticks <- pretty(c(0, ymax), n = 4); ticks[ticks >= 0 & ticks <= ymax] }) +
     ggplot2::labs(title = if (is.null(n_cs)) model else paste0(model, ": ", n_cs, " credible set", if (n_cs == 1) "" else "s"),
-      x = "Genomic position (Mb)", y = "PIP",
+      x = "Genomic position (Mb)", y = "CS-pruned PIP",
       subtitle = if (is_slider) paste0("Dot colour: delta lfsr < ", threshold, "; black otherwise") else NULL) +
     ggplot2::theme_bw(base_size = 11) +
     ggplot2::theme(panel.grid = ggplot2::element_blank(),
@@ -111,13 +114,35 @@ sem_expression_plot <- function(g, y, title, snp, adjusted = FALSE, ylim = NULL)
   p
 }
 
-sem_case_header <- function(gene, tissue, cache, metric) {
-  leads <- cache$slider_leads
-  distances <- vapply(leads$lead_snp, function(snp) sem_distance(cache$additive_lead, snp), numeric(1))
+sem_closest_lead <- function(additive_lead, slider_leads) {
+  distances <- vapply(slider_leads$lead_snp, function(snp) sem_distance(additive_lead, snp), numeric(1))
   closest <- if (any(is.finite(distances))) which.min(replace(distances, !is.finite(distances), Inf)) else NA_integer_
-  distance_text <- if (is.na(closest)) "Closest lead distance unavailable" else sprintf(
-    "Closest lead distance: additive -> %s = %s bp (GRCh38)", leads$cs[closest],
-    format(distances[closest], big.mark = ",", scientific = FALSE, trim = TRUE))
+  list(distance_bp = if (is.na(closest)) NA_real_ else distances[closest],
+       slider_cs = if (is.na(closest)) NA_character_ else as.character(slider_leads$cs[closest]),
+       slider_snp = if (is.na(closest)) NA_character_ else as.character(slider_leads$lead_snp[closest]))
+}
+
+sem_case_plot_distances <- function(cases) {
+  if (!nrow(cases)) return(cases)
+  snp_fields <- grep("^slider[0-9]+_lead_snp$", names(cases), value = TRUE)
+  cs_fields <- sub("_lead_snp$", "_cs", snp_fields)
+  closest <- lapply(seq_len(nrow(cases)), function(i) {
+    snps <- as.character(unlist(cases[i, snp_fields, drop = FALSE], use.names = FALSE))
+    labels <- as.character(unlist(cases[i, cs_fields, drop = FALSE], use.names = FALSE))
+    keep <- !is.na(snps) & nzchar(snps)
+    sem_closest_lead(cases$additive_lead_snp[i], data.frame(cs = labels[keep], lead_snp = snps[keep]))
+  })
+  cases$closest_lead_distance_bp <- vapply(closest, `[[`, numeric(1), "distance_bp")
+  cases$closest_slider_cs <- vapply(closest, `[[`, character(1), "slider_cs")
+  cases$closest_slider_lead_snp <- vapply(closest, `[[`, character(1), "slider_snp")
+  cases
+}
+
+sem_case_header <- function(gene, tissue, cache, metric) {
+  closest <- sem_closest_lead(cache$additive_lead, cache$slider_leads)
+  distance_text <- if (!is.finite(closest$distance_bp)) "Closest lead distance unavailable" else sprintf(
+    "Closest lead distance: additive -> %s = %s bp (GRCh38)", closest$slider_cs,
+    format(closest$distance_bp, big.mark = ",", scientific = FALSE, trim = TRUE))
   metric_text <- if (is.finite(metric$value)) sprintf("2(log lik slider - log lik additive) = %.2f", metric$value) else
     paste0("2(log lik slider - log lik additive): unavailable (", metric$status, ")")
   note <- "ELBO + sum(KL) metric; positive favours slider; no calibrated p-value"
@@ -163,12 +188,13 @@ sem_joint_plot <- function(pair, tissue_x, tissue_y, bins = 35L) {
 }
 
 sem_distance_plots <- function(cases, s, progress = NULL) {
+  cases <- sem_case_plot_distances(cases)
   d <- if (nrow(cases)) cases[which(cases$case_type == "one_cs_delta"), , drop = FALSE] else data.frame()
   output <- file.path(s$plot_dir, "one_cs_delta")
   dir.create(output, recursive = TRUE, showWarnings = FALSE)
   if (!nrow(d)) { sem_write(data.frame(), file.path(output, "lead_distance_summary.csv")); return(invisible(NULL)) }
   d$delta_sign <- ifelse(d$slider1_lead_delta_mean < 0, "Negative", ifelse(d$slider1_lead_delta_mean > 0, "Positive", "Zero"))
-  d$distance_kb <- d$distance1_bp / 1000
+  d$distance_kb <- d$closest_lead_distance_bp / 1000
   stats <- sem_bind(lapply(split(d, d$delta_sign), function(z) {
     distances <- z$distance_kb[is.finite(z$distance_kb)]
     data.frame(delta_sign = z$delta_sign[1], n_cases = nrow(z), n_valid_distances = length(distances),

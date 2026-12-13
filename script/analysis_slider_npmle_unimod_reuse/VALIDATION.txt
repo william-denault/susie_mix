@@ -1,0 +1,40 @@
+Local release validation: 2026-12-09
+
+This release has not been executed on RCC from this workstation. Slurm tests
+use deterministic mocks; native numerical tests use R 4.6.1 on Windows,
+susieRSlidePrior 0.3.0, and data.table 1.18.4. The RCC wrapper retains its
+original R/4.2.0 module and frozen-environment checks.
+
+Native integration: tests/test_migration.R PASS
+  Re-runs test_scan.R and test_reuse.R before migration tests.
+  Actual two-prior fits, fixed prior support, cold starts and variance fitting;
+  new tol=1e-4/max_iter=100 versus retained strict-source tol=1e-5/max_iter=1000.
+  Four reused and two native pairs; completed files retained byte-for-byte.
+  Complete unreceipted native checkpoint repaired without changing result bytes.
+  Partial native checkpoint resumed exactly one unfinished tissue.
+  Directory migration preserved result timestamps, run ID, priors and input proof.
+  Conflicting destination refused; temporary files and old summary preserved.
+  Migration idempotence and resume with unavailable original fit-source folders.
+  Completion gate, full NPMLE method summary/SuSiE comparison, and the
+  NPMLE-vs-unimodal pairwise production entry point succeeded at the new paths.
+  Final fixture: tmp/npmle_unimodal_scan_897041d57896
+  Log: tmp/npmle_migration_test.log
+
+Independent review checked analysis paths, migration provenance and interruption
+behavior, duplicate-job protections, live-name matching, and controller locks.
+The original frozen reuse100 runtime and wrappers were checked against their
+pre-change SHA256 snapshot: all 50 files unchanged.
+
+The build verifies Unix line endings, archive membership, safe relative paths,
+launcher execute bits, ZIP integrity, and every bundled file's SHA256.
+
+Slurm mocks: Python unittest discovery PASS, 27 tests (20 scheduler, 7 recovery).
+  18,263-gene task coverage, 300-job rolling refill and handoff, all eight analyses;
+  orphan REQUEUED retry after visibility grace and two queue snapshots;
+  active/unknown duplicate accounting and live name under another ID prevent retry;
+  receipt repair does not schedule a new fit; missing pair alone becomes pending;
+  pre-rename active-state refusal, atomic SQLite backup, idempotent ledger transition;
+  launch lock released for status while controller lock remains held.
+Shell wrapper mocks and syntax checks PASS, including recovery without premature
+  output-directory creation, explicit analysis IDs, and memory/thread settings.
+  Fixture: tmp/scan_shell_v2.nCV6oiMj/arguments.txt

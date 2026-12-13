@@ -1,0 +1,42 @@
+LOCAL VALIDATION -- 2026-12-03
+
+Environment: Windows, R 4.6.1, mixsqp 0.3-54, ggplot2 4.0.3.
+RCC remains a separate runtime (R 4.2.0). This workstation did not submit jobs.
+
+Portable integration test: tests/test_cached.R -- PASS.
+  Known simplex/unimodal optima with two zero pseudocounts; independent pairwise
+  recovery; synthetic compact checkpoint assembly with unavailable raw paths;
+  both methods, four strict gene filters, zero-variance omission; all tissue
+  matrices saved before fitting; independent common-cohort score recomputation;
+  plots; unchanged source cache; resume preserving accepted-fit mtimes;
+  changed-setting rejection; injected optimizer failure preserving the other
+  15 of 16 fits; successful recovery; missing-cache rejection without raw reads.
+
+Actual uploaded Adipose matrix: PASS for all eight method/filter combinations.
+  All genes: 179,840 rows, 17,984 genes.
+  p < 1e-2: 168,910 rows.
+  p < 1e-4: 40,850 rows.
+  p < 1e-6: 17,170 rows.
+  Every fit passed the exact KKT gap < 1e-6 and normalization checks.
+  Both methods have two zero pseudocounts; unimodal fits passed monotonicity.
+  Fits, score tables, plots and completion marker were generated locally.
+  The p<1e-4 comparison PNG was inspected visually: legible curves, labels and
+  dot/triangle markers, with the blue prior attaining its maximum at zero.
+
+Independent stress recovery on the actual matrix:
+  A full-basis native unimodal fit said it converged but had exact gap
+  5.444118e-4. Pairwise recovery reached 9.797919e-7 in 1,687 iterations
+  (~122 seconds locally). The production column-generation fit passed without
+  this recovery. The original RCC NPMLE failure did not reproduce on Windows.
+
+Mock shell validation: PASS.
+  No Slurm/network call: sbatch, module, flock and Rscript were replaced by
+  local mocks. Checked pi-dfreedman override, caslake, CPU/memory/time settings,
+  new/resume output handling, path guard, R arguments/library, and writer lock.
+
+The locally validated actual data cover Adipose only. No raw gene fits were
+provided locally, and no other real tissue was fitted on this workstation.
+The RCC default uses all compact per-gene checkpoints from the old run.
+
+Run the portable test from the project root:
+  Rscript --vanilla script/analysis_slider_em/frozen_refit_cached/tests/test_cached.R

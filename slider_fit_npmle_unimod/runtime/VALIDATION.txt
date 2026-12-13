@@ -1,0 +1,83 @@
+Single permanent home release validation: 2026-12-09
+
+No RCC commands/jobs were run from this workstation. Numerical integration
+uses Windows R 4.6.1, susieRSlidePrior 0.3.0 and data.table 1.18.4. The RCC
+wrapper preserves R/4.2.0 and the original frozen environment checks.
+
+Native R integration: tests/test_migration.R PASS.
+Re-runs test_scan.R and test_reuse.R: actual fits under both priors, exact
+zero-support priors, cold starts, current tol=1e-4/max_iter=100, original
+strict-source controls retained, mixed provenance, invalid/incomplete sources
+rejected, tissue-level recovery, baseline and summary outputs.
+
+Consolidation tests verify:
+- Original scan archive: every file checksum, size and timestamp unchanged.
+- Interruption after first archived entry: resume completes journaled moves.
+- Latest dated run: completed result bytes and timestamps unchanged.
+- Conflicting destination refused, extra temporary files retained.
+- Complete native checkpoint missing receipt repaired without fitting.
+- Partial checkpoint resumes exactly one unfinished tissue.
+- Run ID, priors, settings and input proof retained.
+- Original summaries preserved under archive/previous_summaries.
+- Idempotent consolidation and own-prior resume without old source folders.
+- Native production method summary/SuSiE comparison and NPMLE/unimodal pairwise
+  comparison completed inside slider_fit_npmle_unimod/summaries.
+Fixture: tmp/npmle_unimodal_scan_4328b2c3bb7
+Log: tmp/npmle_consolidation_test.log
+Targeted empty-directory regression: tests/test_empty_archive.R PASS; empty
+previous summaries archive intact and repeated archival is idempotent.
+
+Python unittest discovery: 37 tests PASS (20 scheduler, 11 recovery, 6 unified
+launcher). Includes 18,263-gene coverage, 300-job refill, handoff, all8 analyses,
+orphan REQUEUED grace + dual queue checks + active duplicate accounting guards,
+live unique name under different ID, original scan prefix/legacy submission
+IDs, late live-job appearance, SQLite backup, exact missing-task retry, completed
+fit preservation, one-time summary reset, status throughout recovery, routing
+before/after readiness, previous short migration conflict, and lock lifecycle.
+Bash wrapper/launcher mocks and syntax PASS. No real Slurm calls.
+Shell fixture: tmp/scan_shell_v2.BBautzJO/arguments.txt
+
+Independent read-only review checked active paths, archive interruption safety,
+result provenance, and destination preservation. The prior migration runtime
+and its launchers were verified unchanged against the pre-consolidation SHA256
+snapshot. Previous ZIP releases remain unchanged.
+
+Release build verifies LF endings, code-only membership, no duplicate entries,
+safe relative paths, launcher permissions, ZIP integrity and per-file SHA256.
+
+SQLite compatibility fix: 2026-12-09
+Reported RCC job 64824324 stopped before any R migration or result moves.
+The missing Connection.backup() API is reproduced using a real SQLite
+connection subclass that hides that method. The fallback runs a read snapshot
+transaction, restores its SQL export into a temporary database, compares every
+value in meta/tasks/jobs, verifies integrity, and atomically publishes backup.
+
+Regression suite: 41 Python tests PASS. Added coverage includes:
+- Full consolidation/targeted recovery with the backup API unavailable.
+- Committed WAL data, NULL, Unicode, quotes/newlines and fractional timestamps.
+- A concurrent WAL commit leaves the exported snapshot consistent.
+- Interrupted export publishes no final backup and moves no results; retry works.
+All Python source parses with Python 3.6 grammar; no actual Python3.6/RCC
+execution is claimed. Production API audit found no other 3.6 incompatibilities.
+The release builder and test mock access were also made 3.6-compatible.
+R and shell files are byte-identical to the previously tested single-home ZIP;
+its archive remains unchanged. Test log: tmp/npmle_sqlite_compat_tests.log
+
+Linux missing-destination guard fix: 2026-12-09
+RCC job 64825015 stderr confirmed the guard rejected a normal absent current/
+directory before archiving or moving any fits. On Unix Sys.readlink() returns
+NA for missing paths; nzchar(NA) defaults to TRUE. The guard now rejects only
+non-NA, nonempty actual link targets. Existing directory-existence checks remain.
+
+Targeted tests/test_output_links.R PASS: missing/unsupported readlink values
+accepted, source and destination symlinks including dangling targets rejected.
+Full tests/test_migration.R PASS with Unix missing-path values explicitly
+reproduced on Windows throughout migration and interruption recovery. Original
+archive and latest fit bytes/timestamps preserved; native receipt repair and
+one-tissue retry, frozen priors, method summaries and pairwise output passed.
+Fixture: tmp/npmle_unimodal_scan_38b05f5f468a
+Log: tmp/npmle_linux_migration_test.log
+This was not an actual Linux/RCC execution. Production code comparison against
+the SQLite-fix ZIP confirms migrate.R is the only changed workflow source;
+SQLite/Python behavior and its previously passing41 tests remain unchanged.
+Previous ZIPs remain unchanged; no remote files were accessed or modified here.

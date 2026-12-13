@@ -1,0 +1,41 @@
+LOCAL VALIDATION -- 2026-12-03
+
+Environment: Windows R 4.6.1, mixsqp 0.3-54, ggplot2 4.0.3.
+RCC uses R/4.2.0 and is a separate runtime; no remote job was submitted here.
+
+1. Source/CS provenance: all 18,050 filenames, paths, sizes and modification
+   times match the existing frozen extraction manifest. Chicago timezone matches
+   all recorded timestamps; UTC does not. Bundled label snapshot has 31,391
+   reported CS rows, 27 tissues, and successful per-file audits.
+
+2. Synthetic integration: PASS.
+   Excludes unreported slots, empty CSs, missing purity and exactly 0.5 purity.
+   Correctly selects component 2 when it is the reported high-purity CS.
+   Genes with missing p values are retained; no p-value filter is applied.
+   Selected matrix values exactly equal their cached source rows.
+   Original objectives independently recomputed, including fixed pseudocounts.
+   Paired bootstrap objectives independently recomputed using gene multiplicities.
+   Source files unchanged; resume does not re-optimize accepted fits.
+   Mismatched source metadata and unmatched CS components are rejected.
+   Compact-checkpoint and aggregated-matrix input modes select identical rows.
+   Fake original source paths do not exist: successful tests therefore cannot
+   depend on raw gene-fit reads.
+
+3. Actual Adipose data: PASS on final implementation.
+   1,950 selected CS rows from 1,714 genes, all from the cached 179,840-row matrix.
+   NPMLE and Unimodal0 original fits pass exact KKT and probability checks.
+   Two paired selected-gene bootstrap draws passed for both methods; their
+   component-row counts were 1,961 and 1,936, reflecting unequal CSs per gene.
+   Numerical results, selected matrices, summaries, checkpoints and plots saved.
+   This short run validates execution, not stability of bootstrap confidence limits.
+   The shipped setting is 100 replicates per tissue; those were not run locally.
+
+4. Bash syntax and mocked submission: PASS.
+   No RCC contact or real sbatch call. Checked pi-dfreedman account override,
+   caslake partition/QOS, 1 CPU/16 GB/23 h, output guard, resume path,
+   R module/library/arguments and concurrent-writer lock.
+
+Portable test command (from project root with packages available):
+  Rscript --vanilla script/analysis_slider_em/frozen_cs_refit/tests/test_cs_pipeline.R
+
+Existing extraction and all-component refit/bootstrap code was not modified.

@@ -1,5 +1,147 @@
 # Agreement and case-plot update, 2026-11-29
 
+## Default purity-filtered counts and likelihood histogram, 2026-11-30
+
+Upload `output/slider_agreement_cs_sizes_rcc_2026-11-30.zip` to your RCC home directory,
+then unzip it into the project and rerun 08 in RStudio:
+
+```bash
+unzip -o ~/slider_agreement_cs_sizes_rcc_2026-11-30.zip \
+  -d /project2/mstephens/wdenault/susie_mix
+```
+
+```r
+setwd("/project2/mstephens/wdenault/susie_mix")
+source("script/analysis_slider_em/08_explore_agreement.R")
+```
+
+This bundle updates only agreement exploration/plotting and documentation/tests.
+07 can keep running; no resummarization or refitting is needed. It does replace
+08, so reapply any custom `keep_tissues` or `converged_only` choices at its top.
+
+Two overlaid-line plots show proportions of lead SNPs in shared signed-distance
+bins. Negative is upstream and positive downstream, accounting for gene strand.
+At the top of 08, edit `tss_bin_width_kb <- 25`,
+`tss_xlim_kb <- c(-500, 500)` and `tss_purity_threshold <- 0.5`.
+The central 25 kb bin spans [-12.5, 12.5) kb. These are binned proportions,
+not kernel density estimates. Narrowing the viewing range does not drop leads
+from denominators. The legend gives the denominator for each curve.
+
+- `plot/agreement_changed_lead_tss_proportion.png`: exactly one reported CS
+  in each model, different leads, and valid distances for both. The two curves
+  use the same paired gene/tissue cohort as before. No additional purity filter
+  is applied to this existing cohort.
+- `plot/agreement_all_cs_tss_proportion.png`: every reported CS with finite
+  purity **strictly greater than** `tss_purity_threshold`, for both models,
+  in comparable gene/tissue regions. This includes multi-CS regions and regions
+  where only one model reports CSs. Each CS contributes its lead once, including
+  repeated leads across different CSs/tissues. Each model is normalized by its
+  own number of eligible leads with valid TSS distances; no pairing of CSs is
+  required. Tissue/convergence choices apply to both plots.
+
+The all-CS plot uses annotations frozen in the agreement checkpoint manifest.
+For a standalone exported summary without checkpoints, it falls back to the
+annotation configuration recorded by 07 and checks it against the saved TSS
+and strand. Missing/ambiguous annotation, chromosome mismatch or changed TSS
+is excluded and recorded in `agreement_all_cs_tss_leads.csv`.
+`agreement_all_cs_tss_summary.csv` audits purity exclusions and TSS availability
+by model; `agreement_changed_lead_tss_bins.csv` and
+`agreement_all_cs_tss_bins.csv` contain the plotted counts and proportions.
+All CSV/RDS data stay outside `plot/`. The old
+`agreement_changed_lead_tss_density.png`, if present, is an earlier figure and
+is no longer rewritten.
+
+The default `plot/agreement_cs_counts.png` now gives the CS-count table as
+a heatmap after applying **purity strictly > `tss_purity_threshold` to both
+models**. It includes all comparable gene/tissue regions after tissue and
+convergence selection, including zero-CS fits and regions whose CSs all fail
+the purity filter. Missing purity does not pass, and is counted in the audit.
+Unlike the TSS curves, this count table does **not** require a TSS annotation.
+Each cell counts gene/tissue regions; the subtitle gives the total CS counts
+and `100 * (slider - additive) / additive`. That percentage is NA when additive
+has zero qualifying CSs. The cell colours use a square-root scale and cell
+labels give the actual counts.
+The old unfiltered default image is overwritten on rerunning 08; its replacement
+has the title `CS counts with purity > 0.5`. The previous filtered filename
+`plot/agreement_high_purity_cs_counts.png` is retained as an identical figure.
+`agreement_cs_count_distribution.csv` and the new `agreement_cs_count_table.csv`
+also use filtered counts, as do the more/equal/fewer-by-tissue figure and CSV.
+
+New CSVs, all outside `plot/`:
+
+- `agreement_high_purity_counts_by_gene_tissue.csv`: raw and filtered counts,
+  their difference, more/equal/fewer status and purity exclusions per region.
+- `agreement_high_purity_cs_count_distribution.csv`: one row per count-table
+  cell, with additive count, slider count and number of gene/tissue regions.
+- `agreement_high_purity_cs_count_table.csv`: the same table in matrix form;
+  rows are slider CS counts and columns are additive CS counts.
+- `agreement_high_purity_cs_count_summary.csv`: totals and percentage difference,
+  more/equal/fewer region counts and purity exclusions, overall and by tissue.
+
+Set `plot_reported_cs_counts <- TRUE` in 08 only to additionally draw the
+unfiltered counts as `plot/agreement_reported_cs_counts.png`. The default is
+FALSE. Raw counts remain in `agreement_reported_cs_count_distribution.csv` and
+the existing per-region availability audit `agreement_counts_by_gene_tissue.csv`.
+The cutoff does not change existing overlap matches or the paired changed-lead
+TSS cohort. All figures in one 08 run use the same partial/complete snapshot.
+
+### Likelihood-difference histogram
+
+`plot/agreement_likelihood_both_high_purity_cs.png` shows
+`2(log lik slider - log lik SuSiE 1.0)` for comparable gene/tissue regions in
+which **both** models have at least one CS passing the same strict purity
+cutoff. This defines a qualifying/non-dummy CS for this plot. Forced delta = 0
+does not disqualify a high-purity CS. TSS annotation and delta lfsr are not used.
+The selected tissue and `converged_only` settings apply as usual.
+
+The values are the saved `likelihood_difference` from 07, which uses final
+ELBO plus the sum of KL terms for each full model. This is expected log
+likelihood under the fitted variational posterior, not a maximized likelihood
+ratio with a calibrated chi-square test. Positive values favour slider under
+this descriptive measure. Purity selects the cohort; no model is refitted or
+pruned when computing this metric. Negative and zero differences are retained.
+Missing/non-finite metrics and pairs without supported sample matching are
+excluded explicitly. Sample matching can be by IDs or, when IDs are absent,
+by equal sample counts, as recorded by 07.
+
+At the top of 08, `likelihood_hist_bins <- 50L` controls the histogram, and
+`likelihood_hist_xlim <- NULL` can be changed to e.g. `c(-50, 100)` to zoom.
+Zooming does not remove values from the histogram calculation, summaries or CSVs.
+The outputs beside the summary RDS are:
+
+- `agreement_likelihood_audit.csv`: every comparable region, qualifying CS
+  counts, saved metric, convergence/sample flags and inclusion/exclusion reason.
+- `agreement_likelihood_values.csv`: the gene/tissue pairs actually plotted.
+- `agreement_likelihood_summary.csv`: eligible/excluded totals, positive/zero/
+  negative counts, fraction positive, mean, median and range.
+- `agreement_likelihood_histogram_bins.csv`: bin bounds and counts.
+
+No new 07 summary is needed: existing summaries already store CS purity and
+the metric. Empty partial cohorts produce an explanatory placeholder figure.
+
+### CS-size quantiles
+
+08 also writes `agreement_cs_size_quantiles.csv`, with one row per model overall
+and per tissue, after the same strict purity cutoff. CS size is the number of
+SNP members in the saved CS (`n_snps`), with one observation per CS. The cohort
+contains comparable gene/tissue regions after the tissue/convergence settings;
+it includes regions where only one model has a qualifying CS. TSS annotation,
+delta lfsr and forced-delta flags are not used. These are marginal size
+distributions, not a paired comparison restricted to matched CSs.
+
+Edit `cs_size_probs <- c(0, .25, .5, .75, .9, .95, 1)` at the top of 08.
+Columns `q0`, `q25`, `q50`, `q75`, `q90`, `q95`, `q100` are minimum, quartiles,
+upper quantiles and maximum. R's type-7 quantiles are used, so interpolated
+quantiles can be fractional even though CS sizes are integers. `n_cs` is the
+number with valid sizes; excluded/missing sizes are counted separately.
+`agreement_cs_size_values.csv` contains the underlying qualifying CS rows.
+
+In RStudio after 08:
+
+```r
+agreement$cs_size_quantiles[agreement$cs_size_quantiles$tissue == "All tissues", ]
+```
+
 ## Why step 03 says 8,052 genes
 
 Step 03 plans one task for every gene having at least one reported slider CS
@@ -121,8 +263,12 @@ its aggregate exports using the selected tissues and convergence filter.
 |---|---|
 | `agreement_summary.csv` / `.rds` | Raw per-gene/tissue counts, availability, convergence, overlap statistics, shared-QC SNP count, PIP correlation and likelihood metric |
 | `agreement_counts_by_gene_tissue.csv` | Availability/count audit for tissues selected in 08; convergence filtering affects downstream aggregates, not this audit |
-| `agreement_cs_count_distribution.csv` | Number of comparable gene/tissue regions at each additive/slider CS-count combination, including 0 |
-| `agreement_more_fewer_by_tissue.csv` | Counts, denominators and fractions with fewer/equal/more slider CSs, overall and by tissue |
+| `agreement_cs_count_distribution.csv` / `agreement_cs_count_table.csv` | Purity-filtered CS-count contingency table, including 0, in long and matrix form |
+| `agreement_reported_cs_count_distribution.csv` | Original reported-CS count combinations, without the additional purity cutoff |
+| `agreement_high_purity_counts_by_gene_tissue.csv` | Per-region counts after the strict purity cutoff, including zero-CS regions and missing-purity audit |
+| `agreement_high_purity_cs_count_distribution.csv` / `agreement_high_purity_cs_count_table.csv` | Purity-filtered contingency table in long and matrix form |
+| `agreement_high_purity_cs_count_summary.csv` | Filtered CS totals, percentage difference and more/equal/fewer regions, overall and by tissue |
+| `agreement_more_fewer_by_tissue.csv` | Counts, denominators and fractions with fewer/equal/more slider CSs after purity filtering, overall and by tissue |
 | `agreement_cs.csv` | Each reported CS's size, coverage, purity, lead and exact SNP members |
 | `agreement_overlap_pairs.csv` | Every additive/slider CS pair within a comparable region, including zero-overlap pairs |
 | `agreement_matches.csv` | Selected one-to-one CS matches |
@@ -130,11 +276,18 @@ its aggregate exports using the selected tissues and convergence filter.
 | `agreement_complex_cases.csv` | Regions with additive >=3 vs slider 1, or additive 1 vs slider >=3 |
 | `agreement_one_cs_changed_lead_tss.csv` | Exactly one CS each, different leads: signed/absolute TSS distances and missingness reasons |
 | `agreement_tss_summary.csv` | Paired cohort size, median distances and fraction with slider closer to the TSS |
+| `agreement_changed_lead_tss_bins.csv` | Signed-distance bins, counts and proportions for the paired changed-lead cohort |
+| `agreement_all_cs_tss_leads.csv` | One row per reported CS in the comparable cohort, with purity/TSS eligibility and distances |
+| `agreement_all_cs_tss_summary.csv` | Per-model purity exclusions, missing TSS counts and final lead denominators |
+| `agreement_all_cs_tss_bins.csv` | Signed-distance bins, counts and proportions for all CSs passing the strict purity cutoff |
+| `agreement_likelihood_audit.csv` / `agreement_likelihood_values.csv` | Likelihood cohort with inclusion reasons, and the subset actually plotted |
+| `agreement_likelihood_summary.csv` / `agreement_likelihood_histogram_bins.csv` | Descriptive likelihood-difference statistics and histogram bins |
 | `agreement_errors.csv` | Per-fit read/validation failures |
 
-PNG names: `agreement_cs_counts.png`, `agreement_more_fewer_by_tissue.png`,
+PNG names: `agreement_cs_counts.png`, `agreement_high_purity_cs_counts.png`, `agreement_more_fewer_by_tissue.png`,
 `agreement_cs_overlap.png` (when matches exist), and
-`agreement_changed_lead_tss_density.png`.
+`agreement_changed_lead_tss_proportion.png`, `agreement_all_cs_tss_proportion.png`,
+and `agreement_likelihood_both_high_purity_cs.png`.
 
 A valid fit with no reported CS is counted as 0. Missing/QC-skipped/invalid fits
 have NA counts, with explicit statuses. Known sample mismatches are excluded
@@ -153,10 +306,10 @@ For TSS, the default is the same GRCh38 gene GTF as the expression pipeline:
 `/project2/mstephens/gtex/Homo_sapiens.GRCh38.103.chr.reformatted.collapse_only.gene.gtf.gz`.
 Stable Ensembl IDs from the gene manifest take precedence over gene names when
 available. TSS is start on + and end on -; signed distance is positive downstream.
-Ambiguous/missing annotations or incompatible chromosomes give NA. Both density
-curves use the same paired gene/tissue cohort and bandwidth; reflection at zero
-corrects the boundary for absolute distances. No annotation file means counts
-and overlaps still run, with unavailable TSS distances. Edit
+Ambiguous/missing annotations or incompatible chromosomes give NA. Both models
+use the same signed-distance bins; the changed-lead curves use a paired cohort,
+while the all-CS curves have model-specific denominators. No annotation file
+means counts and overlaps still run, with unavailable TSS distances. Edit
 `agreement_annotation_file` in 07 to use another GTF or a compatible annotation CSV.
 
 Useful next comparisons are CS-size/purity changes among matched pairs, unmatched

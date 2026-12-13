@@ -1,0 +1,38 @@
+HANDOFF / RESUME NOTES -- 2026-12-03
+
+Completed: new cached recovery pipeline, exact-KKT optimizer with independent
+fallback, portable integration tests, actual Adipose eight-fit validation,
+mock submission tests, plots and RCC bundle. No remote job was submitted.
+
+The last user question was which components were used in the successful
+simulations. Verified source: experiments/slider_prior_recovery_sim_2026-12-01/
+small_tail_filter_functions.R, psf_worker_frozen, active <- which(f$V > 0).
+50%-null diagnostics: all components active, four per gene; 72,000 unfiltered
+rows; 36,332 at p<1e-4. They were not restricted to reported credible sets.
+No CS-only selection was agreed. This bundle retains all V>0 as the reference.
+
+Old failed RCC extraction job: 64398560. Its source cache directory:
+  summary_slider_em/frozen_refit_001/run_20261202_193218_CJwUPz
+All 18,050 compact per-gene checkpoints were extracted before the optimizer
+failed on the first tissue. The local copy in temp_frozen_prior does not include
+those checkpoints; it contains only the first aggregated tissue matrix and
+audits. Other tissues must be assembled from the compact checkpoints on RCC.
+
+New code: script/analysis_slider_em/frozen_refit_cached/
+New submit helper: job/submit_frozen_slider_cached.sh
+New output parent: summary_slider_em/frozen_refit_cached/
+Old code and original source data were not modified.
+
+Local actual-data validation:
+  output/frozen_cached_adipose_validation_2026-12-03/
+includes fits, plots, scores, manifest, and COMPLETE.txt. This covers Adipose
+only and has input_mode=tissue_matrices. RCC defaults to gene_checkpoints.
+
+The prior controller and successor jobs were explicitly stopped by the user;
+their last squeue output was empty. Do not restart those jobs. The new cached
+analysis is independent of them and never re-fits genes or updates variances.
+
+After installing/submitting this bundle, use its NEW printed output directory
+to resume. Read README.txt for the optional stale .writer lock procedure after
+an abrupt kill. No required scientific or implementation work remains locally;
+execution on the RCC data is the next step for all-tissue results.

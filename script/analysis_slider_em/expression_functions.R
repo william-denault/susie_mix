@@ -94,6 +94,7 @@ sem_plot_cases <- function(s) {
   if (!requireNamespace("ggplot2", quietly = TRUE) || !requireNamespace("gridExtra", quietly = TRUE))
     stop("Install ggplot2 and gridExtra for the case plots.")
   source(file.path(s$project_dir, "script/analysis_slider_em/model_comparison_functions.R"), local = TRUE)
+  source(file.path(s$project_dir, "script/analysis_slider_em/case_pip_functions.R"), local = TRUE)
   plot_data_dir <- sem_prepare_plot_storage(s)
   result <- sem_load_summary(s, "comparison_summary", required = FALSE)
   if (is.null(result)) { message("No comparison cases saved yet; rerun 05 after some genes finish in 03."); return(invisible(data.frame())) }
@@ -115,6 +116,7 @@ sem_plot_cases <- function(s) {
   if (!is.null(s$association_threshold)) cases <- cases[which(cases$min_pv < s$association_threshold), , drop = FALSE]
   cases <- cases[order(cases$gene, cases$tissue), , drop = FALSE]
   if (is.finite(s$max_cases)) cases <- head(cases, s$max_cases)
+  cases <- sem_case_plot_distances(cases)
   for (folder in folders) sem_write(cases[cases$case_type == folder, , drop = FALSE], file.path(s$plot_dir, folder, "selected_cases.csv"))
   plot_settings <- s; plot_settings$lfsr_threshold <- plot_threshold
   sem_distance_plots(cases, plot_settings, progress)
@@ -138,15 +140,18 @@ sem_plot_cases <- function(s) {
       cache <- readRDS(file.path(s$output_dir, "case_data", row$cache_file))
       if (!identical(cache$case$gene, gene) || !identical(cache$case$tissue, tissue)) stop("Case-cache identity mismatch.")
       if (!identical(metric_gene, gene)) {
-        model_comparison <- tryCatch(sem_get_model_comparison(s, gene), error = identity)
+        model_comparison <- tryCatch(sem_get_case_plot_models(s, gene), error = identity)
         metric_gene <- gene
       }
       metric <- sem_case_model_metric(cache, model_comparison, tissue)
-      xlim <- range(cache$pip$position / 1e6, finite = TRUE)
-      ymax <- sem_pip_ymax(cache$pip)
-      top <- sem_align_pip_panels(lapply(c("SuSiE 1.0", "SuSiE slider"),
-        function(model) sem_plot_pip(cache$pip, model, plot_threshold, xlim, ymax,
-          n_cs = if (model == "SuSiE 1.0") row$n_cs_additive else row$n_cs_slider)))
+      pip_data <- sem_case_pruned_pips(cache, model_comparison, tissue)
+      xlim <- range(pip_data$position / 1e6, finite = TRUE)
+      # Each model gets its own y maximum; no subtraction or rescaling.
+      pip_plots <- lapply(c("SuSiE 1.0", "SuSiE slider"),
+        function(model) sem_plot_pip(pip_data, model, plot_threshold, xlim,
+          n_cs = if (model == "SuSiE 1.0") row$n_cs_additive else row$n_cs_slider))
+      top <- sem_align_pip_panels(pip_plots)
+      closest <- sem_closest_lead(cache$additive_lead, cache$slider_leads)
       panels <- top; reg <- NULL
       if (s$expression_plots) {
         if (!identical(cached_gene, gene)) {
@@ -177,6 +182,7 @@ sem_plot_cases <- function(s) {
       }
       caption <- paste0("Rings: highest-alpha containing CS. Slider dot colour: delta lfsr < ",
                         format(plot_threshold), "; black otherwise. SuSiE 1.0 dots: black.")
+      caption <- paste0(caption, "\nCS-pruned PIPs: components with reported CSs only. Independent y scales; no baseline subtraction.")
       if (!is.null(reg)) caption <- paste0(caption, "\nBottom: joint two-lead slider refit with latest frozen tissue prior; 0/1/2 genotypes.")
       if (s$expression_plots) caption <- paste0(caption, " Orange diamonds: genotype group means.")
       caption <- paste(caption, paste(s$iteration, progress, sep = " | "), sep = "\n")
@@ -195,6 +201,9 @@ sem_plot_cases <- function(s) {
       }
       data.frame(gene = gene, tissue = tissue, case_type = row$case_type,
         status = if (s$expression_plots) "plotted" else "pip_only", file = filename, message = "",
+        pip_method = "CS-pruned PIPs", pip_prior_tol = 1e-9,
+        closest_lead_distance_bp = closest$distance_bp, closest_slider_cs = closest$slider_cs,
+        closest_slider_lead_snp = closest$slider_snp,
         likelihood_difference = metric$value, likelihood_status = metric$status, likelihood_sample_check = metric$sample_check,
         prior_md5 = if (is.null(reg)) NA_character_ else priors$provenance$md5)
     }, error = function(e) data.frame(gene = gene, tissue = tissue, case_type = row$case_type,
