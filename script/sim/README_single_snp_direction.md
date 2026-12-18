@@ -95,16 +95,55 @@ Results are written under `output/single_snp_direction`. Supply a new
   the endpoint and additive models, leaving the beta-zero control in the
   tables. They can be redrawn without refitting.
 
+## Partial dominance and agreement by effect size
+
+Run the complete balanced comparison at delta = 0, ±0.25, ±0.5 and ±1.
+The same 100 draws per combination, five effect magnitudes and two
+priors give 28,400 fits, including the beta-zero control. If the original
+pilot data exist, the script reuses those controls and refits one check
+cell in both arms under both priors per replicate. Otherwise it generates
+the complete design. Use `reuse=FALSE` for a full fresh run.
+
+```r
+source("script/sim/run_single_snp_partial.R")
+ans <- run_single_snp_partial()
+ans$by_beta
+ans$paired
+
+# Redraw without fitting.
+out <- "output/single_snp_partial"
+ans <- render_single_snp_partial(read.csv(file.path(out,"trials.csv")),out)
+```
+
+The concordance PNGs show matching signs of the estimated beta and
+delta at each absolute true beta in count units. A second view groups by
+absolute fitted beta in phenotype SDs. The bins include the lower endpoint.
+These bins can contain different trials before and after ranking. Use the
+true beta for paired comparisons. The denominator is either
+all signed CSs or all signed calls at slider lfsr below 0.05. No calls give
+an undefined percentage. The six detection plots use absolute beta divided
+by the midpoint q on the horizontal axis. Each shows both beta signs and
+repeats the same additive control. With `base64enc` installed, the script
+also produces a standalone HTML report containing all ten plots.
+
+The `concordance/sign_*.csv` files report results by absolute delta and
+beta and pooled over beta. Each analysis selects calls separately.
+`pct_true_same_calls` measures whether cases with matching simulated signs
+were preferentially selected. Compare with `pct_same_calls` for concordance
+of the two estimates. The paired change is normalized minus unranked in
+percentage points. Monte Carlo SEs linearize the two proportions within
+each independent replicate. They are left undefined at 0% or 100%,
+with no calls, or with fewer than two contributing replicates in either
+arm. Counts of shared and arm-specific calls separate changes in selection
+from reversals within the same calls. The earlier `nonadditive.csv` and
+`paired.csv` still cover only the four endpoint cells with absolute delta 1.
+
 ## Additional checks
 
 ```r
 # Same random draws as the first 50 default replicates. Only weak effects.
 opt <- single_snp_direction(effects=.025, reps=50L, priors="unimodal",
     variance_method="optim", plot=FALSE, out="output/single_snp_weak_optim")
-
-# Optional partial dominance conditions have their own rows in by_truth.
-partial <- single_snp_direction(deltas=c(-1,-.5,0,.5,1),
-    out="output/single_snp_partial")
 
 # Redraw the default plots from saved trials.
 source("script/figure_manuscript/10_single_snp_direction.R")
@@ -115,6 +154,8 @@ plot_single_snp(read.csv(file.path(out,"trials.csv")),out)
 Use `Rscript --vanilla script/sim/tests/test_single_snp_direction.R` to check
 the six means, pairing, production phenotype, sign reversal, zero variance
 and the selection contrast.
+Use `Rscript --vanilla script/sim/tests/test_partial_sign_summary.R` to
+check the paired changes and uncertainty estimates against known values.
 
 In the pure dominant and recessive models two genotype classes have the
 same conditional distribution at fixed depth. A common transformation

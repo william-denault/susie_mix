@@ -4,6 +4,8 @@
 #   plot_single_snp(trials, "output/single_snp")
 # A call uses the simulation's precomputed flag and reported lfsr threshold.
 # Both curves use every trial, including those without a credible set.
+# Each nonzero |delta| gets its own plot with the same additive control.
+# The original endpoint plot keeps its filename. Partial effects add e.g. _delta0.25.
 
 plot_single_snp <- function(x, out) {
   fields <- c("tissue","q","a","sign","truth","rep","prior","arm","cs",
@@ -11,36 +13,41 @@ plot_single_snp <- function(x, out) {
   stopifnot(all(fields %in% names(x)))
   x <- as.data.frame(x)
   if(!"cutoff" %in% names(x)) x$cutoff <- .05
-  x <- x[x$arm %in% c("raw","gtex") &
-           (x$a==0 | x$truth %in% c(-1,0,1)),]
+  x <- x[x$arm %in% c("raw","gtex") & x$a>0,]
   stopifnot(nrow(x)>0L, !anyNA(x[c("a","sign","tissue","q","prior","call")]),
-            all(x$a>=0), all(x$sign[x$a>0] %in% c(-1,1)),
+            all(abs(x$truth)<=1), all(x$sign %in% c(-1,1)),
             all(is.finite(x$bhat[x$call])), all(is.finite(x$dhat[x$call])))
   dir.create(out,recursive=TRUE,showWarnings=FALSE)
   groups <- split(x,x[c("prior","tissue","q")],drop=TRUE)
-  paths <- vapply(groups,function(v) {
+  paths <- lapply(groups,function(v) {
     slug <- function(s) gsub("[^[:alnum:]._-]+","_",as.character(s))
-    name <- sprintf("single_snp_%s_%s_q%s.png",slug(v$prior[1]),slug(v$tissue[1]),slug(v$q[1]))
-    path <- file.path(out,name)
-    png(path, width=9, height=8.9, units="in", res=200, pointsize=10, type="cairo")
-    tryCatch(draw_single_snp(v),finally=dev.off())
-    path
-  },character(1))
-  invisible(unname(paths))
+    stem <- sprintf("single_snp_%s_%s_q%s",slug(v$prior[1]),slug(v$tissue[1]),slug(v$q[1]))
+    magnitudes <- sort(unique(abs(v$truth[v$truth!=0])),decreasing=TRUE)
+    if (!length(magnitudes)) magnitudes <- 1
+    vapply(magnitudes,function(m) {
+      suffix <- if(m==1) "" else paste0("_delta",format(m,scientific=FALSE,decimal.mark="."))
+      path <- file.path(out,paste0(stem,suffix,".png"))
+      png(path, width=9, height=8.9, units="in", res=200, pointsize=10, type="cairo")
+      tryCatch(draw_single_snp(v,m),finally=dev.off())
+      path
+    },character(1))
+  })
+  invisible(unlist(paths,use.names=FALSE))
 }
 
-draw_single_snp <- function(v) {
+draw_single_snp <- function(v,magnitude=1) {
   ink <- "#132C3D"
   grey <- "#50697B"
   grid <- "#D5E1E8"
   colours <- c("#046B75","#B44617")
   arms <- c("raw","gtex")
   arm_names <- c("Depth and sex adjustment","GTEx normalization")
-  modes <- c("Dominant","Recessive","Additive")
-  deltas <- c(1,-1,0)
+  deltas <- c(magnitude,-magnitude,0)
+  modes <- if(magnitude==1) c("Dominant","Recessive","Additive") else
+    as.expression(list(bquote(delta==+.(magnitude)),bquote(delta==-.(magnitude)),"Additive"))
   signs <- c(1,-1)
   prior <- if(v$prior[1]=="npmle") "NPMLE" else "Unimodal"
-  d <- v[v$a>0,]
+  d <- v[v$a>0 & v$truth %in% deltas,]
   effects <- sort(unique(d$a))
   stopifnot(length(effects)>0L,length(unique(v$cutoff))==1L)
   par(mar=rep(0,4),xaxs="i",yaxs="i",xpd=NA,family="sans")
@@ -55,7 +62,8 @@ draw_single_snp <- function(v) {
     # An open circle and a cross both remain visible at coincident rates.
     points(x,y,pch=c(1,4)[i],cex=c(1,.75)[i],col=colours[i],lwd=1.45)
   }
-  lab(2,82.6,"Single-SNP simulations",14,adj=0,bold=TRUE)
+  title <- if(magnitude==1) "Single-SNP simulations" else "Partial dominance at a single SNP"
+  lab(2,82.6,title,14,adj=0,bold=TRUE)
   settings <- c(as.character(v$tissue[1]), if("n" %in% names(v)) paste("n =",v$n[1]),
                 paste("q =",v$q[1]), paste(prior,"prior"),
                 if("variance_method" %in% names(v)) as.character(v$variance_method[1]))
@@ -111,13 +119,13 @@ draw_single_snp <- function(v) {
     lab(mean(xx),23.2,arm_names[k],9.1,bold=TRUE)
     segments(min(xx)-5,21.9,max(xx)+5,21.9,col=grid)
     lab(xx,20.3,expression("Calls / trials","Correct "*beta*" sign","Correct "*delta*" sign"),8.5,grey)
-    z <- d[d$arm==arms[k] & abs(d$truth)==1,]
+    z <- d[d$arm==arms[k] & abs(d$truth)==magnitude,]
     for(i in 1:4) {
       r <- z[z$truth==rep(deltas[1:2],each=2)[i] & z$sign==rep(signs,2)[i],]
       h <- r[r$call,]
       lab(xx,rows[i],c(fraction(nrow(h),nrow(r)),
                        percent(sum(sign(h$bhat)==h$sign),nrow(h)),
-                       percent(sum(sign(h$dhat)==h$truth),nrow(h))))
+                       percent(sum(sign(h$dhat)==sign(h$truth)),nrow(h))))
     }
     h <- z[z$call,]
     matched <- function(b,s) percent(sum(b*s>0),length(b))
