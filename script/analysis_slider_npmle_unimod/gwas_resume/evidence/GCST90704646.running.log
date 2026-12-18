@@ -1,0 +1,72 @@
+################################################################
+
+HARMONISATION RUNNING REPORT
+
+################################################################
+
+1. Pipeline details
+
+    A. Pipeline Version: v1.1.10
+
+    B. Running date: Nov 24 2026
+
+    C. Input file: GCST90704646.tsv.gz
+
+################################################################
+
+
+2. Reference data
+
+##source=ensembl;version=95;url=http://vertebrates.ensembl.org/homo_sapiens
+
+##reference=ftp://ftp.ensembl.org/pub/release-95/fasta/homo_sapiens/dna/
+
+##ID=dbSNP_151,Number=0,Type=Flag,Description="Variants (including SNPs and indels) imported from dbSNP"
+
+################################################################
+
+3. Mapping result
+
+0.00% (0 sites out of 20045120) were dropped because they could not be mapped.
+100.00% (20045120 sites) were carried forward.
+
+################################################################
+
+4. Palindromic SNPs
+
+palin_mode: forward
+Direction of palindromic SNPs inferred as forward by establishing consensus direction of 100f all sites (forward sites ratio = 0.0000).
+
+################################################################
+
+
+5. Successfully harmonised variants
+
+99.49% ( 19942821 of 20045120 ) sites successfully harmonised.
+
+hm_code	Number	Percentage	Explanation
+10	9934309	49.56%	Forward strand; Correct orientation; Already harmonised
+11	7133704	35.59%	Forward strand; Flipped orientation; Requires harmonisation
+12	173	0.00%	Reverse strand; Correct orientation; Already harmonised
+13	84	0.00%	Reverse strand; Flipped orientation; Requires harmonisation
+5	1435756	7.16%	Palindromic; Assume forward strand; Correct orientation; Already harmonised
+6	1438795	7.18%	Palindromic; Assume forward strand; Flipped orientation; Requires harmonisation
+
+################################################################
+
+
+6. Failed harmonisation
+
+0.51% ( 102299 of 20045120 ) sites failed to harmonise.
+
+hm_code	Number	Percentage	Explanation
+15	102298	0.51%	No matching variants in reference VCF; Cannot harmonise
+16	1	0.00%	Multiple matching variants in reference VCF (ambiguous); Cannot harmonise
+
+################################################################
+
+
+7. Overview
+
+Result	SUCCESS_HARMONIZATION
+
