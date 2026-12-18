@@ -12,7 +12,7 @@ gene= c("ABCA1",
         "RIN3",
         "ECHDC3",
         "GRN",
-        #"AGRN",
+         "AGRN",
         "IDUA",#check nerve as well
         "FAM193B",#nerve intereting case as well
         "USP6NL",

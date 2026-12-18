@@ -1,10 +1,19 @@
 # Slider case plots and multi-tissue examples
 
-Upload `slider_cases_rcc_2026-12-13.zip` to your RCC home directory. From a Midway login shell run
+For an existing December 13 installation, upload `slider_cases_fix_rcc_2026-12-14.zip` to your home directory. This update replaces the case selector, this guide and the checksum list. It retains all credible sets in a selected gene and tissue when checking the count panel. Each lfsr screen still highlights only qualifying leads.
 
 ```bash
 cd /project2/mstephens/wdenault/susie_mix &&
-unzip -n "$HOME/slider_cases_rcc_2026-12-13.zip" -d . &&
+unzip -o "$HOME/slider_cases_fix_rcc_2026-12-14.zip" -d . &&
+sha256sum -c script/analysis_slider_npmle_unimod/CASE_SHA256SUMS.txt &&
+bash script/analysis_slider_npmle_unimod/run_cases.sh submit
+```
+
+For a new installation use the full `slider_cases_rcc_2026-12-14.zip` instead. Use only one of the two submission commands.
+
+```bash
+cd /project2/mstephens/wdenault/susie_mix &&
+unzip -n "$HOME/slider_cases_rcc_2026-12-14.zip" -d . &&
 sha256sum -c script/analysis_slider_npmle_unimod/CASE_SHA256SUMS.txt &&
 bash script/analysis_slider_npmle_unimod/run_cases.sh submit
 ```

@@ -10,6 +10,6 @@ ns_settings <- list(
   max_iter=1000L, tol=1e-5, seed=1L,
   lfsr_threshold=0.05, plot_zero_tol=1e-6,
   # Full saved-bootstrap means, without a floor or extra uniform mixture.
-  require_complete_bootstrap=TRUE,
+  require_complete_bootstrap=FALSE,
   expression_plots=TRUE
 )

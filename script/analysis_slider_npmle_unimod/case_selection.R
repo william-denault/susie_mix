@@ -67,8 +67,8 @@ cs_select_cases <- function(delta, agreement, method) {
   d$cs_lfsr05 <- is.finite(d$cs_lfsr) & d$cs_lfsr < 0.05
   d$lead_lfsr05 <- is.finite(d$lead_lfsr) & d$lead_lfsr < 0.05
   d_ids <- region_key(d)
-  target <- d$cs_lfsr05 | d$lead_lfsr05 | d_ids %in% count_ids[more]
-  cases <- unique(d[target, c("gene", "tissue"), drop = FALSE])
+  qualifies <- d$cs_lfsr05 | d$lead_lfsr05 | d_ids %in% count_ids[more]
+  cases <- unique(d[qualifies, c("gene", "tissue"), drop = FALSE])
   cases <- cases[order(cases$gene, cases$tissue), , drop = FALSE]
   rownames(cases) <- NULL
   n <- nrow(cases)
@@ -98,11 +98,14 @@ cs_select_cases <- function(delta, agreement, method) {
   cases$slider_path <- if (n) file.path(s$results_dir, cases$file) else character()
   cases$baseline_path <- if (n) file.path(a$baseline_dir, paste0(cases$gene, ".rds")) else character()
 
-  # One region can meet several conditions or have several CSs with the
-  # same lead. Keep each CS in the index and draw each unique lead once.
-  d <- d[target, , drop = FALSE]
+  # One qualifying CS selects the region. Retain every sibling CS for the
+  # stage 08 counts and expression adjustment. The per-CS flags below still
+  # control which SNPs are highlighted and which rows go into selected_cs.csv.
+  case_ids <- match(d_ids, ids)
+  keep <- !is.na(case_ids)
+  d <- d[keep, , drop = FALSE]
   d$method <- rep(method, nrow(d))
-  d$case_id <- match(d_ids[target], ids)
+  d$case_id <- case_ids[keep]
   d <- d[order(d$case_id, d$cs), , drop = FALSE]
   rownames(d) <- NULL
   d$count_target <- d$purity_gt_05 & cases$slider_more[d$case_id]
@@ -116,8 +119,14 @@ cs_select_cases <- function(delta, agreement, method) {
     ans
   }
   cases$n_cs_slider <- tabulate(d$case_id[d$purity_gt_05], n)
-  if (any(!is.na(ci) & cases$n_cs_slider != counts$n_cs_slider[ci]))
-    stop("Selected high-purity CS counts disagree with the stage 08 count panel.")
+  mismatch <- which(!is.na(ci) & cases$n_cs_slider != counts$n_cs_slider[ci])
+  if (length(mismatch)) {
+    j <- mismatch[1L]
+    stop("Selected high-purity CS counts disagree with the stage 08 count panel for ",
+         length(mismatch), " region(s). First mismatch: ", method, " / ", cases$gene[j],
+         " / ", cases$tissue[j], ", counted ", cases$n_cs_slider[j],
+         ", expected ", counts$n_cs_slider[ci[j]], ".")
+  }
   cases$count_pattern <- if (n) ifelse(is.na(ci), NA_character_,
     paste(cases$n_cs_additive, cases$n_cs_slider, sep = "_vs_")) else character()
   cases$n_cs_lfsr05 <- tabulate(d$case_id[d$cs_lfsr05], n)
