@@ -5,21 +5,24 @@
 source("script/figure_manuscript/06_gtex_figure.R")
 source("script/figure_manuscript/05_enrichment_sensitivity.R")
 source("script/figure_manuscript/07_gene_and_lead_checks.R")
+source("script/figure_manuscript/08_lead_direction.R")
+source("script/figure_manuscript/09_direction_stress.R")
 
-# Build a flat directory containing only the six final manuscript PDFs.
+# Collect the manuscript PDFs in a flat directory.
 collect_gtex_pdfs <- function(destination=file.path(fig_out,"figures")) {
   files <- c("gtex.pdf", "priors/prior_supplement.pdf",
              "agreement/agreement_cs_counts.pdf", "agreement/agreement_enrichment.pdf",
-             "expression/expression_supplement.pdf", "sharing/sharing.pdf")
+             "expression/expression_supplement.pdf", "sharing/sharing.pdf",
+             "direction/lead_direction.pdf", "direction/direction_stress.pdf")
   dir.create(destination, recursive=TRUE, showWarnings=FALSE)
   src <- file.path(fig_out,files)
   stopifnot(all(file.copy(src,destination,overwrite=TRUE)))
   stopifnot(all(tools::md5sum(src)==tools::md5sum(file.path(destination,basename(files)))))
-  message("Six checked manuscript PDFs in ",normalizePath(destination))
+  message(length(files)," checked manuscript PDFs in ",normalizePath(destination))
 }
 
 build_all <- function(paper=NULL) {
-  stopifnot(capabilities("cairo"), requireNamespace("jsonlite",quietly=TRUE))
+  stopifnot(capabilities("cairo"))
   save_prior_figures()
   make_agreement_tables()
   make_agreement_figures()
@@ -28,6 +31,8 @@ build_all <- function(paper=NULL) {
   render_sharing()
   run_enrichment_sensitivity()
   gene_and_lead_checks()
+  build_direction()
+  build_stress_pilot()
   save_gtex()
   collect_gtex_pdfs()
   if (!is.null(paper)) {

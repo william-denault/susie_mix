@@ -15,6 +15,7 @@ prior_ink <- "#132C3D"
 prior_grey <- "#4A6370"
 prior_rule <- "#DBE5E9"
 prior_symbols <- c(npmle = "#046B75", unimodal = "#B44617")
+prior_cut <- 0.30  # strict tails, first nonzero grid point beyond it is 0.375
 
 # Source and validation -------------------------------------------------------
 # These are the saved bootstrap-mean mixing weights used in the fixed-prior
@@ -60,14 +61,16 @@ read_prior_data <- function(root = prior_root) {
   rbind(npmle, unimodal)
 }
 
-prior_table <- function(x) {
+prior_table <- function(x, cutoff = prior_cut) {
+  stopifnot(length(cutoff)==1, is.finite(cutoff), cutoff >= 0, cutoff < 1)
   p <- as.matrix(x[prior_cols])
   mass <- function(which_grid) rowSums(p[, which_grid, drop = FALSE])
   mu <- as.vector(p %*% prior_grid)
   data.frame(x[c("method","tissue","donors","fitted_genes")],
              mean_delta = mu, sd_delta = sqrt(as.vector(p %*% prior_grid^2) - mu^2),
              at_zero = mass(prior_grid == 0), within_quarter = mass(abs(prior_grid) <= .25),
-             negative_tail = mass(prior_grid <= -.5), positive_tail = mass(prior_grid >= .5),
+             cutoff = cutoff, negative_tail = mass(prior_grid < -cutoff),
+             positive_tail = mass(prior_grid > cutoff), both_tails = mass(abs(prior_grid) > cutoff),
              at_minus_one = mass(prior_grid == -1), at_plus_one = mass(prior_grid == 1))
 }
 
@@ -157,8 +160,9 @@ prior_scatter <- function(s, field, left, right, top, bottom, ticks, labels, let
   # Coordinates for labels are specified in donor and percentage units.
   px <- function(n) left + (right-left) * n/550
   py <- function(y) bottom - (bottom-top) * y/max(ticks)
-  heading <- if (field == "negative_tail") expression("Prior mass at"~delta <= -0.5~"(%)") else
-    expression("Prior mass at"~delta >= 0.5~"(%)")
+  cut <- unique(s$cutoff)
+  heading <- if (field == "negative_tail") bquote("Prior mass at"~delta < -.(cut)~"(%)") else
+    bquote("Prior mass at"~delta > .(cut)~"(%)")
   prior_text(left-22, top-18, letter, 10, bold = TRUE)
   prior_text(left, top-18, heading, 8.5)
   segments(left, py(ticks), right, py(ticks), col = prior_rule, lwd = .8)
@@ -179,16 +183,42 @@ prior_scatter <- function(s, field, left, right, top, bottom, ticks, labels, let
     j <- match(labels$tissue[i],a$tissue)
     xx <- px(labels$x[i])
     yy <- py(labels$y[i])
-    # If the point lies under its label, start below the label instead.
-    if (xx < x[j]) {
-      segments(x[j], y[j], xx+10, yy+5, lwd = .55, col = "#778B97")
-    } else {
-      segments(x[j], y[j], xx-2, yy, lwd = .55, col = "#778B97")
-    }
-    prior_text(xx, yy, labels$tissue[i], 6.8)
+    end <- if (xx < x[j]) -1 else 1
+    segments(x[j], y[j], xx-2*end, yy, lwd=.65, col="#778B97")
+    prior_text(xx, yy, labels$tissue[i], 7, adj=as.integer(end<0))
   }
-  points(x, y2, pch = 24, col = prior_symbols["unimodal"], bg = "white", cex = .75, lwd = .85)
-  points(x, y, pch = 21, col = "white", bg = prior_symbols["npmle"], cex = .83, lwd = .55)
+  points(x, y, pch = 21, col = "white", bg = prior_symbols["npmle"], cex = .85, lwd = .55)
+  points(x, y2, pch = 24, col = prior_symbols["unimodal"], bg = NA, cex = .78, lwd = .95)
+}
+
+# Keep tissue order fixed across the two estimates. A small vertical offset
+# makes near-identical estimates legible without changing their horizontal values.
+rank_prior_tails <- function(s) {
+  a <- s[s$method=="npmle",]
+  a <- a[order(-a$both_tails, a$tissue),]
+  b <- s[s$method=="unimodal",]
+  b <- b[match(a$tissue,b$tissue),]
+  stopifnot(identical(a$tissue,b$tissue), !anyDuplicated(a$tissue),
+            max(abs(s$both_tails-s$negative_tail-s$positive_tail)) < 1e-10)
+  data.frame(rank=seq_len(nrow(a)), tissue=a$tissue, donors=a$donors,
+             cutoff=a$cutoff, npmle_pct=100*a$both_tails, unimodal_pct=100*b$both_tails)
+}
+
+prior_ranking <- function(s, left, right, top, bottom) {
+  z <- rank_prior_tails(s)
+  ticks <- seq(0, 10*ceiling(max(z$npmle_pct,z$unimodal_pct)/10), 10)
+  px <- function(v) left+(right-left)*v/max(ticks)
+  y <- seq(top+4,bottom-5,length.out=nrow(z))
+  prior_text(left-73,top-18,"d",10,bold=TRUE)
+  prior_text(left-55,top-18,bquote("Prior mass at"~abs(delta) > .(z$cutoff[1])~"(%)"),8.5)
+  segments(px(ticks),top,px(ticks),bottom,col=prior_rule,lwd=.8)
+  prior_text(left-72,y,z$tissue,7.2)
+  segments(px(z$npmle_pct),y-1,px(z$unimodal_pct),y+1,col="#9FB1BD",lwd=1.15)
+  points(px(z$npmle_pct),y-1,pch=21,col="white",bg=prior_symbols["npmle"],cex=.88,lwd=.55)
+  points(px(z$unimodal_pct),y+1,pch=24,col=prior_symbols["unimodal"],bg=NA,cex=.76,lwd=.95)
+  segments(left,bottom,right,bottom,col=prior_grey,lwd=.7)
+  prior_text(px(ticks),bottom+9,ticks,7,.5,col=prior_grey)
+  prior_text(mean(c(left,right)),bottom+21,"Prior mass (%)",8,.5)
 }
 
 plot_prior_supplement <- function(data = prior_input()) {
@@ -198,7 +228,7 @@ plot_prior_supplement <- function(data = prior_input()) {
   w <- size[1]
   h <- size[2]
   top <- 45
-  bottom <- h-211
+  bottom <- h-337
   first <- data[data$method=="npmle", ]
   first <- first[order(first$donors), ]
   second <- data[data$method=="unimodal", ]
@@ -215,14 +245,15 @@ plot_prior_supplement <- function(data = prior_input()) {
   prior_heat(first, 80, mid-8, top, bottom)
   prior_heat(second, mid+8, w-2, top, bottom)
   # Label representative tissues directly. Change label positions here.
-  neg <- data.frame(tissue = c("Vagina","Uterus","Ovary","Prostate","Kidney","Blood"),
-                    x = c(130,130,163,196,13,460), y = c(21,16.5,11.5,7.5,8,5.5))
-  pos <- data.frame(tissue = c("Blood","Vagina","Adrenal Gland"),
-                    x = c(455,113,210), y = c(11.3,8.3,6.5))
-  prior_scatter(prior_table(data),"negative_tail",24,w/2-13,h-140,h-43,
-                seq(0,25,5),neg,"b")
-  prior_scatter(prior_table(data),"positive_tail",w/2+29,w-5,h-140,h-43,
-                seq(0,15,3),pos,"c")
+  s <- prior_table(data)
+  neg <- data.frame(tissue = c("Vagina","Uterus","Ovary","Adrenal Gland","Blood"),
+                    x = c(134,173,62,210,478), y = c(26,20,11,15,9.2))
+  pos <- data.frame(tissue = c("Blood","Vagina","Kidney","Liver"),
+                    x = c(393,148,124,225), y = c(26,23,17.8,13.7))
+  ticks <- seq(0,30,5)
+  prior_scatter(s,"negative_tail",24,w/2-23,h-277,h-192,ticks,neg,"b")
+  prior_scatter(s,"positive_tail",24,w/2-23,h-136,h-43,ticks,pos,"c")
+  prior_ranking(s,w/2+78,w-7,h-277,h-43)
   points(w/2-53,h-7,pch=21,bg=prior_symbols["npmle"],col="white",cex=.85)
   prior_text(w/2-46,h-7,"NPMLE",7.5)
   points(w/2+1,h-7,pch=24,bg="white",col=prior_symbols["unimodal"],cex=.8)
@@ -236,6 +267,7 @@ save_prior_figures <- function(root = prior_root, out = prior_out) {
   s <- prior_table(x)
   write.csv(x, file.path(out,"prior_weights.csv"), row.names=FALSE)
   write.csv(s, file.path(out,"prior_summary.csv"), row.names=FALSE)
+  write.csv(rank_prior_tails(s),file.path(out,"prior_ranked.csv"),row.names=FALSE)
   render <- function(name, width, height, plotter) {
     for (ext in c("pdf","png")) {
       f <- file.path(out, paste0(name,".",ext))
@@ -249,7 +281,7 @@ save_prior_figures <- function(root = prior_root, out = prior_out) {
     }
   }
   render("prior_main",3.4,2.8,plot_prior_panel)
-  render("prior_supplement",7.15,8.6,plot_prior_supplement)
+  render("prior_supplement",7.15,9.25,plot_prior_supplement)
   message("Prior figures and tables written to ",normalizePath(out))
   invisible(x)
 }

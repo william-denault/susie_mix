@@ -6,15 +6,14 @@ fig_out <- "output/figure_manuscript"
 for (f in c("01_priors.R","02_agreement.R","03_expression.R","04_sharing.R"))
   source(file.path(fig_dir,f))
 
-# EM coding weights are a separate fit. Step 18 records its largest absolute
-# change from step 17 per tissue. Local prior_history.csv stops at step 4.
+# The SuSiE-MIX coding weights come from the separate step-18 fit.
 mix_summary <- function(out = fig_out) {
   w <- read.csv("results_em/iteration_018/priors.csv")
   cols <- c("pi_add","pi_rec","pi_dom")
   stopifnot(nrow(w)==27, all(w$iteration==18), !anyDuplicated(w$tissue),
             max(abs(rowSums(w[cols])-1))<1e-8,
-            all(w$source_iteration==17), all(is.finite(w$max_abs_prior_change)))
-  write.csv(w[c("tissue","iteration",cols,"max_abs_prior_change")],
+            all(w$source_iteration==17))
+  write.csv(w[c("tissue","iteration",cols)],
             file.path(out,"mix_em.csv"),row.names=FALSE)
   invisible(w)
 }
@@ -72,7 +71,7 @@ plot_gtex <- function() {
   plot_agreement_counts()
   panel_title("c","Credible sets per gene and tissue")
   plot_agreement_enrichment()
-  panel_title("d","Non-additivity in additional sets")
+  panel_title("d","Non-additivity by credible set group")
   plot_expression_panel(unit="per_CS",cutoff="n05",top_margin=2.18)
   panel_title("e","Expression and calls at lfsr < 0.05")
   plot_sharing_panel(top_margin=2.18)

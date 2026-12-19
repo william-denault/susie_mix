@@ -37,6 +37,27 @@ make_publication_simulation_figures <- function(
   pooled_roc_table <- data$pooled_curves
   calibration_table <- data$calibration
   pooled_calibration_table <- data$pooled_calibration
+  # Expanded power views share one range across all rows of each PVE column.
+  # Round outward to enclose every estimate and interval, including those
+  # below the previous fixed 0.75 lower bound.
+  power_zoom_limits <- lapply(scenario_groups, function(scenarios) {
+    bounds <- vapply(pve_values, function(pve) {
+      d <- summary_table[summary_table$scenario %in% scenarios & summary_table$pve == pve, ]
+      values <- c(d$power, d$power_lo, d$power_hi)
+      values <- values[is.finite(values)]
+      if (!length(values)) return(c(0, 1))
+      lo <- floor(20 * min(values)) / 20
+      hi <- ceiling(20 * max(values)) / 20
+      if (hi - lo < .1) {
+        lo <- max(0, lo - .05)
+        hi <- min(1, hi + .05)
+      }
+      stopifnot(lo <= min(values), hi >= max(values), hi > lo)
+      c(lo, hi)
+    }, numeric(2))
+    dimnames(bounds) <- list(c("lower", "upper"), as.character(pve_values))
+    bounds
+  })
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
   # Keep exact saved identifiers in data exports; use publication labels in plots.
   write.csv(summary_table, file.path(output_dir, "metric_summary.csv"), row.names = FALSE)
@@ -48,7 +69,7 @@ make_publication_simulation_figures <- function(
     shapes = method_symbols, causal_counts = seq_len(max_causal), n = n_value,
     pve_values = pve_values, input_dir = normalizePath(input_dir, winslash = "/"),
     point_offsets = c(-.24, 0, .24),
-    power_limits = c(0, 1), power_zoom_limits = c(.75, 1), purity_error_bars = FALSE,
+    power_limits = c(0, 1), power_zoom_limits = power_zoom_limits, purity_error_bars = FALSE,
     source_md5 = tools::md5sum(data$paths)), file.path(output_dir, "publication_settings.rds"))
 
 figure_data <- function(metric, scenarios, only_K = NULL, methods = method_names) {
@@ -78,13 +99,15 @@ draw_figure <- function(metric, scenarios, only_K = NULL, y_limits = NULL,
   is_curve <- is_roc || is_fdr
   is_pip <- is_curve || is_calibration
   d_figure <- figure_data(metric, scenarios, only_K, methods)
-  # Every panel in this output shares the range of all displayed estimates.
-  ylim <- if (is.null(y_limits)) figure_y_limits(metric, d_figure, c(0, fdr_max)) else y_limits
-  yticks <- if (metric == "power" && ylim[1] == .75) seq(.75, 1, .05) else if (metric %in% c("power", "roc", "pip_calibration")) seq(0, 1, .25) else panel_y_ticks(ylim)
+  zoom <- metric == "power" && is.matrix(y_limits)
+  if (is.null(y_limits)) y_limits <- figure_y_limits(metric, d_figure, c(0, fdr_max))
 
   for (i in seq_along(scenarios)) {
     min_K <- length(strsplit(scenarios[i], " + ", fixed = TRUE)[[1L]])
     for (j in seq_along(pve_values)) {
+      ylim <- if (zoom) y_limits[, j] else y_limits
+      yticks <- if (!zoom && metric %in% c("power", "roc", "pip_calibration"))
+        seq(0, 1, .25) else panel_y_ticks(ylim)
       d <- d_figure[d_figure$scenario == scenarios[i] & d_figure$pve == pve_values[j], , drop = FALSE]
       if (is_calibration) {
         xlim <- c(0, 1)
@@ -106,8 +129,11 @@ draw_figure <- function(metric, scenarios, only_K = NULL, y_limits = NULL,
       axis(2, at = yticks, labels = format(signif(yticks, 3), trim = TRUE),
            las = 1, cex.axis = .78, col = "#777777")
       par(xpd = NA)
-      if (i == 1) mtext(paste0("PVE = ", round(100 * pve_values[j]), "%"),
-                        side = 3, line = 0.55, font = 2)
+      if (i == 1) {
+        header <- paste0("PVE = ", round(100 * pve_values[j]), "%")
+        if (zoom) header <- sprintf("%s  |  %.2f to %.2f", header, ylim[1], ylim[2])
+        mtext(header, side = 3, line = 0.55, font = 2, cex = if (zoom) .92 else par("cex"))
+      }
       par(xpd = FALSE)
       if (!nrow(d)) {
         label <- if (!is.null(only_K) && only_K < min_K) "Not applicable" else "No saved results"
@@ -165,10 +191,11 @@ draw_figure <- function(metric, scenarios, only_K = NULL, y_limits = NULL,
     text(.05, .5, label, adj = c(0, .5), font = 2, cex = .85, xpd = NA)
   }
   titles <- c(coverage = "Credible-set coverage", purity = "Credible-set purity",
-              power = "Causal SNP recovery by credible sets", cs_size = "Credible-set size",
+              power = "Power to detect causal SNPs with credible sets", cs_size = "Credible-set size",
               roc = "Detection of causal SNPs using PIPs", power_fdr = "Power versus empirical FDR using PIPs",
               pip_calibration = "PIP calibration")
   title_text <- paste0(titles[metric], "  |  n = ", n_value)
+  if (zoom) title_text <- paste0(title_text, "  |  Power scale varies by column")
   if (!is.null(only_K)) title_text <- paste0(title_text, "  |  L = ", only_K, " causal SNP",
                                           if (only_K == 1) "" else "s")
   if (is_pip && !is_fdr && is.null(only_K)) title_text <- paste0(title_text, "  |  Causal counts up to ", max_causal, " pooled")
@@ -213,9 +240,10 @@ for (metric in c("coverage", "purity", "power", "cs_size")) {
     save_figure(metric, scenario_groups[[group]], paste0(metric, "_", group))
 }
 
+# Keep the historical filenames used by the manuscript and published scripts.
 for (group in names(scenario_groups))
   save_figure("power", scenario_groups[[group]], paste0("power_", group, "_zoom_075_1"),
-              y_limits = c(.75, 1))
+              y_limits = power_zoom_limits[[group]])
 # Manuscript selection: only counts-pooled power--FDR curves; no ROC plots.
 for (group in names(scenario_groups))
   save_figure("power_fdr", scenario_groups[[group]],

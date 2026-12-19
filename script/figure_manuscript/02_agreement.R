@@ -1,5 +1,6 @@
 #!/usr/bin/env Rscript
 # From susie_mix run Rscript --vanilla script/figure_manuscript/02_agreement.R
+# To redraw only Fig. 2d and S37 from the small archived table, append --panel.
 # A full rerun on RCC uses summaries/<prior>/delta_summary.rds when present.
 # For a composite figure, source this script, then call plot_agreement_counts(),
 # plot_agreement_jaccard() or plot_agreement_enrichment() on an open device.
@@ -79,18 +80,24 @@ agreement_bounds <- function(s, path) {
 
 agreement_scores <- function(s, folder, method) {
   full <- file.path(folder, "delta_summary.rds")
+  csv <- file.path("output/figure_manuscript/score_inputs", paste0(method, ".csv"))
   plots <- file.path(folder, "vs_susie1.0", "plot")
   id <- agreement_id(s)
   stopifnot(!anyDuplicated(id))
-  if (file.exists(full)) {
-    d <- readRDS(full)$results
+  if (file.exists(full) || file.exists(csv)) {
+    d <- if (file.exists(full)) readRDS(full)$results else read.csv(csv)
+    stopifnot(all(c("gene", "tissue", "cs", "cs_lfsr", "purity") %in% names(d)))
     j <- match(id, agreement_id(d))
     stopifnot(!anyDuplicated(agreement_id(d)), !anyNA(j),
-              all(d$purity[j] > .5), all(is.finite(d$cs_lfsr[j])))
+              all(d$purity[j] > .5), all(is.finite(d$cs_lfsr[j])),
+              all(d$cs_lfsr[j] >= 0 & d$cs_lfsr[j] <= 1))
     s$cs_lfsr <- d$cs_lfsr[j]
     s$lt05 <- s$cs_lfsr < .05
     s$lt10 <- s$cs_lfsr < .10
-    s$score_source <- "delta_summary"
+    s$score_source <- if (file.exists(full)) "delta_summary" else "score_inputs"
+    calls <- file.path(plots, "slider_cs_lfsr_lt_0.05/selected_cs.csv")
+    if (file.exists(calls))
+      stopifnot(all(s$lt05 == (id %in% agreement_id(read.csv(calls)))))
     return(s)
   }
 
@@ -127,9 +134,24 @@ agreement_scores <- function(s, folder, method) {
   s
 }
 
-# The first three contrasts have different scopes. "New" is a subset of
-# "additional". An unmatched CS can share SNPs with a higher-scoring match,
-# so exclude it from both sides of the no-overlap vs low-purity contrast.
+# Keep the original nested masks for the annotation and sensitivity analyses:
+# s$new = zero high-purity additive CSs in this gene and tissue.
+# s$additional = unmatched in a region with more high-purity Slider CSs.
+# Use panel_group for the mutually exclusive labels in Fig. 2d and S37.
+agreement_panel_group <- function(s) {
+  stopifnot(all(s$additional == (s$more & !s$matched)),
+            all(s$additional[s$new]), !any(s$new & s$hp))
+  group <- rep("Outside panel", nrow(s))
+  group[s$matched] <- "Replicated"
+  group[s$additional] <- "Additional"
+  group[s$new & !s$low & !s$hp] <- "New"
+  stopifnot(all((group %in% c("Additional", "New")) == s$additional),
+            all(group[s$new & s$low] == "Additional"))
+  group
+}
+
+# A split set can overlap a high-purity match. It contributes to Additional
+# in the figure, but neither side of the low-purity sensitivity contrast.
 agreement_rates <- function(s, method, rule) {
   groups <- list(all = rep(TRUE, nrow(s)), matched = s$matched,
                  unmatched = !s$matched, additional = s$additional, new = s$new,
@@ -140,6 +162,13 @@ agreement_rates <- function(s, method, rule) {
     groups[[paste0(scope, "_no_overlap")]] <- eligible & !s$low
     groups[[paste0(scope, "_low_only")]] <- eligible & s$low
   }
+  # Retain narrower contrasts separately for the overlap analysis.
+  groups$additional_existing_no_overlap <- groups$additional_no_overlap & !s$new
+  panel <- agreement_panel_group(s)
+  groups$panel_additional <- panel == "Additional"
+  stopifnot(all(groups$new_no_overlap == (panel == "New")),
+            all(groups$matched == (panel == "Replicated")),
+            all(groups$additional == (groups$new_no_overlap | groups$panel_additional)))
   rates <- list()
   for (g in names(groups)) {
     i <- groups[[g]]
@@ -169,13 +198,26 @@ agreement_rates <- function(s, method, rule) {
   list(rates = rates, enrichment = do.call(rbind, ratios))
 }
 
+# Use the one-to-one matches as the baseline. Additional now includes
+# all overlaps in count-gain regions that remain after one-to-one matching.
+agreement_panel_rates <- function(rates) {
+  labels <- c(matched = "Replicated", panel_additional = "Additional",
+              new_no_overlap = "New")
+  d <- rates[rates$group %in% names(labels),
+             c("method", "group", "threshold", "n", "positives", "unknown", "percent")]
+  d$group <- unname(labels[d$group])
+  d <- d[order(match(d$group, labels), d$threshold, match(d$method, names(agreement_methods))), ]
+  rownames(d) <- NULL
+  d
+}
+
 agreement_analyse <- function(method, root = agreement_root) {
   folder <- file.path(root, method)
   x <- readRDS(file.path(folder, "vs_susie1.0", "agreement_summary.rds"))
   stopifnot(isTRUE(x$metadata$progress$complete))
   d <- x$results
   cs <- x$cs[c("gene", "tissue", "model", "cs", "lead_snp", "n_snps",
-               "purity", "coverage", "converged")]
+               "purity", "coverage")]
   p <- x$overlap_pairs
   key <- function(z) paste(z$gene, z$tissue, sep = "\r")
   ids <- key(d)
@@ -204,14 +246,20 @@ agreement_analyse <- function(method, root = agreement_root) {
   s$new <- a[s$region] == 0
   s$more <- b[s$region] > a[s$region]
   s$additional <- s$more & !s$matched
+  s$panel_group <- agreement_panel_group(s)
   stopifnot(sum(s$matched) == nrow(pairs), !any(s$matched & !s$hp),
-            all(s$additional[s$new]), !anyNA(s$converged))
+            all(s$additional[s$new]))
   s <- agreement_scores(s, folder, method)
 
   # Every eligible gene-tissue pair, including pairs with two zero counts.
   counts <- table(susie = factor(a[ok], levels = 0:max(a)),
                   slider = factor(b[ok], levels = 0:max(b)))
   counts <- data.frame(method, as.data.frame(counts, responseName = "pairs"))
+  # The first column in Fig. 2c counts pairs. Weight by the number of
+  # Slider sets to recover the denominator split across two rows of 2d.
+  first <- subset(counts, susie == "0" & slider != "0")
+  stopifnot(sum(first$pairs) == sum(a == 0 & b > 0),
+            sum(as.integer(as.character(first$slider))*first$pairs) == sum(s$new))
   active <- a > 0 | b > 0
   metrics <- data.frame(
     method, genes = length(unique(d$gene[ok])), tissues = length(unique(d$tissue[ok])),
@@ -233,11 +281,37 @@ agreement_analyse <- function(method, root = agreement_root) {
     "additive_size", "slider_size", "additive_purity", "slider_purity", "n_intersection",
     "n_union", "jaccard", "exact_cs", "same_lead")])
   all_fits <- agreement_rates(s, method, "all")
-  conv <- agreement_rates(s[s$converged, ], method, "slider_converged")
   list(metrics = metrics, cs_counts = counts, jaccard = jaccard,
-       cs_rates = rbind(all_fits$rates, conv$rates),
-       enrichment = rbind(all_fits$enrichment, conv$enrichment),
+       cs_rates = all_fits$rates, enrichment = all_fits$enrichment,
+       panel_rates = agreement_panel_rates(all_fits$rates),
        cs_details = data.frame(method, s[setdiff(names(s), c("region", "model"))]))
+}
+
+# How much of Fig. 2d is accounted for by tissues with a negative prior mean?
+agreement_panel_by_tissue_group <- function(out = agreement_out) {
+  a <- agreement_input("cs_details", out)
+  a$group <- agreement_panel_group(a)
+  if ("panel_group" %in% names(a)) stopifnot(all(a$group == a$panel_group))
+  # Audit all sets, including those outside the plotted groups.
+  a$baseline <- ifelse(a$new, "Zero high-purity additive CSs", "At least one high-purity additive CS")
+  a$overlap <- with(a, ifelse(hp, "High purity", ifelse(low, "Low purity only", "None")))
+  a$n <- 1L
+  audit <- aggregate(cbind(n, lt05, lt10) ~ method + group + baseline + overlap,
+                     a, sum, na.action=na.pass)
+  stopifnot(sum(audit$n) == nrow(a))
+  write.csv(audit,file.path(out,"agreement_panel_reconciliation.csv"),row.names=FALSE)
+  a <- subset(a, group != "Outside panel")
+  four <- c("Ovary", "Prostate", "Uterus", "Vagina")
+  a$tissues <- ifelse(a$tissue %in% four, "Four", "Other 23")
+  a$positives <- as.integer(a$lt05)
+  z <- aggregate(cbind(n,positives) ~ method + group + tissues, a, sum)
+  z$percent <- 100 * z$positives/z$n
+  totals <- aggregate(cbind(n,positives) ~ method + group, z, sum)
+  ref <- subset(agreement_input("panel_rates",out), threshold==.05)
+  test <- merge(totals,ref,by=c("method","group"))
+  stopifnot(nrow(test)==6, all(test$n.x==test$n.y), all(test$positives.x==test$positives.y))
+  write.csv(z,file.path(out,"agreement_panel_by_tissue_group.csv"),row.names=FALSE)
+  invisible(z)
 }
 
 make_agreement_tables <- function(root = agreement_root, out = agreement_out) {
@@ -247,6 +321,7 @@ make_agreement_tables <- function(root = agreement_root, out = agreement_out) {
     tab <- do.call(rbind, lapply(results, "[[", k))
     write.csv(tab, file.path(out, paste0("agreement_", k, ".csv")), row.names = FALSE)
   }
+  agreement_panel_by_tissue_group(out)
   invisible(out)
 }
 
@@ -306,58 +381,124 @@ plot_agreement_jaccard <- function(method = "npmle", out = agreement_out, top_ma
   invisible(table(bins))
 }
 
-# Compare disjoint sets with and without an overlapping low-purity SuSiE CS.
-# Each row uses the same lfsr threshold for both groups. The text at the
-# right is the no-overlap percentage divided by the low-only percentage.
-plot_agreement_enrichment <- function(group = "additional", rule = "all",
-                                      out = agreement_out, top_margin = 2.2) {
-  d <- agreement_input("enrichment", out)
-  d <- d[d$group == group & d$rule == rule, ]
-  stopifnot(nrow(d) == 4, !anyNA(d$fold))
-  no <- 100 * d$positive_no_overlap / d$n_no_overlap
-  low <- 100 * d$positive_low_only / d$n_low_only
-  xmax <- if (group == "new") 35 else 20
-  y <- c(4.2, 3.2, 1.9, .9)
-  old <- par(mar = c(3.0, 6.7, top_margin, 2.9), family = "sans", cex = 1, xpd = FALSE)
+# Fig. 2d shows both priors at .05. S37 adds .10 and the counts behind
+# each percentage. Hide a percentage whenever any call status is unknown.
+plot_agreement_enrichment <- function(out = agreement_out, top_margin = 2.2,
+                                      supplement = FALSE,
+                                      rates = agreement_input("panel_rates", out)) {
+  classes <- c("Replicated", "Additional", "New")
+  cutoffs <- if (supplement) c(.05, .10) else .05
+  d <- rates[rates$threshold %in% cutoffs, ]
+  stopifnot(all(table(factor(d$group, classes), factor(d$threshold, cutoffs),
+                      factor(d$method, names(agreement_methods))) == 1L),
+            all(is.na(d$percent) == (d$unknown > 0)),
+            all(is.na(d$positives) == (d$unknown > 0)),
+            all(d$unknown[d$threshold == .05] == 0),
+            all(abs(d$percent - 100*d$positives/d$n) < 1e-6, na.rm = TRUE))
+  margins <- if (supplement) c(2.9, 8.2, .65, 12.3) else c(2.9, 5.4, top_margin, .8)
+  old <- par(mar = margins, family = "sans", cex = 1, xpd = FALSE)
   on.exit(par(old))
   plot.new()
-  plot.window(c(0, xmax), c(.35, 6.05), xaxs = "i", yaxs = "i")
+  xmax <- max(35, 5 * ceiling(max(d$percent, na.rm = TRUE) / 5) + 5)
+  # Keep a threshold row only if at least one prior has a known rate.
+  index <- (match(d$group, classes)-1)*length(cutoffs) + match(d$threshold, cutoffs)
+  displayed <- sort(unique(index[d$unknown==0]))
+  d <- d[index %in% displayed, ]
+  n <- length(displayed)
+  row <- n + 1 - match(index[index %in% displayed], displayed)
+  plot.window(c(0, xmax), c(.5, n + 1.38), xaxs = "i", yaxs = "i")
   ticks <- seq(0, xmax, 5)
-  segments(ticks, .35, ticks, 4.7, col = agreement_rule, lwd = .8)
-  segments(low, y, no, y, col = "#93A8B1", lwd = 1.8)
-  points(low, y, pch = 15, col = "#536978", cex = 1.15)
-  points(no, y, pch = 16, col = agreement_cols[d$method], cex = 1.35)
-  axis(1, at = ticks, tick = FALSE, line = -.55, cex.axis = .85, col.axis = agreement_ink)
-  mtext("Credible sets below the lfsr threshold (%)",
-        side = 1, line = 1.65, cex = .94, col = agreement_ink)
+  segments(ticks, .52, ticks, n + .48, col = agreement_rule, lwd = .8)
+  axis(1, at = ticks, tick = FALSE, line = -.55, cex.axis = .84, col.axis = agreement_ink)
+  caption <- if (supplement) "Credible sets below the lfsr threshold (%)" else
+    "Credible sets with lfsr < 0.05 (%)"
+  mtext(caption, side = 1, line = 1.55, cex = .94, col = agreement_ink)
+
+  y <- row + ifelse(d$method == "npmle", .17, -.17)
+  col <- agreement_cols[d$method]
+  ok <- d$unknown == 0
+  rect(0, y[ok]-.135, d$percent[ok], y[ok]+.135, col = col[ok], border = NA)
   par(xpd = NA)
-  text(-.04*xmax, y, sprintf("%.2f", d$threshold), adj = 1, col = agreement_ink, cex = .85)
-  text(-.24*xmax, y, agreement_methods[d$method], adj = 1, col = agreement_ink, cex = .85)
-  text(1.04*xmax, y, sprintf("%.2f", d$fold), adj = 0, col = agreement_ink, cex = .85)
-  text(-.04*xmax, 4.92, "lfsr", adj = 1, font = 2, cex = .85, col = agreement_ink)
-  text(-.24*xmax, 4.92, "Prior", adj = 1, font = 2, cex = .85, col = agreement_ink)
-  text(1.04*xmax, 4.92, "Ratio", adj = 0, font = 2, cex = .85, col = agreement_ink)
-  points(-.32*xmax, 5.74, pch = 15, col = "#536978", cex = 1.05)
-  text(-.26*xmax, 5.74, "Low-purity only", adj = 0, cex = .88, col = agreement_ink)
-  points(c(.49,.57)*xmax, rep(5.74, 2), pch = 16, col = agreement_cols, cex = 1.15)
-  text(.63*xmax, 5.74, "No overlap", adj = 0, cex = .88, col = agreement_ink)
+  # A white backing keeps grid lines from obscuring the percentages.
+  end_label <- function(x, y, label, col = agreement_ink) {
+    h <- .65 * strheight("1", cex = .86)
+    rect(x-.004*xmax, y-h, x+strwidth(label, cex = .86)+.004*xmax, y+h,
+         col = "white", border = NA)
+    text(x, y, label, cex = .86, adj = 0, col = col)
+  }
+  end_label(d$percent[ok] + .02*xmax, y[ok], sprintf("%.2f", d$percent[ok]))
+  if (supplement) {
+    # Align the count columns with the grouped bars. Use absolute spacing
+    # in inches so that the labels stay clear of each other on a wider page.
+    inch <- diff(par("usr")[1:2]) / par("pin")[1]
+    head_y <- n + .97
+    lab <- function(x, y, label, adj = .5, font = 1, col = agreement_ink)
+      text(x, y, label, adj = c(adj,.5), col = col, cex = .92, font = font)
+    labels <- -1.01*inch
+    cuts <- -.20*inch
+    cols <- xmax + c(.46,1.35)*inch
+    band <- split(row,factor(d$group,classes))
+    lines <- c(n+.5, vapply(band, min, numeric(1))-.5)
+    segments(labels, lines, xmax + 1.72*inch, lines, col = agreement_rule, lwd = .85)
+    lab(labels, head_y, "CS group", adj = 0, font = 2)
+    lab(labels, vapply(band,mean,numeric(1)), classes, adj = 0)
+    lab(cuts, head_y, "lfsr <", font = 2)
+    lab(cuts, n:1, sprintf("%.2f", d$threshold[match(n:1,row)]))
+    lab(xmax / 2, head_y, "Percentage of CSs", font = 2)
+    points(cols-.32*inch, rep(head_y, 2), pch = 15, col = agreement_cols, cex = 1.25)
+    lab(cols+.06*inch, head_y, agreement_methods, font = 2)
+    counts <- function(z) format(z, trim = TRUE, big.mark = ",")
+    values <- ifelse(ok, paste0(counts(d$positives), "/", counts(d$n)), "\u2014")
+    lab(cols[match(d$method, names(agreement_methods))], row, values)
+  } else {
+    text(-.04*xmax, n:1, classes, adj = 1, col = agreement_ink, cex = .92)
+    points(c(.06,.58)*xmax, rep(n+.92, 2), pch = 15, col = agreement_cols, cex = 1.15)
+    text(c(.12,.64)*xmax, n + .92, agreement_methods, adj = 0, cex = .9,
+         col = agreement_ink)
+  }
   invisible(d)
+}
+
+# Draw both versions from one small table. The manuscript uses the compact
+# version in the composite figure and the wide version as its supplement.
+save_agreement_panels <- function(out = agreement_out,
+                                  rates = agreement_input("panel_rates", out)) {
+  dir.create(out, recursive = TRUE, showWarnings = FALSE)
+  for (supplement in c(FALSE, TRUE)) {
+    file <- file.path(out, if (supplement) "agreement_enrichment" else "agreement_2d")
+    width <- if (supplement) 7.2 else 3.6
+    height <- if (supplement) 3.65 else 2.82
+    draw <- function() plot_agreement_enrichment(supplement = supplement, rates = rates,
+                                                top_margin = .5)
+    cairo_pdf(paste0(file, ".pdf"), width = width, height = height, pointsize = 9)
+    tryCatch(draw(), finally = dev.off())
+    png(paste0(file, ".png"), width = width, height = height, units = "in",
+        res = 200, pointsize = 9, type = "cairo")
+    tryCatch(draw(), finally = dev.off())
+  }
+  invisible(out)
 }
 
 make_agreement_figures <- function(out = agreement_out) {
   page <- function(name, panels, titles) {
-    cairo_pdf(file.path(out, paste0(name, ".pdf")), width = 7.2, height = 5.9,
-              pointsize = 9)
-    on.exit(dev.off())
-    par(mfrow = c(2, 2), oma = c(.3, .5, .6, .5), cex = 1)
-    for (i in seq_along(panels)) {
-      panels[[i]]()
-      # Label positions use panel coordinates so unequal axis margins are fine.
-      text(grconvertX(.028, "nfc", "user"), grconvertY(.956, "nfc", "user"),
-           letters[i], font = 2, adj = 0, cex = 1.2, xpd = NA, col = agreement_ink)
-      text(grconvertX(.09, "nfc", "user"), grconvertY(.956, "nfc", "user"),
-           titles[i], font = 2, adj = 0, cex = 1, xpd = NA, col = agreement_ink)
+    rows <- ceiling(length(panels) / 2)
+    draw <- function() {
+      par(mfrow = c(rows, 2), oma = c(.3, .5, .6, .5), cex = 1)
+      for (i in seq_along(panels)) {
+        panels[[i]]()
+        # Label positions use panel coordinates so unequal axis margins are fine.
+        text(grconvertX(.028, "nfc", "user"), grconvertY(.956, "nfc", "user"),
+             letters[i], font = 2, adj = 0, cex = 1.2, xpd = NA, col = agreement_ink)
+        text(grconvertX(.09, "nfc", "user"), grconvertY(.956, "nfc", "user"),
+             titles[i], font = 2, adj = 0, cex = 1, xpd = NA, col = agreement_ink)
+      }
     }
+    cairo_pdf(file.path(out, paste0(name, ".pdf")), width = 7.2, height = 2.95 * rows,
+              pointsize = 9)
+    tryCatch(draw(), finally = dev.off())
+    png(file.path(out, paste0(name, ".png")), width = 7.2, height = 2.95 * rows,
+        units = "in", res = 200, pointsize = 9, type = "cairo")
+    tryCatch(draw(), finally = dev.off())
   }
   page("agreement_cs_counts", list(
     function() plot_agreement_counts("npmle", out),
@@ -366,17 +507,17 @@ make_agreement_figures <- function(out = agreement_out) {
     function() plot_agreement_jaccard("unimodal", out)),
     c("Gene-tissue counts, NPMLE", "Gene-tissue counts, unimodal",
       "Jaccard index, NPMLE", "Jaccard index, unimodal"))
-  page("agreement_enrichment", list(
-    function() plot_agreement_enrichment("additional", "all", out),
-    function() plot_agreement_enrichment("new", "all", out),
-    function() plot_agreement_enrichment("additional", "slider_converged", out),
-    function() plot_agreement_enrichment("new", "slider_converged", out)),
-    c("Additional sets, all fits", "New sets, all fits",
-      "Additional sets, converged Slider fits", "New sets, converged Slider fits"))
+  save_agreement_panels(out)
   invisible(out)
 }
 
 if (sys.nframe() == 0L) {
-  make_agreement_tables()
-  make_agreement_figures()
+  args <- commandArgs(trailingOnly = TRUE)
+  if (identical(args, "--panel")) {
+    save_agreement_panels(rates = agreement_input("panel_rates", "script/figure_manuscript/data"))
+  } else {
+    if (length(args)) stop("Usage: Rscript --vanilla script/figure_manuscript/02_agreement.R [--panel]")
+    make_agreement_tables()
+    make_agreement_figures()
+  }
 }

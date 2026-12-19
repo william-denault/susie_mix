@@ -18,7 +18,7 @@ sharing_pairs <- list(c("Blood Vessel", "Nerve"), c("Brain", "Nerve"))
 read_shared_leads <- function(method, root = sharing_input) {
   input <- file.path(root, method, "vs_susie1.0", "plot", "multi_tissue_slider")
   stopifnot(nrow(read.csv(file.path(input, "extraction_errors.csv"))) == 0L)
-  cols <- c("method", "gene", "tissue", "snp", "purity", "lead", "converged",
+  cols <- c("method", "gene", "tissue", "snp", "purity", "lead",
             "pip", "alpha", "delta_mean", "lfsr", "direction", "status")
   path <- file.path(input, "high_purity_members.csv")
   if (requireNamespace("data.table", quietly = TRUE)) {
@@ -29,8 +29,7 @@ read_shared_leads <- function(method, root = sharing_input) {
   stopifnot(all(x$method == method), !anyNA(x$lead), !anyNA(x$purity))
   x <- subset(x, lead & purity > 0.5)
   x$key <- paste(x$gene, x$snp, sep = "\r")  # internal only
-  stopifnot(nrow(x) > 0, !anyDuplicated(x[c("key", "tissue")]),
-            !anyNA(x$converged), !anyNA(x$pip))
+  stopifnot(nrow(x) > 0, !anyDuplicated(x[c("key", "tissue")]), !anyNA(x$pip))
   x <- x[duplicated(x$key) | duplicated(x$key, fromLast = TRUE), ]
   stopifnot(all(x$status %in% c("ok", "forced_delta_zero", "zero_mass")),
             all(is.finite(x$delta_mean[x$status == "ok"])),
@@ -50,8 +49,7 @@ match_shared_leads <- function(by_tissue, tissues) {
              tissue_x = a$tissue[i], tissue_y = b$tissue[j],
              x = a$delta_mean[i], y = b$delta_mean[j],
              lfsr_x = a$lfsr[i], lfsr_y = b$lfsr[j],
-             pip_x = a$pip[i], pip_y = b$pip[j],
-             both_converged = a$converged[i] & b$converged[j])
+             pip_x = a$pip[i], pip_y = b$pip[j])
 }
 
 pair_correlations <- function(by_tissue, tissues) {
@@ -72,8 +70,7 @@ recurrent_leads <- function(x, cutoff) {
   groups <- groups[vapply(groups, nrow, integer(1)) >= 2L]
   do.call(rbind, unname(lapply(groups, function(d) {
     data.frame(gene = d$gene[1], snp = d$snp[1], n_sig = nrow(d),
-               n_pip50 = sum(d$pip >= 0.5), n_converged = sum(d$converged),
-               n_converged_pip50 = sum(d$converged & d$pip >= 0.5),
+               n_pip50 = sum(d$pip >= 0.5),
                min_pip = min(d$pip), max_lfsr = max(d$lfsr),
                positive = sum(d$direction == "positive"),
                negative = sum(d$direction == "negative"),
@@ -81,23 +78,17 @@ recurrent_leads <- function(x, cutoff) {
   })))
 }
 
-# Always give the results for all saved fits and formally converged fits.
-# If the RCC audit is present, also include capped fits with a small last step.
-sharing_tables <- function(root = sharing_input, out = sharing_dir,
-                           audit = "output/slider_elbo_all/elbo_increments.csv") {
+# The primary analysis includes all saved fits. The paired analysis uses
+# the subset with a comparable additive fit.
+sharing_tables <- function(root = sharing_input, out = sharing_dir) {
   dir.create(out, recursive = TRUE, showWarnings = FALSE)
-  if (file.exists(audit)) {
-    e <- read.csv(audit, stringsAsFactors = FALSE)
-    audit_key <- function(x) paste(x$method, x$gene, x$tissue, sep = "\r")
-    stopifnot(!anyDuplicated(audit_key(e)))
-  }
-  flow <- pairs <- summaries <- recurrence <- counts <- scatter <- list()
+  flow <- pairs <- summaries <- recurrence <- counts <- scatter <- by_k <- list()
   for (method in sharing_methods) {
     leads <- read_shared_leads(method, root)
     a <- subset(leads, status == "ok")
     tissues <- sort(unique(a$tissue))
     tissue_pairs <- combn(tissues, 2, simplify = FALSE)
-    controls <- list(all = rep(TRUE, nrow(a)), converged = a$converged)
+    controls <- list(all = rep(TRUE, nrow(a)))
     # Sensitivity to the narrower sample of fits available for comparison
     # with SuSiE 1.0. This file lists all leads, even those missing a TSS.
     ref <- file.path(root, method, "vs_susie1.0", "agreement_all_cs_tss_leads.csv")
@@ -114,12 +105,6 @@ sharing_tables <- function(root = sharing_input, out = sharing_dir,
       forced_zero = sum(leads$status == "forced_delta_zero"),
       zero_mass = sum(leads$status == "zero_mass"),
       evaluable_gene_snp = sum(table(a$key) >= 2))
-    if (file.exists(audit)) {
-      k <- match(audit_key(a), audit_key(e))
-      stopifnot(all(!is.na(k[!a$converged])))
-      step <- e$last_elbo_delta[k]
-      controls$elbo <- a$converged | (is.finite(step) & abs(step) < 1e-3)
-    }
     for (rule in names(controls)) {
       label <- paste(method, rule)
       x <- a[controls[[rule]], ]
@@ -138,20 +123,30 @@ sharing_tables <- function(root = sharing_input, out = sharing_dir,
       scatter[[label]] <- data.frame(method, rule, s)
 
       eligible <- x[duplicated(x$key) | duplicated(x$key, fromLast = TRUE), ]
-      total <- length(unique(eligible$key))
+      n_tissues <- table(eligible$key)
+      total <- length(n_tissues)
+      # For each k, keep the population of shared leads fixed. Export how many
+      # could be evaluated in k tissues as a separate measure of coverage.
+      k <- 2:length(tissues)
+      coverage <- vapply(k, function(i) sum(n_tissues >= i), integer(1))
       for (cutoff in c(.01, .05, .10)) {
         hits <- recurrent_leads(x, cutoff)
-        hits <- hits[order(-hits$n_sig, -hits$n_converged_pip50, hits$gene, hits$snp), ]
+        hits <- hits[order(-hits$n_sig, -hits$n_pip50, hits$gene, hits$snp), ]
         if (rule == "all" && cutoff == .05) {
           f <- file.path(root, method, "vs_susie1.0", "plot", "multi_tissue_slider",
                          "ranked_candidates.csv")
           check <- subset(read.csv(f), n_lead >= 2L)
           stopifnot(nrow(hits) == nrow(check),
-                    sum(hits$n_pip50 >= 2) == sum(check$n_high_pip_lead >= 2),
-                    sum(hits$n_converged_pip50 >= 2) == sum(check$n_converged_high_pip_lead >= 2))
+                    sum(hits$n_pip50 >= 2) == sum(check$n_high_pip_lead >= 2))
         }
         name <- paste(label, cutoff)
         recurrence[[name]] <- data.frame(method, rule, cutoff, hits)
+        n_called <- vapply(k, function(i) sum(hits$n_sig >= i), integer(1))
+        stopifnot(coverage[1] == total, n_called[1] == nrow(hits),
+                  all(n_called <= coverage), all(diff(n_called) <= 0))
+        by_k[[name]] <- data.frame(method, rule, cutoff, k,
+                                   eligible_ge2 = total, eligible_ge_k = coverage,
+                                   called_ge_k = n_called, pct_of_eligible = 100*n_called/total)
         counts[[name]] <- data.frame(
           method, rule, cutoff, eligible = total, eligible_genes = length(unique(eligible$gene)),
           eligible_variants = length(unique(eligible$snp)), recurrent = nrow(hits),
@@ -163,7 +158,8 @@ sharing_tables <- function(root = sharing_input, out = sharing_dir,
     }
   }
   tables <- list(eligibility = flow, correlations = pairs, correlation_summary = summaries,
-                 scatter = scatter, recurrent_leads = recurrence, recurrence_summary = counts)
+                 scatter = scatter, recurrent_leads = recurrence, recurrence_summary = counts,
+                 recurrence_by_tissue_count = by_k)
   for (f in names(tables)) {
     write.csv(do.call(rbind, tables[[f]]), file.path(out, paste0(f, ".csv")), row.names = FALSE)
   }
@@ -265,33 +261,37 @@ plot_sharing_matrix <- function(out = sharing_dir) {
         col = sharing_col["grey"], cex = .86)
 }
 
-# At each k, count unique gene-SNPs with qualifying leads in at least k tissues.
+# Numerator: gene-SNP leads called in at least k tissues. The denominator
+# includes all leads with an estimable slider in at least two tissues, even
+# those with fewer than k evaluable tissues. Each pair counts once per prior.
 plot_recurrence_panel <- function(out = sharing_dir, top_margin = 1.65) {
-  a <- subset(read.csv(file.path(out, "recurrent_leads.csv")), rule == "all" & cutoff == .05)
-  k <- 2:max(a$n_sig)
-  totals <- sapply(sharing_methods, function(method) {
-    vapply(k, function(i) sum(a$n_sig[a$method == method] >= i), integer(1))
-  })
+  a <- subset(read.csv(file.path(out, "recurrence_by_tissue_count.csv")),
+              rule == "all" & cutoff == .05)
+  k <- 2:max(a$k[a$called_ge_k > 0])
+  a <- a[a$k %in% k, ]
+  base <- a$eligible_ge2[match(sharing_methods, a$method)]
+  ticks <- pretty(c(0, a$pct_of_eligible), n = 5)
   grey <- sharing_col["grey"]
   ink <- sharing_col["ink"]
   op <- par(mar = c(3.1, 3.6, top_margin, .95), mgp = c(1.85, .44, 0),
             family = "sans", tcl = -.20, las = 1, col.axis = grey,
             cex = 1, cex.axis = .78, cex.lab = .87, col.lab = ink, xpd = FALSE)
   on.exit(par(op))
-  plot(NA, xlim = range(k), ylim = range(c(0, totals)), axes = FALSE,
-       xlab = bquote("Minimum number of tissues (" * italic(k) * ")"),
-       ylab = "Recurrent gene-SNP pairs")
-  ticks <- pretty(range(c(0, totals)), n = 4)
+  plot(NA, xlim = range(k), ylim = range(ticks), axes = FALSE,
+       xlab = bquote("Tissues with SNP lfsr < 0.05 (at least " * italic(k) * ")"),
+       ylab = "Eligible gene-SNP pairs (%)")
   abline(h = ticks, col = sharing_col["rule"], lwd = .7)
   axis(1, at = c(2, seq(5, max(k), 5)), col = grey, lwd = .7)
   axis(2, at = ticks, col = grey, lwd = .7)
   for (m in sharing_methods) {
-    lines(k, totals[, m], col = sharing_col[m], lwd = 1.4, lty = if (m == "npmle") 1 else 2)
-    points(k, totals[, m], pch = if (m == "npmle") 16 else 2,
-           col = sharing_col[m], cex = .75)
+    d <- a[a$method == m, ]
+    lines(d$k, d$pct_of_eligible, col = sharing_col[m], type = "o", lwd = 1.3,
+          lty = if (m == "npmle") 1 else 2, pch = if (m == "npmle") 16 else 2, cex = .73)
   }
-  legend("topright", c("NPMLE", "Unimodal"), col = sharing_col[sharing_methods],
-         lty = 1:2, pch = c(16, 2), bty = "n", cex = .84, text.col = ink)
+  labels <- paste0(c("NPMLE", "Unimodal"), " (n = ", format(base, big.mark = ","), ")")
+  legend("topright", labels, title = "Estimable in at least 2 tissues",
+         col = sharing_col[sharing_methods], lty = 1:2, pch = c(16, 2), bg = "white", box.col = NA,
+         cex = .80, text.col = ink, title.col = ink)
 }
 
 plot_sharing_supplement <- function(out = sharing_dir) {
@@ -309,7 +309,7 @@ plot_sharing_supplement <- function(out = sharing_dir) {
   plot_sharing_panel(out, tissues = sharing_pairs[[2]], label_gene = NULL)
   heading("b", "Shared leads in brain and nerve")
   plot_recurrence_panel(out)
-  heading("c", "Recurrence at SNP lfsr < 0.05")
+  heading("c", "Shared leads with calls in multiple tissues")
 }
 
 render_sharing <- function(out = sharing_dir) {
