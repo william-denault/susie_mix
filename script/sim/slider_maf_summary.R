@@ -62,7 +62,10 @@ maf_sim_summary <- function(out = "output/slider_maf", cutoffs = c(.05, .10), pl
       pct_delta_correct = if (known) pct(sum(y$truth*y$dhat > 0), n) else NA_real_,
       both_correct = if (known) sum(both_ok) else NA_integer_,
       pct_both_correct = if (known) pct(sum(both_ok), n) else NA_real_,
-      mean_delta = if (n) mean(y$dhat) else NA_real_, median_abs_delta = median(abs(y$dhat)))
+      mean_delta = if (n) mean(y$dhat) else NA_real_, median_abs_delta = median(abs(y$dhat)),
+      same_sign = sum(same),
+      mean_abs_true_beta_all = if (nrow(z)) mean(abs(z$beta)) else NA_real_,
+      mean_abs_true_beta_called = if (n) mean(abs(y$beta)) else NA_real_)
   }
   design <- expand.grid(maf = eligibility$maf, prior = c("npmle","unimodal"),
                         arm = c("raw","gtex"), cutoff = cutoffs, stringsAsFactors = FALSE)

@@ -42,12 +42,39 @@ b$bins
 
 ## Paired single-SNP simulations
 
-```r
-source("script/sim/slider_maf.R")
-sim <- slider_maf(workers = 6)
-source("script/sim/slider_maf_summary.R")
-tab <- maf_sim_summary()
+Run from the `susie_mix` root with `susieRSlidePrior` 0.3.0 installed.
+If needed, set `SLIDER_R_LIBRARY` to the library containing the package.
+The data are simulated using the priors and fit helpers in the repository.
+The simulation needs neither GTEx donor data nor PLINK.
+
+```sh
+Rscript --vanilla script/sim/run_slider_maf.R 4
 ```
+
+The optional arguments are workers (default 1), replicates per MAF (100)
+and output directory, in that order. For a quick installation check,
+`Rscript --vanilla script/sim/run_slider_maf.R 2 1` writes a one-replicate
+run to `output/slider_maf_reps_1`. The standard run uses `output/slider_maf`.
+Repeat the same command to reuse completed MAF checkpoints.
+
+Alternatively, run in R.
+
+```r
+source("script/sim/run_slider_maf.R")
+tab <- run_slider_maf(workers = 4)
+tab$pooled
+subset(tab$rates, truth_group == "nonadditive" & cutoff == .05)
+```
+
+`pooled.csv` sums counts over frequencies separately at slider lfsr < 0.05
+and < 0.10, for each prior and for both unranked (`raw`) and rank-normalized
+(`gtex`) data. Each analysis selects calls independently on the same counts.
+`same_sign` counts calls where estimated beta and delta agree in sign.
+`both_correct` counts calls where each sign matches its own truth. It is
+undefined for additive controls because their true delta is zero.
+Both percentages use the number of calls as denominator. The pooled
+results reflect how many calls each frequency contributed. Use `rates.csv`
+for individual frequencies. Add `plots = TRUE` in R for optional figures.
 
 The same 100 replicate seeds are used at each of nine target frequencies.
 Each draw starts with 866 genotypes. We orient and filter in this sample,
@@ -69,6 +96,8 @@ denominator. pct_eligible restricts to eligible draws. pct_negative and
 pct_same refer to the signs of the estimated parameters among calls.
 pct_both_correct compares each estimate to its own true sign, excluding
 additive controls. Monte Carlo standard errors use independent replicate
-blocks within each target frequency. by_effect.csv stratifies eligible
-trials by true beta and delta. Test with
+blocks within each target frequency. Compare mean_abs_true_beta_all with
+mean_abs_true_beta_called to see how selection changes the mean absolute
+simulated effect in count units. by_effect.csv stratifies eligible trials
+by true beta and delta. Test with
 `Rscript --vanilla script/sim/tests/test_slider_maf.R`.

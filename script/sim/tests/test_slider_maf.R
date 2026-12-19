@@ -1,6 +1,6 @@
 # Run from susie_mix. Tests require no real donor-level data or refitting.
 source("script/analysis/slider_lead_maf.R")
-source("script/sim/slider_maf_summary.R")
+source("script/sim/run_slider_maf.R")
 check_maf <- function() {
   root <- tempfile()
   on.exit(unlink(root, recursive = TRUE), add = TRUE)
@@ -40,7 +40,21 @@ check_maf <- function() {
   r <- maf_sim_summary(root,plots=FALSE)$rates
   e <- subset(r,maf==.2 & truth_group=="nonadditive" & cutoff==.05)
   stopifnot(all(e$pct_all==25), all(e$pct_eligible==50), all(e$pct_both_correct==100),
+            all(e$mean_abs_true_beta_all==1), all(e$mean_abs_true_beta_called==1),
+            all(is.na(r$mean_abs_true_beta_called[r$calls==0])),
             all(is.na(r$pct_eligible[r$maf==.05])), all(is.na(r$both_correct[r$truth_group=="additive"])))
+  # Perfect recovery of opposite signs still counts against sign agreement.
+  p <- pool_maf_calls(r)
+  h <- subset(p, truth_group=="nonadditive" & cutoff==.05)
+  a <- subset(p, truth_group=="additive")
+  stopifnot(nrow(p)==16L, nrow(h)==4L, all(h$estimable==4), all(h$calls==2),
+            all(h$same_sign==1), all(h$pct_same==50), all(h$both_correct==2),
+            all(is.na(a$both_correct)), all(is.na(a$pct_both_correct)),
+            all(is.na(a$pct_same[a$calls==0])), all(a$pct_same[a$calls>0]==0))
+  # Unequal MAF strata are pooled by the number of calls, not by percentages.
+  pair <- rbind(e, transform(e, maf=.3, calls=3, same_sign=3, both_correct=2))
+  h <- pool_maf_calls(pair)
+  stopifnot(all(h$calls==5), all(h$pct_same==80), all(h$pct_both_correct==80))
   message("MAF checks passed.")
 }
 check_maf()
