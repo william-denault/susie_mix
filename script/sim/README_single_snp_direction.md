@@ -138,6 +138,28 @@ arm. Counts of shared and arm-specific calls separate changes in selection
 from reversals within the same calls. The earlier `nonadditive.csv` and
 `paired.csv` still cover only the four endpoint cells with absolute delta 1.
 
+## How often are the two signs recovered?
+
+Run this from the project root for a direct comparison with the simulated
+signs. It reuses the paired trials above and generates them if missing.
+
+```r
+source("script/sim/slider_sign_recovery.R")
+r <- slider_sign_recovery()
+r$overall
+r$by_sign
+subset(r$by_delta, abs_delta == .25 & cutoff == .05)
+```
+
+For each prior and phenotype, the analysis selects SNPs by delta lfsr
+below 0.05 or 0.10. It scores the two posterior means against their own
+true signs, including pairs with opposite signs. The beta and delta
+signs must both be correct for a joint success. Zero or additive truths
+have no defined sign pair and are excluded. Each percentage of correct
+signs uses the number called in that row. The detection percentage uses
+all simulated effects in the row. The three tables are saved as
+`sign_recovery_*.csv` in `output/single_snp_partial`.
+
 ## Additional checks
 
 ```r
