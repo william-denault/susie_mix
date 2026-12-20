@@ -123,6 +123,13 @@ Columns A-C show calibration at 10% PVE; D shows power versus empirical FDR
 at 30% PVE; E-F show CS purity and size at 30% PVE. Calibration and power/FDR
 pool K=1:4. Source hashes and plotted data accompany the exports.
 
+The power panels in S10–S14 use the full 0–1 scale. In S15–S19,
+each PVE column shares a range across its five rows. Its header gives the
+range, rounded outward in steps of 0.05 to include all power estimates
+and confidence intervals. The historical `_zoom_075_1` filename suffix
+is retained for manuscript compatibility. The current ranges are recorded
+in `publication_settings.rds` under `power_zoom_limits`.
+
 The root `generate_sim_figures.R` remains the separate n=250 analysis entry
 point. Do not use it to regenerate these n=500 publication snapshots.
 
@@ -147,6 +154,10 @@ This writes `plot/sim_plot/file_equivalence.csv`. PNGs are compared pixel for
 pixel. PDFs are compared after removing date/ID metadata; if bytes still differ,
 `pdftoppm` renders them for pixel comparison. Reference files are never modified.
 Use repeated `--reference PATH` arguments to compare additional prior exports.
+The ten power panels have updated titles and the five expanded views have
+new scales. These ten PDF and PNG pairs will differ from the frozen figures
+in the historical pixel comparison. The numerical table comparison still
+uses the original frozen values.
 
 The 26 November 2026 full rebuild from all 600 relocated checkpoints passed:
 34/34 PNGs matched exactly; 33 PDFs matched after metadata normalization and

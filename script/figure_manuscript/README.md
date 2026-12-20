@@ -45,7 +45,65 @@ into the script's data directory.
 | 08_lead_direction.R | Figure S40. Heterozygote midpoint, sign agreement and effect magnitudes for unimodal leads. |
 | 09_direction_stress.R | Figure S41. Deviation at the causal SNP under additive count means, call yield and sign agreement. See [the simulation instructions](../sim/README_direction_stress.md) for the pilot. Call save_stress_inputs() and save_stress_example() after a new pilot. The latter replays the phenotype draws and checks the archived deviations without refitting. |
 | 14_likelihood_cases.R | Separate case review. Run script/analysis/slider_likelihood_extremes.R first, then 14 to create the index. The optional R package qpdf appends available regional plots. |
+| 15_small_delta.R | Small-delta simulations with GTEx LD. Draws the pooled analysis and the four causal counts using the saved RCC fits. |
+| 15_small_delta_history.R | Compares power and coverage at absolute delta 0.50 with the prior partial dominance and recessivity simulations. |
+| 16_small_delta_by_pve.R | Four PVE rows with power, paired power gain and detection of non-additivity, pooling causal counts within PVE. |
 | export_gtex_scores.R | Small RCC export for the two figures that need complete 0.10 classifications. |
+
+## Small departures from additivity
+
+After syncing the full simulation summary, run the following from the project root.
+These standalone scripts leave the original report and simulation files unchanged.
+
+```sh
+Rscript --vanilla script/figure_manuscript/15_small_delta.R
+Rscript --vanilla script/figure_manuscript/15_small_delta_history.R
+Rscript --vanilla script/figure_manuscript/16_small_delta_by_pve.R
+```
+
+The first script requires only `output/slider_small_delta/previous_full/summary/replicates.rds`
+and the existing R helpers in `script/simulation_slider_small_delta` or `small_delta_rcc`.
+It checks the pooled results against `pooled.csv` and `delta_detection.csv` when available.
+It writes to `output/figure_manuscript/small_delta`. To use other paths, pass the input
+RDS and output directory as the first two arguments. Edit the colors and symbols at the
+top of the script. The page and grid functions control the layout.
+
+* `small_delta_overview.pdf` uses common axes across all five columns.
+* `small_delta_by_k.pdf` enlarges the same panels on five pages, with the pooled
+  analysis first. The vertical scales for power, coverage and gain adapt to each page.
+* `performance_by_k.csv` contains the paired estimates and pointwise 95% Monte Carlo
+  intervals. Filter to `purity_gt == 0.5` for the figures. The `All` values for K or
+  scenario identify pooled rows. Each row combines all four PVE settings.
+* `detection_by_k.csv` counts a true SNP as detected when Slider recovers it and the
+  selected containing CS meets the specified delta lfsr threshold. The denominator is
+  all true SNPs. `uncalled_pct_of_gains` uses only SNPs recovered by Slider alone in
+  its comparison with additive SuSiE. `uncalled_gain_minus_all_loss_pp` subtracts
+  every loss from those uncalled gains and divides by all true SNPs, in percentage
+  points. This describes the observed recoveries and does not estimate a causal
+  contribution of particular signals.
+
+K is the true causal count. The fitted component limit was L = 10. All figures use
+the five scenarios with a common absolute delta within each data set. Mixed magnitudes
+remain in the original RCC tables. Pooling sums the counts before dividing by true
+SNPs for power and by reported credible sets for coverage. Intervals retain all
+conditions and both complementary sign replicates in each simulation block.
+
+The optional second script requires the archived
+`plot/sim_plot/summary_cache/replicate_metrics.rds`. It writes
+`earlier_partial_effects.csv` using the current frequencies of K, PVE and the number
+of positive deltas to standardize the historical estimates. This comparison is
+descriptive. The draws and purity checks differ, and the Slider prior changed.
+
+The third script uses the same input and output paths as the first. It creates
+`small_delta_by_pve.pdf`, `power_by_pve.csv` and `detection_by_pve.csv`. Each row
+pools K = 1 through 4 at a single PVE, counting one observation per true causal
+SNP. In this run there are 4,000 causal SNP instances per PVE and magnitude.
+Column a has a separate power scale in each row. Columns b and c use common
+scales across rows. Column b shows paired gains over additive SuSiE in
+percentage points. Column c requires recovery in a Slider credible set and
+CS delta lfsr below the selected cutoff. The script checks pooled counts against
+the original by-K and PVE exports if those CSVs are present. Scripts 15 and 16
+also accept a common magnitude of 1.00 in a future combined results file.
 
 To change only the main figure after a full build, edit the panel functions
 and run the following in R. This redraws from the local tables.

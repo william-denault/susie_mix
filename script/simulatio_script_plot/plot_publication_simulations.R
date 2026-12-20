@@ -132,7 +132,7 @@ draw_figure <- function(metric, scenarios, only_K = NULL, y_limits = NULL,
       if (i == 1) {
         header <- paste0("PVE = ", round(100 * pve_values[j]), "%")
         if (zoom) header <- sprintf("%s  |  %.2f to %.2f", header, ylim[1], ylim[2])
-        mtext(header, side = 3, line = 0.55, font = 2, cex = if (zoom) .92 else par("cex"))
+        mtext(header, side = 3, line = 0.55, font = 2, cex = if (zoom) .92 else NA)
       }
       par(xpd = FALSE)
       if (!nrow(d)) {
