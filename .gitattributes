@@ -1,5 +1,10 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+job/generate_summary/mix18.sh text eol=lf
+job/enrichment/mix18_report.sh text eol=lf
+job/maintenance/archive_online.sh text eol=lf
+script/maintenance/*.py text eol=lf
+script/maintenance/moves.csv text eol=lf
 
 # Slurm requires Unix line endings, including after a Windows checkout.
 job/em_susie_mix text eol=lf

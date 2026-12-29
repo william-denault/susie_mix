@@ -125,17 +125,17 @@ plot_direction <- function(x) {
 
   heading(.3,43.5,"b","Sign agreement by tissue")
   key(1.2,40.7,"All leads",grey,1)
-  key(12.9,40.7,"Called leads",teal,16)
-  txt(36.6,40.7,"Same / calls",7.6,bold=TRUE,align=1)
+  key(23,40.7,"Called leads",teal,16)
+  txt(71,40.7,"Same / calls",7.6,bold=TRUE,align=1)
   v <- x$tissue
   y <- 38.3-(seq_len(nrow(v))-1)*1.25-.72*v$four
-  X <- function(p) 11.8+.165*p
+  X <- function(p) 15.3+.447*p
   segments(X(c(0,25,50,75,100)),4.5,X(c(0,25,50,75,100)),39,col=grid)
   split_y <- mean(c(min(y[!v$four]),max(y[v$four])))
-  segments(.3,split_y,36.6,split_y,col=grey,lwd=.8)
+  segments(.3,split_y,71,split_y,col=grey,lwd=.8)
   for (j in seq_len(nrow(v))) {
     txt(.3,y[j],v$tissue[j],7.75,if(v$four[j]) rust else ink,align=0)
-    txt(36.6,y[j],paste0(v$same[j],"/",v$n[j]),7.6,align=1)
+    txt(71,y[j],paste0(v$same[j],"/",v$n[j]),7.6,align=1)
   }
   segments(X(v$all_pct),y,X(v$pct),y,col="#ADBDC5",lwd=1.05)
   points(X(v$all_pct),y,col=grey,pch=1,cex=.77)
@@ -143,23 +143,6 @@ plot_direction <- function(x) {
   txt(X(seq(0,100,25)),3.3,seq(0,100,25),7.6,grey)
   txt(X(50),1.15,"Matching signs (%)",8.3)
 
-  heading(39.1,43.5,"c","Magnitude of the slider estimate")
-  key(40,40.7,"All leads",grey,1)
-  key(51.8,40.7,"Called leads",teal,16)
-  xx <- seq(44.4,69.7,length.out=10)
-  Y <- function(v) 4.8+66*v
-  ticks <- (0:5)/10
-  segments(min(xx),Y(ticks),max(xx),Y(ticks),col=grid)
-  txt(min(xx)-.95,Y(ticks),sprintf("%.1f",ticks),7.6,grey,align=1)
-  txt(39.8,Y(.25),expression("Median " * abs(hat(delta))),8.4,srt=90)
-  for (g in c("all","highlighted")) {
-    d <- subset(x$magnitude,group==g)
-    k <- g=="all"
-    lines(xx[d$bin],Y(d$median_abs_delta),type=if(k)"b" else "o",
-          pch=if(k)1 else 16,col=if(k)grey else teal,lwd=1.3,cex=.75)
-  }
-  txt(xx,3.3,1:10,7.7,grey)
-  txt(mean(xx),1.15,expression("Decile of " * abs(hat(beta))),8.5)
 }
 
 build_direction <- function(out=direction_out, path=direction_data) {

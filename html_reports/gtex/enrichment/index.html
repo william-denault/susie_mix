@@ -1,0 +1,197 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'><title>GTEx functional enrichment</title>
+<style>body{margin:0;color:#152f43;font:16px/1.55 system-ui,sans-serif;background:#f4f7f8}
+    main{max-width:1190px;margin:auto;padding:0 3% 4em}header{background:#132f43;color:white;padding:36px 4%;border-bottom:6px solid #139788}
+    h1,h2{line-height:1.18;letter-spacing:-.03em}h1{font-size:clamp(2em,5vw,3.4em);margin:12px 0}
+    header>div{max-width:1190px;margin:auto}header a{color:white;margin-right:1.5em}
+    .tag{color:#8ee0cf;font-weight:bold;letter-spacing:.09em;font-size:.84em}
+    h2{margin:1.7em 0 .5em;font-size:1.8em}a{color:#066961;text-underline-offset:.2em}
+    table{border-collapse:collapse;background:white;width:100%;font-size:.88em;font-variant-numeric:tabular-nums}
+    .scroll{overflow:auto}td,th{padding:10px 7px;text-align:center;border-bottom:1px solid #dbe5eb;white-space:nowrap}
+    th:first-child{text-align:left;padding-left:13px}thead{background:#dfebed}
+    small{display:block;color:#466278}td b{font-size:1.06em}.pos{color:#006e65}.neg{color:#a7471e}
+    .missing{color:#6a7c8b;font-size:.85em}summary{cursor:pointer;font-size:1.08em;font-weight:bold}
+    details{margin:.9em 0;background:white;border:1px solid #d9e2e8;border-radius:6px;padding:16px}
+    figure{margin:24px 0;border-top:1px solid #d9e2e8;padding-top:15px}
+    figcaption{margin-bottom:12px}img{display:block;width:100%;height:auto}nav a{margin:0 1.1em 0 0}
+    .note{padding:14px 20px;background:#fff3e4;border-left:4px solid #ad4f25}code{overflow-wrap:anywhere}</style></head><body>
+<header><div><div class='tag'>GTEx &nbsp; / &nbsp; FUNCTIONAL ENRICHMENT</div>
+<h1>SuSiE Slider and SuSiE 1.0</h1>
+<p>Primary comparison with Slider NPMLE. The unimodal prior and the stricter purity filter are sensitivity analyses.</p>
+<a href='enrichment_report.pdf'>Full PDF</a><a href='tables/pooled_effects.csv'>Pooled estimates</a><a href='tables/run_summary.csv'>Run summary</a><a href='#figures'>Figures</a></div></header><main>
+<h2>All reported credible sets</h2>
+<p>Slider NPMLE across 18,263 genes. Values are differences in percentage points with pointwise 95% locus-bootstrap intervals. A positive value means more annotation in the first group.</p>
+<div class='scroll'><table><thead><tr><th>Annotation</th><th>Additional vs local</th><th>Additional vs shared</th><th>Shared pairs</th><th>Changed lead</th><th>Changed minus same</th><th>Lead annotation</th></tr></thead><tbody><tr><th>DNase clusters</th><td><b class='pos'>+2.68</b><small>[+0.06, +5.38]</small></td><td><b class='neg'>-4.31</b><small>[-6.77, -1.73]</small></td><td><b class='pos'>+0.09</b><small>[+0.04, +0.15]</small></td><td><b class='pos'>+0.83</b><small>[+0.03, +1.64]</small></td><td><b class='pos'>+0.76</b><small>[+0.01, +1.59]</small></td><td><b class='pos'>+0.82</b><small>[-2.75, +4.36]</small></td></tr><tr><th>phastCons elements</th><td><b class='pos'>+0.59</b><small>[-0.37, +1.67]</small></td><td><b class='neg'>-0.83</b><small>[-2.01, +0.29]</small></td><td><b class='pos'>+0.01</b><small>[-0.01, +0.04]</small></td><td><b class='neg'>-0.03</b><small>[-0.34, +0.30]</small></td><td><b class='neg'>-0.04</b><small>[-0.34, +0.26]</small></td><td><b class='pos'>+0.82</b><small>[-0.60, +2.45]</small></td></tr><tr><th>Segmental duplications</th><td><b class='pos'>+9.17</b><small>[+5.00, +13.34]</small></td><td><b class='pos'>+6.00</b><small>[+2.27, +9.61]</small></td><td><b class='pos'>+0.03</b><small>[-0.01, +0.08]</small></td><td><b class='pos'>+0.09</b><small>[-0.55, +0.66]</small></td><td><b class='pos'>+0.05</b><small>[-0.51, +0.60]</small></td><td><b class='neg'>-0.82</b><small>[-2.57, +0.89]</small></td></tr><tr><th>K562   /   Tier 1</th><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td><b class=''>0.00</b><small>No interval</small></td></tr><tr><th>K562   /   Tiers 1 + 2</th><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td><b class=''>0.00</b><small>No interval</small></td></tr><tr><th>HepG2   /   Tier 1</th><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td><b class=''>0.00</b><small>No interval</small></td></tr><tr><th>HepG2   /   Tiers 1 + 2</th><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td><b class=''>0.00</b><small>No interval</small></td></tr></tbody></table></div>
+<p>Additional sets are unmatched Slider sets in regions with more Slider sets than additive sets. The first column compares their posterior score with local background. The second compares this excess with that of shared Slider sets.</p>
+<p>Shared pairs and changed leads show Slider minus SuSiE 1.0 using the full posterior. Changed minus same compares the shifts in the two lead groups. Lead annotation compares the two lead SNPs among changed pairs with both leads measured.</p>
+<p>Missing MPRA measurements remain unknown. Check distinct-variant hit rates separately below. Segmental duplications can reflect structural variation or mapping difficulty. Higher membership alone does not demonstrate functional improvement.</p>
+<p class='note'>The source run reports excluded fits or missing marginal PIPs. Review the run summary and fit counts before interpreting these results.</p>
+<h2 id='figures'>Figures and tables</h2><p>Open a section to view its figures. Use the individual PDFs for scalable graphics.</p>
+<details open><summary>Slider NPMLE vs SuSiE 1.0 &nbsp; / &nbsp; All reported CSs &nbsp; &middot; &nbsp; 14 figures</summary>
+<p>Tables include both priors. Filter the method column before combining any counts.</p><nav>
+<a href='tables/all_reported/enrichment_summary.csv'>CS scores</a> <a href='tables/all_reported/enrichment_contrasts.csv'>CS contrasts</a> <a href='tables/all_reported/changed_minus_same.csv'>Lead strata</a> <a href='tables/all_reported/lead_gains_and_losses.csv'>Lead gains and losses</a> <a href='tables/all_reported/tissue_effects.csv'>Tissue estimates</a> <a href='tables/all_reported/pip_contrasts.csv'>PIP contrasts</a> <a href='tables/all_reported/mpra_hit_rates.csv'>MPRA rates</a> <a href='tables/all_reported/signal_counts.csv'>CS counts</a> <a href='tables/all_reported/fit_counts.csv'>Fit counts</a>
+</nav>
+<figure><figcaption><b>1 &nbsp; Comparison of both Slider priors</b> &nbsp; <a href='figures/all_reported_overview.pdf'>PDF</a>
+<a href='figures/all_reported_overview.png'>PNG</a></figcaption><img loading='lazy' alt='Comparison of both Slider priors' src='figures/all_reported_overview.png'>
+</figure>
+<figure><figcaption><b>2 &nbsp; Are additional credible sets enriched?</b> &nbsp; <a href='figures/all_reported_npmle_groups.pdf'>PDF</a>
+<a href='figures/all_reported_npmle_groups.png'>PNG</a></figcaption><img loading='lazy' alt='Are additional credible sets enriched?' src='figures/all_reported_npmle_groups.png'>
+</figure>
+<figure><figcaption><b>3 &nbsp; How do additional sets compare with shared sets?</b> &nbsp; <a href='figures/all_reported_npmle_additional.pdf'>PDF</a>
+<a href='figures/all_reported_npmle_additional.png'>PNG</a></figcaption><img loading='lazy' alt='How do additional sets compare with shared sets?' src='figures/all_reported_npmle_additional.png'>
+</figure>
+<figure><figcaption><b>4 &nbsp; How does support shift across all and matched signals?</b> &nbsp; <a href='figures/all_reported_npmle_all.pdf'>PDF</a>
+<a href='figures/all_reported_npmle_all.png'>PNG</a></figcaption><img loading='lazy' alt='How does support shift across all and matched signals?' src='figures/all_reported_npmle_all.png'>
+</figure>
+<figure><figcaption><b>5 &nbsp; Does posterior support change with the lead SNP?</b> &nbsp; <a href='figures/all_reported_npmle_leads.pdf'>PDF</a>
+<a href='figures/all_reported_npmle_leads.png'>PNG</a></figcaption><img loading='lazy' alt='Does posterior support change with the lead SNP?' src='figures/all_reported_npmle_leads.png'>
+</figure>
+<figure><figcaption><b>6 &nbsp; Posterior redistribution and lead replacements</b> &nbsp; <a href='figures/all_reported_npmle_direct.pdf'>PDF</a>
+<a href='figures/all_reported_npmle_direct.png'>PNG</a></figcaption><img loading='lazy' alt='Posterior redistribution and lead replacements' src='figures/all_reported_npmle_direct.png'>
+</figure>
+<figure><figcaption><b>7 &nbsp; Where does the excess annotation occur?</b> &nbsp; <a href='figures/all_reported_npmle_discovery.pdf'>PDF</a>
+<a href='figures/all_reported_npmle_discovery.png'>PNG</a></figcaption><img loading='lazy' alt='Where does the excess annotation occur?' src='figures/all_reported_npmle_discovery.png'>
+</figure>
+<figure><figcaption><b>8 &nbsp; Do disjoint additions differ within a region?</b> &nbsp; <a href='figures/all_reported_npmle_disjoint.pdf'>PDF</a>
+<a href='figures/all_reported_npmle_disjoint.png'>PNG</a></figcaption><img loading='lazy' alt='Do disjoint additions differ within a region?' src='figures/all_reported_npmle_disjoint.png'>
+</figure>
+<figure><figcaption><b>9 &nbsp; What can partially measured assays tell us?</b> &nbsp; <a href='figures/all_reported_npmle_coverage.pdf'>PDF</a>
+<a href='figures/all_reported_npmle_coverage.png'>PNG</a></figcaption><img loading='lazy' alt='What can partially measured assays tell us?' src='figures/all_reported_npmle_coverage.png'>
+</figure>
+<figure><figcaption><b>10 &nbsp; PIP profiles  /  DNase clusters, phastCons elements, Segmental duplications</b> &nbsp; <a href='figures/all_reported_npmle_pip.pdf'>PDF</a>
+<a href='figures/all_reported_npmle_pip.png'>PNG</a></figcaption><img loading='lazy' alt='PIP profiles  /  DNase clusters, phastCons elements, Segmental duplications' src='figures/all_reported_npmle_pip.png'>
+</figure>
+<figure><figcaption><b>11 &nbsp; PIP profiles  /  K562   /   Tier 1, K562   /   Tiers 1 + 2</b> &nbsp; <a href='figures/all_reported_npmle_pip_2.pdf'>PDF</a>
+<a href='figures/all_reported_npmle_pip_2.png'>PNG</a></figcaption><img loading='lazy' alt='PIP profiles  /  K562   /   Tier 1, K562   /   Tiers 1 + 2' src='figures/all_reported_npmle_pip_2.png'>
+</figure>
+<figure><figcaption><b>12 &nbsp; PIP profiles  /  HepG2   /   Tier 1, HepG2   /   Tiers 1 + 2</b> &nbsp; <a href='figures/all_reported_npmle_pip_3.pdf'>PDF</a>
+<a href='figures/all_reported_npmle_pip_3.png'>PNG</a></figcaption><img loading='lazy' alt='PIP profiles  /  HepG2   /   Tier 1, HepG2   /   Tiers 1 + 2' src='figures/all_reported_npmle_pip_3.png'>
+</figure>
+<figure><figcaption><b>13 &nbsp; MPRA hit rates for distinct variants</b> &nbsp; <a href='figures/all_reported_npmle_mpra.pdf'>PDF</a>
+<a href='figures/all_reported_npmle_mpra.png'>PNG</a></figcaption><img loading='lazy' alt='MPRA hit rates for distinct variants' src='figures/all_reported_npmle_mpra.png'>
+</figure>
+<figure><figcaption><b>14 &nbsp; Tissue patterns</b> &nbsp; <a href='figures/all_reported_npmle_heat.pdf'>PDF</a>
+<a href='figures/all_reported_npmle_heat.png'>PNG</a></figcaption><img loading='lazy' alt='Tissue patterns' src='figures/all_reported_npmle_heat.png'>
+</figure>
+</details>
+<details><summary>Slider NPMLE vs SuSiE 1.0 &nbsp; / &nbsp; Purity &gt; 0.5 &nbsp; &middot; &nbsp; 10 figures</summary>
+<p>Percentage-point differences with pointwise 95% intervals</p>
+<div class='scroll'><table><thead><tr><th>Annotation</th><th>Additional vs local</th><th>Additional vs shared</th><th>Shared pairs</th><th>Changed lead</th><th>Changed minus same</th><th>Lead annotation</th></tr></thead><tbody><tr><th>DNase clusters</th><td><b class='pos'>+3.66</b><small>[+2.35, +5.09]</small></td><td><b class='neg'>-3.56</b><small>[-4.90, -2.08]</small></td><td><b class='pos'>+0.04</b><small>[-0.004, +0.08]</small></td><td><b class='pos'>+0.56</b><small>[-0.12, +1.20]</small></td><td><b class='pos'>+0.54</b><small>[-0.04, +1.21]</small></td><td><b class='pos'>+1.37</b><small>[-2.40, +4.88]</small></td></tr><tr><th>phastCons elements</th><td><b class='pos'>+0.69</b><small>[+0.23, +1.17]</small></td><td><b class='neg'>-0.78</b><small>[-1.45, -0.18]</small></td><td><b class='pos'>+0.02</b><small>[-0.0036, +0.04]</small></td><td><b class='neg'>-0.01</b><small>[-0.32, +0.29]</small></td><td><b class='neg'>-0.03</b><small>[-0.35, +0.27]</small></td><td><b class='pos'>+0.57</b><small>[-1.37, +2.32]</small></td></tr><tr><th>Segmental duplications</th><td><b class='pos'>+6.29</b><small>[+3.81, +9.01]</small></td><td><b class='pos'>+3.24</b><small>[+1.27, +5.32]</small></td><td><b class='pos'>+0.003</b><small>[-0.03, +0.04]</small></td><td><b class='neg'>-0.06</b><small>[-0.48, +0.35]</small></td><td><b class='neg'>-0.08</b><small>[-0.46, +0.31]</small></td><td><b class='neg'>-1.14</b><small>[-2.90, +0.68]</small></td></tr><tr><th>K562   /   Tier 1</th><td><b class=''>0.00</b><small>No interval</small></td><td><b class='neg'>-2.59</b><small>No interval</small></td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td><b class=''>0.00</b><small>No interval</small></td></tr><tr><th>K562   /   Tiers 1 + 2</th><td><b class='pos'>+41.94</b><small>No interval</small></td><td><b class='pos'>+42.23</b><small>No interval</small></td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td><b class=''>0.00</b><small>No interval</small></td></tr><tr><th>HepG2   /   Tier 1</th><td><b class=''>0.00</b><small>No interval</small></td><td><b class='pos'>+2.57</b><small>No interval</small></td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td><b class=''>0.00</b><small>No interval</small></td></tr><tr><th>HepG2   /   Tiers 1 + 2</th><td><b class='neg'>-14.29</b><small>No interval</small></td><td><b class='neg'>-11.65</b><small>No interval</small></td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td><b class=''>0.00</b><small>No interval</small></td></tr></tbody></table></div>
+<p>Tables include both priors. Filter the method column before combining any counts.</p><nav>
+<a href='tables/purity_gt_0.5/enrichment_summary.csv'>CS scores</a> <a href='tables/purity_gt_0.5/enrichment_contrasts.csv'>CS contrasts</a> <a href='tables/purity_gt_0.5/changed_minus_same.csv'>Lead strata</a> <a href='tables/purity_gt_0.5/lead_gains_and_losses.csv'>Lead gains and losses</a> <a href='tables/purity_gt_0.5/tissue_effects.csv'>Tissue estimates</a> <a href='tables/purity_gt_0.5/signal_counts.csv'>CS counts</a> <a href='tables/purity_gt_0.5/fit_counts.csv'>Fit counts</a>
+</nav>
+<figure><figcaption><b>15 &nbsp; Comparison of both Slider priors</b> &nbsp; <a href='figures/purity_gt_0.5_overview.pdf'>PDF</a>
+<a href='figures/purity_gt_0.5_overview.png'>PNG</a></figcaption><img loading='lazy' alt='Comparison of both Slider priors' src='figures/purity_gt_0.5_overview.png'>
+</figure>
+<figure><figcaption><b>16 &nbsp; Are additional credible sets enriched?</b> &nbsp; <a href='figures/purity_gt_0.5_npmle_groups.pdf'>PDF</a>
+<a href='figures/purity_gt_0.5_npmle_groups.png'>PNG</a></figcaption><img loading='lazy' alt='Are additional credible sets enriched?' src='figures/purity_gt_0.5_npmle_groups.png'>
+</figure>
+<figure><figcaption><b>17 &nbsp; How do additional sets compare with shared sets?</b> &nbsp; <a href='figures/purity_gt_0.5_npmle_additional.pdf'>PDF</a>
+<a href='figures/purity_gt_0.5_npmle_additional.png'>PNG</a></figcaption><img loading='lazy' alt='How do additional sets compare with shared sets?' src='figures/purity_gt_0.5_npmle_additional.png'>
+</figure>
+<figure><figcaption><b>18 &nbsp; How does support shift across all and matched signals?</b> &nbsp; <a href='figures/purity_gt_0.5_npmle_all.pdf'>PDF</a>
+<a href='figures/purity_gt_0.5_npmle_all.png'>PNG</a></figcaption><img loading='lazy' alt='How does support shift across all and matched signals?' src='figures/purity_gt_0.5_npmle_all.png'>
+</figure>
+<figure><figcaption><b>19 &nbsp; Does posterior support change with the lead SNP?</b> &nbsp; <a href='figures/purity_gt_0.5_npmle_leads.pdf'>PDF</a>
+<a href='figures/purity_gt_0.5_npmle_leads.png'>PNG</a></figcaption><img loading='lazy' alt='Does posterior support change with the lead SNP?' src='figures/purity_gt_0.5_npmle_leads.png'>
+</figure>
+<figure><figcaption><b>20 &nbsp; Posterior redistribution and lead replacements</b> &nbsp; <a href='figures/purity_gt_0.5_npmle_direct.pdf'>PDF</a>
+<a href='figures/purity_gt_0.5_npmle_direct.png'>PNG</a></figcaption><img loading='lazy' alt='Posterior redistribution and lead replacements' src='figures/purity_gt_0.5_npmle_direct.png'>
+</figure>
+<figure><figcaption><b>21 &nbsp; Where does the excess annotation occur?</b> &nbsp; <a href='figures/purity_gt_0.5_npmle_discovery.pdf'>PDF</a>
+<a href='figures/purity_gt_0.5_npmle_discovery.png'>PNG</a></figcaption><img loading='lazy' alt='Where does the excess annotation occur?' src='figures/purity_gt_0.5_npmle_discovery.png'>
+</figure>
+<figure><figcaption><b>22 &nbsp; Do disjoint additions differ within a region?</b> &nbsp; <a href='figures/purity_gt_0.5_npmle_disjoint.pdf'>PDF</a>
+<a href='figures/purity_gt_0.5_npmle_disjoint.png'>PNG</a></figcaption><img loading='lazy' alt='Do disjoint additions differ within a region?' src='figures/purity_gt_0.5_npmle_disjoint.png'>
+</figure>
+<figure><figcaption><b>23 &nbsp; What can partially measured assays tell us?</b> &nbsp; <a href='figures/purity_gt_0.5_npmle_coverage.pdf'>PDF</a>
+<a href='figures/purity_gt_0.5_npmle_coverage.png'>PNG</a></figcaption><img loading='lazy' alt='What can partially measured assays tell us?' src='figures/purity_gt_0.5_npmle_coverage.png'>
+</figure>
+<figure><figcaption><b>24 &nbsp; Tissue patterns</b> &nbsp; <a href='figures/purity_gt_0.5_npmle_heat.pdf'>PDF</a>
+<a href='figures/purity_gt_0.5_npmle_heat.png'>PNG</a></figcaption><img loading='lazy' alt='Tissue patterns' src='figures/purity_gt_0.5_npmle_heat.png'>
+</figure>
+</details>
+<details><summary>Slider unimodal vs SuSiE 1.0 &nbsp; / &nbsp; All reported CSs &nbsp; &middot; &nbsp; 13 figures</summary>
+<p>Percentage-point differences with pointwise 95% intervals</p>
+<div class='scroll'><table><thead><tr><th>Annotation</th><th>Additional vs local</th><th>Additional vs shared</th><th>Shared pairs</th><th>Changed lead</th><th>Changed minus same</th><th>Lead annotation</th></tr></thead><tbody><tr><th>DNase clusters</th><td><b class='pos'>+2.56</b><small>[-0.13, +5.31]</small></td><td><b class='neg'>-4.44</b><small>[-7.11, -1.71]</small></td><td><b class='pos'>+0.09</b><small>[+0.04, +0.15]</small></td><td><b class='pos'>+0.84</b><small>[+0.05, +1.65]</small></td><td><b class='pos'>+0.77</b><small>[-0.07, +1.60]</small></td><td><b class='pos'>+0.65</b><small>[-3.00, +3.96]</small></td></tr><tr><th>phastCons elements</th><td><b class='pos'>+0.62</b><small>[-0.37, +1.67]</small></td><td><b class='neg'>-0.80</b><small>[-1.89, +0.29]</small></td><td><b class='pos'>+0.01</b><small>[-0.01, +0.03]</small></td><td><b class='neg'>-0.03</b><small>[-0.35, +0.28]</small></td><td><b class='neg'>-0.04</b><small>[-0.34, +0.25]</small></td><td><b class='pos'>+0.83</b><small>[-0.93, +2.47]</small></td></tr><tr><th>Segmental duplications</th><td><b class='pos'>+9.55</b><small>[+5.57, +14.12]</small></td><td><b class='pos'>+6.38</b><small>[+2.65, +10.37]</small></td><td><b class='pos'>+0.04</b><small>[-0.01, +0.08]</small></td><td><b class='pos'>+0.10</b><small>[-0.54, +0.68]</small></td><td><b class='pos'>+0.06</b><small>[-0.51, +0.65]</small></td><td><b class='neg'>-0.93</b><small>[-2.88, +0.83]</small></td></tr><tr><th>K562   /   Tier 1</th><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td><b class=''>0.00</b><small>No interval</small></td></tr><tr><th>K562   /   Tiers 1 + 2</th><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td><b class=''>0.00</b><small>No interval</small></td></tr><tr><th>HepG2   /   Tier 1</th><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td><b class=''>0.00</b><small>No interval</small></td></tr><tr><th>HepG2   /   Tiers 1 + 2</th><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td><b class=''>0.00</b><small>No interval</small></td></tr></tbody></table></div>
+<p>Tables include both priors. Filter the method column before combining any counts.</p><nav>
+<a href='tables/all_reported/enrichment_summary.csv'>CS scores</a> <a href='tables/all_reported/enrichment_contrasts.csv'>CS contrasts</a> <a href='tables/all_reported/changed_minus_same.csv'>Lead strata</a> <a href='tables/all_reported/lead_gains_and_losses.csv'>Lead gains and losses</a> <a href='tables/all_reported/tissue_effects.csv'>Tissue estimates</a> <a href='tables/all_reported/pip_contrasts.csv'>PIP contrasts</a> <a href='tables/all_reported/mpra_hit_rates.csv'>MPRA rates</a> <a href='tables/all_reported/signal_counts.csv'>CS counts</a> <a href='tables/all_reported/fit_counts.csv'>Fit counts</a>
+</nav>
+<figure><figcaption><b>25 &nbsp; Are additional credible sets enriched?</b> &nbsp; <a href='figures/all_reported_unimodal_groups.pdf'>PDF</a>
+<a href='figures/all_reported_unimodal_groups.png'>PNG</a></figcaption><img loading='lazy' alt='Are additional credible sets enriched?' src='figures/all_reported_unimodal_groups.png'>
+</figure>
+<figure><figcaption><b>26 &nbsp; How do additional sets compare with shared sets?</b> &nbsp; <a href='figures/all_reported_unimodal_additional.pdf'>PDF</a>
+<a href='figures/all_reported_unimodal_additional.png'>PNG</a></figcaption><img loading='lazy' alt='How do additional sets compare with shared sets?' src='figures/all_reported_unimodal_additional.png'>
+</figure>
+<figure><figcaption><b>27 &nbsp; How does support shift across all and matched signals?</b> &nbsp; <a href='figures/all_reported_unimodal_all.pdf'>PDF</a>
+<a href='figures/all_reported_unimodal_all.png'>PNG</a></figcaption><img loading='lazy' alt='How does support shift across all and matched signals?' src='figures/all_reported_unimodal_all.png'>
+</figure>
+<figure><figcaption><b>28 &nbsp; Does posterior support change with the lead SNP?</b> &nbsp; <a href='figures/all_reported_unimodal_leads.pdf'>PDF</a>
+<a href='figures/all_reported_unimodal_leads.png'>PNG</a></figcaption><img loading='lazy' alt='Does posterior support change with the lead SNP?' src='figures/all_reported_unimodal_leads.png'>
+</figure>
+<figure><figcaption><b>29 &nbsp; Posterior redistribution and lead replacements</b> &nbsp; <a href='figures/all_reported_unimodal_direct.pdf'>PDF</a>
+<a href='figures/all_reported_unimodal_direct.png'>PNG</a></figcaption><img loading='lazy' alt='Posterior redistribution and lead replacements' src='figures/all_reported_unimodal_direct.png'>
+</figure>
+<figure><figcaption><b>30 &nbsp; Where does the excess annotation occur?</b> &nbsp; <a href='figures/all_reported_unimodal_discovery.pdf'>PDF</a>
+<a href='figures/all_reported_unimodal_discovery.png'>PNG</a></figcaption><img loading='lazy' alt='Where does the excess annotation occur?' src='figures/all_reported_unimodal_discovery.png'>
+</figure>
+<figure><figcaption><b>31 &nbsp; Do disjoint additions differ within a region?</b> &nbsp; <a href='figures/all_reported_unimodal_disjoint.pdf'>PDF</a>
+<a href='figures/all_reported_unimodal_disjoint.png'>PNG</a></figcaption><img loading='lazy' alt='Do disjoint additions differ within a region?' src='figures/all_reported_unimodal_disjoint.png'>
+</figure>
+<figure><figcaption><b>32 &nbsp; What can partially measured assays tell us?</b> &nbsp; <a href='figures/all_reported_unimodal_coverage.pdf'>PDF</a>
+<a href='figures/all_reported_unimodal_coverage.png'>PNG</a></figcaption><img loading='lazy' alt='What can partially measured assays tell us?' src='figures/all_reported_unimodal_coverage.png'>
+</figure>
+<figure><figcaption><b>33 &nbsp; PIP profiles  /  DNase clusters, phastCons elements, Segmental duplications</b> &nbsp; <a href='figures/all_reported_unimodal_pip.pdf'>PDF</a>
+<a href='figures/all_reported_unimodal_pip.png'>PNG</a></figcaption><img loading='lazy' alt='PIP profiles  /  DNase clusters, phastCons elements, Segmental duplications' src='figures/all_reported_unimodal_pip.png'>
+</figure>
+<figure><figcaption><b>34 &nbsp; PIP profiles  /  K562   /   Tier 1, K562   /   Tiers 1 + 2</b> &nbsp; <a href='figures/all_reported_unimodal_pip_2.pdf'>PDF</a>
+<a href='figures/all_reported_unimodal_pip_2.png'>PNG</a></figcaption><img loading='lazy' alt='PIP profiles  /  K562   /   Tier 1, K562   /   Tiers 1 + 2' src='figures/all_reported_unimodal_pip_2.png'>
+</figure>
+<figure><figcaption><b>35 &nbsp; PIP profiles  /  HepG2   /   Tier 1, HepG2   /   Tiers 1 + 2</b> &nbsp; <a href='figures/all_reported_unimodal_pip_3.pdf'>PDF</a>
+<a href='figures/all_reported_unimodal_pip_3.png'>PNG</a></figcaption><img loading='lazy' alt='PIP profiles  /  HepG2   /   Tier 1, HepG2   /   Tiers 1 + 2' src='figures/all_reported_unimodal_pip_3.png'>
+</figure>
+<figure><figcaption><b>36 &nbsp; MPRA hit rates for distinct variants</b> &nbsp; <a href='figures/all_reported_unimodal_mpra.pdf'>PDF</a>
+<a href='figures/all_reported_unimodal_mpra.png'>PNG</a></figcaption><img loading='lazy' alt='MPRA hit rates for distinct variants' src='figures/all_reported_unimodal_mpra.png'>
+</figure>
+<figure><figcaption><b>37 &nbsp; Tissue patterns</b> &nbsp; <a href='figures/all_reported_unimodal_heat.pdf'>PDF</a>
+<a href='figures/all_reported_unimodal_heat.png'>PNG</a></figcaption><img loading='lazy' alt='Tissue patterns' src='figures/all_reported_unimodal_heat.png'>
+</figure>
+</details>
+<details><summary>Slider unimodal vs SuSiE 1.0 &nbsp; / &nbsp; Purity &gt; 0.5 &nbsp; &middot; &nbsp; 9 figures</summary>
+<p>Percentage-point differences with pointwise 95% intervals</p>
+<div class='scroll'><table><thead><tr><th>Annotation</th><th>Additional vs local</th><th>Additional vs shared</th><th>Shared pairs</th><th>Changed lead</th><th>Changed minus same</th><th>Lead annotation</th></tr></thead><tbody><tr><th>DNase clusters</th><td><b class='pos'>+3.69</b><small>[+2.25, +5.16]</small></td><td><b class='neg'>-3.53</b><small>[-4.98, -2.12]</small></td><td><b class='pos'>+0.04</b><small>[-0.0019, +0.08]</small></td><td><b class='pos'>+0.58</b><small>[-0.09, +1.21]</small></td><td><b class='pos'>+0.56</b><small>[-0.09, +1.22]</small></td><td><b class='pos'>+1.27</b><small>[-2.48, +5.03]</small></td></tr><tr><th>phastCons elements</th><td><b class='pos'>+0.72</b><small>[+0.25, +1.25]</small></td><td><b class='neg'>-0.75</b><small>[-1.40, -0.10]</small></td><td><b class='pos'>+0.02</b><small>[-0.0039, +0.04]</small></td><td><b class='neg'>-0.01</b><small>[-0.32, +0.28]</small></td><td><b class='neg'>-0.03</b><small>[-0.33, +0.29]</small></td><td><b class='pos'>+0.58</b><small>[-1.33, +2.45]</small></td></tr><tr><th>Segmental duplications</th><td><b class='pos'>+6.41</b><small>[+4.08, +8.90]</small></td><td><b class='pos'>+3.37</b><small>[+1.52, +5.33]</small></td><td><b class='pos'>+0.0038</b><small>[-0.02, +0.04]</small></td><td><b class='neg'>-0.05</b><small>[-0.43, +0.36]</small></td><td><b class='neg'>-0.06</b><small>[-0.45, +0.34]</small></td><td><b class='neg'>-1.16</b><small>[-3.04, +0.85]</small></td></tr><tr><th>K562   /   Tier 1</th><td><b class=''>0.00</b><small>No interval</small></td><td><b class='neg'>-2.59</b><small>No interval</small></td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td><b class=''>0.00</b><small>No interval</small></td></tr><tr><th>K562   /   Tiers 1 + 2</th><td><b class='pos'>+41.94</b><small>No interval</small></td><td><b class='pos'>+42.22</b><small>No interval</small></td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td><b class=''>0.00</b><small>No interval</small></td></tr><tr><th>HepG2   /   Tier 1</th><td><b class=''>0.00</b><small>No interval</small></td><td><b class='pos'>+2.57</b><small>No interval</small></td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td><b class=''>0.00</b><small>No interval</small></td></tr><tr><th>HepG2   /   Tiers 1 + 2</th><td><b class='neg'>-14.29</b><small>No interval</small></td><td><b class='neg'>-11.65</b><small>No interval</small></td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td class='missing'>Unavailable</td><td><b class=''>0.00</b><small>No interval</small></td></tr></tbody></table></div>
+<p>Tables include both priors. Filter the method column before combining any counts.</p><nav>
+<a href='tables/purity_gt_0.5/enrichment_summary.csv'>CS scores</a> <a href='tables/purity_gt_0.5/enrichment_contrasts.csv'>CS contrasts</a> <a href='tables/purity_gt_0.5/changed_minus_same.csv'>Lead strata</a> <a href='tables/purity_gt_0.5/lead_gains_and_losses.csv'>Lead gains and losses</a> <a href='tables/purity_gt_0.5/tissue_effects.csv'>Tissue estimates</a> <a href='tables/purity_gt_0.5/signal_counts.csv'>CS counts</a> <a href='tables/purity_gt_0.5/fit_counts.csv'>Fit counts</a>
+</nav>
+<figure><figcaption><b>38 &nbsp; Are additional credible sets enriched?</b> &nbsp; <a href='figures/purity_gt_0.5_unimodal_groups.pdf'>PDF</a>
+<a href='figures/purity_gt_0.5_unimodal_groups.png'>PNG</a></figcaption><img loading='lazy' alt='Are additional credible sets enriched?' src='figures/purity_gt_0.5_unimodal_groups.png'>
+</figure>
+<figure><figcaption><b>39 &nbsp; How do additional sets compare with shared sets?</b> &nbsp; <a href='figures/purity_gt_0.5_unimodal_additional.pdf'>PDF</a>
+<a href='figures/purity_gt_0.5_unimodal_additional.png'>PNG</a></figcaption><img loading='lazy' alt='How do additional sets compare with shared sets?' src='figures/purity_gt_0.5_unimodal_additional.png'>
+</figure>
+<figure><figcaption><b>40 &nbsp; How does support shift across all and matched signals?</b> &nbsp; <a href='figures/purity_gt_0.5_unimodal_all.pdf'>PDF</a>
+<a href='figures/purity_gt_0.5_unimodal_all.png'>PNG</a></figcaption><img loading='lazy' alt='How does support shift across all and matched signals?' src='figures/purity_gt_0.5_unimodal_all.png'>
+</figure>
+<figure><figcaption><b>41 &nbsp; Does posterior support change with the lead SNP?</b> &nbsp; <a href='figures/purity_gt_0.5_unimodal_leads.pdf'>PDF</a>
+<a href='figures/purity_gt_0.5_unimodal_leads.png'>PNG</a></figcaption><img loading='lazy' alt='Does posterior support change with the lead SNP?' src='figures/purity_gt_0.5_unimodal_leads.png'>
+</figure>
+<figure><figcaption><b>42 &nbsp; Posterior redistribution and lead replacements</b> &nbsp; <a href='figures/purity_gt_0.5_unimodal_direct.pdf'>PDF</a>
+<a href='figures/purity_gt_0.5_unimodal_direct.png'>PNG</a></figcaption><img loading='lazy' alt='Posterior redistribution and lead replacements' src='figures/purity_gt_0.5_unimodal_direct.png'>
+</figure>
+<figure><figcaption><b>43 &nbsp; Where does the excess annotation occur?</b> &nbsp; <a href='figures/purity_gt_0.5_unimodal_discovery.pdf'>PDF</a>
+<a href='figures/purity_gt_0.5_unimodal_discovery.png'>PNG</a></figcaption><img loading='lazy' alt='Where does the excess annotation occur?' src='figures/purity_gt_0.5_unimodal_discovery.png'>
+</figure>
+<figure><figcaption><b>44 &nbsp; Do disjoint additions differ within a region?</b> &nbsp; <a href='figures/purity_gt_0.5_unimodal_disjoint.pdf'>PDF</a>
+<a href='figures/purity_gt_0.5_unimodal_disjoint.png'>PNG</a></figcaption><img loading='lazy' alt='Do disjoint additions differ within a region?' src='figures/purity_gt_0.5_unimodal_disjoint.png'>
+</figure>
+<figure><figcaption><b>45 &nbsp; What can partially measured assays tell us?</b> &nbsp; <a href='figures/purity_gt_0.5_unimodal_coverage.pdf'>PDF</a>
+<a href='figures/purity_gt_0.5_unimodal_coverage.png'>PNG</a></figcaption><img loading='lazy' alt='What can partially measured assays tell us?' src='figures/purity_gt_0.5_unimodal_coverage.png'>
+</figure>
+<figure><figcaption><b>46 &nbsp; Tissue patterns</b> &nbsp; <a href='figures/purity_gt_0.5_unimodal_heat.pdf'>PDF</a>
+<a href='figures/purity_gt_0.5_unimodal_heat.png'>PNG</a></figcaption><img loading='lazy' alt='Tissue patterns' src='figures/purity_gt_0.5_unimodal_heat.png'>
+</figure>
+</details>
+<h2>Interpretation</h2>
+<p>Intervals resample genomic loci with 1000 draws. These are exploratory estimates across correlated annotations. Intervals are pointwise and tissue results are descriptive. Missing intervals are not evidence of no effect.</p>
+<p>The full posterior requires annotation for every tested SNP. Conditional scores use only measured mass and a minimum coverage threshold. See <a href='code/README.md'>the analysis notes</a> and <a href='tables/settings.csv'>source settings</a> for definitions.</p>
+<p>Verified run &nbsp; <code>8f79c76c10da0bff72ac3bb867abdb24</code></p></main></body></html>

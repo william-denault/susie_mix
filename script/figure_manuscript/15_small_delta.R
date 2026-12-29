@@ -10,10 +10,10 @@ small_delta_ticks <- c(.05, .10, .20, .35, .50)
 small_delta_ink <- "#142D41"
 small_delta_grid <- "#DDE5EA"
 
-# The original run stops at 0.50. Accept 1.00 only when it has actually been fitted.
+# Accept the extended scenarios only when they have actually been fitted.
 small_delta_magnitudes <- function(scenarios) {
   x <- sort(unique(as.numeric(as.character(scenarios[scenarios != "mixed"]))))
-  if (!setequal(x, small_delta_ticks) && !setequal(x, c(small_delta_ticks, 1)))
+  if (!all(small_delta_ticks %in% x) || !all(x %in% c(0, small_delta_ticks, .75, 1)))
     stop("Unexpected common magnitudes. Check the simulation design.")
   x
 }
@@ -97,14 +97,17 @@ small_delta_panels <- function(tab, group = "K") {
   rate <- function(metric_name, gain = FALSE) {
     d <- perf[perf$metric == metric_name, ]
     if (gain) d <- d[d$method != "additive", ]
-    data.frame(stratum = d[[group]], x = as.numeric(d$scenario), method = d$method,
-               y = 100 * if (gain) d$diff_estimate else d$estimate,
-               lo = 100 * if (gain) d$diff_lo else pmax(d$lo, 0),
-               hi = 100 * if (gain) d$diff_hi else pmin(d$hi, 1))
+    out <- data.frame(stratum = d[[group]], x = as.numeric(d$scenario), method = d$method,
+                      y = 100 * if (gain) d$diff_estimate else d$estimate,
+                      lo = 100 * if (gain) d$diff_lo else pmax(d$lo, 0),
+                      hi = 100 * if (gain) d$diff_hi else pmin(d$hi, 1))
+    out$direction <- d$direction
+    out
   }
   a <- tab$detection
   detection <- data.frame(stratum = a[[group]], x = a$magnitude, method = "slider",
                           y = a$cs_detected_pct, lfsr = a$lfsr_lt)
+  detection$direction <- a$direction
   list(power = rate("power"), coverage = rate("coverage"),
        gain = rate("power", TRUE), detection = detection)
 }
@@ -112,9 +115,22 @@ small_delta_panels <- function(tab, group = "K") {
 small_delta_limits <- function(d, key) {
   if (key == "detection") return(c(-2, 102))
   limits <- range(c(d$y, d$lo, d$hi, if (key == "coverage") 95), finite = TRUE)
-  if (key == "gain") return(c(-1, 1) * max(1, 1.1*abs(limits)))
+  if (key == "gain") {
+    # Use the observed paired interval endpoints, with room for the end caps.
+    pad <- if (diff(limits) > 0) .045 * diff(limits) else .5
+    return(limits + c(-pad, pad))
+  }
   span <- max(5, diff(limits))
   c(max(-1, mean(limits) - .59*span), min(101, mean(limits) + .59*span))
+}
+
+# Use identical whiskers for absolute and paired power. The latter use the
+# paired SE from the replicate blocks and can be shorter than a plot symbol.
+small_delta_bars <- function(x, lo, hi, color, step, size = 1) {
+  cap <- min(xinch(.020 * size), .36 * step)
+  segments(x, lo, x, hi, col = color, lwd = 1.06 * size)
+  for (end in list(lo, hi))
+    segments(x - cap, end, x + cap, end, col = color, lwd = 1.06 * size)
 }
 
 small_delta_start <- function() {
@@ -137,27 +153,32 @@ small_delta_legend <- function(x, y, detection = FALSE, cex = 1, gap = "") {
 }
 
 # Use the true numerical spacing. Explicit labels keep 0.05 and 0.10 visible.
-small_delta_panel <- function(d, key, region, lim, compact = FALSE, left = TRUE, bottom = TRUE) {
+small_delta_panel <- function(d, key, region, lim, compact = FALSE, left = TRUE, bottom = TRUE,
+                              draw_series = NULL, y_ticks = NULL) {
   par(fig = region, mar = rep(0,4), new = TRUE, mgp = c(2,.4,0), tcl = -.22)
   plot.new()
   ticks <- sort(unique(d$x))
   plot.window(range(ticks) + c(-.038,.038), lim, xaxs = "i", yaxs = "i")
-  at <- pretty(lim, n = if (compact) 4 else 5)
+  at <- if (is.null(y_ticks)) pretty(lim, n = if (compact) 4 else 5) else y_ticks
   at <- at[at >= lim[1] & at <= lim[2]]
+  if (key != "gain") at <- at[at >= 0 & at <= 100]
   abline(h = at, col = small_delta_grid, lwd = .8)
   if (key %in% c("coverage","gain"))
     abline(h = if (key == "coverage") 95 else 0, col = "#496273", lty = 2, lwd = 1)
-  if (left) axis(2, at, las = 1, cex.axis = if (compact) .85 else .93, gap.axis = 0)
+  tick_cex <- if (compact) .85 else if (length(at) > 11) .79 else .93
+  if (left) axis(2, at, las = 1, cex.axis = tick_cex, gap.axis = 0)
   axis(1, ticks, labels = FALSE)
   if (bottom) {
     labs <- sprintf("%.2f", ticks)
     if (compact || max(ticks) == 1) labs <- sub("^0", "", labs)
+    labs[ticks == 0] <- "0"
     size <- if (compact) .83 else .93
     row <- rep(.4, length(ticks))
-    if (diff(ticks[1:2]) < 1.1*strwidth(labs[1], cex = size)) row[2] <- 1.2
+    if (diff(ticks[1:2]) < 1.1*max(strwidth(labs[1:2], cex = size))) row[2] <- 1.2
     mtext(labs, 1, at = ticks, line = row, cex = size)
   }
   box(bty = "l", col = "#476175")
+  if (!is.null(draw_series)) return(draw_series(d, key))
   if (key == "detection") {
     for (i in 1:2) {
       a <- d[d$lfsr == c(.05,.10)[i], ]
@@ -169,16 +190,19 @@ small_delta_panel <- function(d, key, region, lim, compact = FALSE, left = TRUE,
     return(invisible(NULL))
   }
   methods <- intersect(names(small_delta_labels), d$method)
-  shifts <- (seq_along(methods) - mean(seq_along(methods))) * if (max(ticks) == 1) .013 else .009
+  step <- if (max(ticks) == 1) .014 else .009
+  if (key == "gain") step <- step * 1.35
+  shifts <- (seq_along(methods) - mean(seq_along(methods))) * step
   for (i in seq_along(methods)) {
     m <- methods[i]
     a <- d[d$method == m, ]
     a <- a[order(a$x), ]
     x <- a$x + shifts[i]
     color <- small_delta_colors[m]
-    segments(x, a$lo, x, a$hi, col = color, lwd = if (compact) .93 else 1.15)
-    lines(x, a$y, col = color, lwd = 1.45)
-    points(x, a$y, col = color, pch = small_delta_shapes[m], cex = if (compact) .81 else 1.04)
+    lines(x, a$y, col = color, lwd = 1.35)
+    small_delta_bars(x, a$lo, a$hi, color, step, if (compact) .82 else 1)
+    points(x, a$y, col = color, pch = small_delta_shapes[m],
+           cex = (if (compact) .75 else .94) * (if (key == "gain") .72 else 1))
   }
 }
 

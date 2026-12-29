@@ -84,8 +84,28 @@ agreement_scores <- function(s, folder, method) {
   plots <- file.path(folder, "vs_susie1.0", "plot")
   id <- agreement_id(s)
   stopifnot(!anyDuplicated(id))
-  if (file.exists(full) || file.exists(csv)) {
-    d <- if (file.exists(full)) readRDS(full)$results else read.csv(csv)
+  # The recovered four-model export has complete scores for the paired
+  # study. It cannot supply scores for the larger expression scan.
+  paired <- file.path("enrichment/comparison/mix18_followup",
+      "e1997c7d83caa2c6e82a0fcef191cbf6","20261225T224609_2437963",
+      "tables/cs/cs_membership.csv")
+  if (file.exists(full) || file.exists(csv) || file.exists(paired)) {
+    if (file.exists(full)) {
+      d <- readRDS(full)$results
+      src <- "delta_summary"
+    } else if (file.exists(csv)) {
+      d <- read.csv(csv)
+      src <- "score_inputs"
+    } else {
+      d <- read.csv(paired)
+      d <- d[d$method == method, ]
+      ix <- match(id, agreement_id(d))
+      stopifnot(nrow(d)==nrow(s),!anyNA(ix),all(d$n_snps[ix]==s$n_snps),
+                all(abs(d$purity[ix]-s$purity)<1e-8),
+                all(d$paper_class[ix] == unname(c(Replicated="shared",New="new",
+                    Additional="additional","Outside panel"="other_unmatched")[s$panel_group])))
+      src <- "followup_65958480"
+    }
     stopifnot(all(c("gene", "tissue", "cs", "cs_lfsr", "purity") %in% names(d)))
     j <- match(id, agreement_id(d))
     stopifnot(!anyDuplicated(agreement_id(d)), !anyNA(j),
@@ -94,7 +114,7 @@ agreement_scores <- function(s, folder, method) {
     s$cs_lfsr <- d$cs_lfsr[j]
     s$lt05 <- s$cs_lfsr < .05
     s$lt10 <- s$cs_lfsr < .10
-    s$score_source <- if (file.exists(full)) "delta_summary" else "score_inputs"
+    s$score_source <- src
     calls <- file.path(plots, "slider_cs_lfsr_lt_0.05/selected_cs.csv")
     if (file.exists(calls))
       stopifnot(all(s$lt05 == (id %in% agreement_id(read.csv(calls)))))
@@ -441,7 +461,7 @@ plot_agreement_enrichment <- function(out = agreement_out, top_margin = 2.2,
     lines <- c(n+.5, vapply(band, min, numeric(1))-.5)
     segments(labels, lines, xmax + 1.72*inch, lines, col = agreement_rule, lwd = .85)
     lab(labels, head_y, "CS group", adj = 0, font = 2)
-    lab(labels, vapply(band,mean,numeric(1)), classes, adj = 0)
+    lab(labels, vapply(band,mean,numeric(1)), c("Matched","Additional","New"), adj = 0)
     lab(cuts, head_y, "lfsr <", font = 2)
     lab(cuts, n:1, sprintf("%.2f", d$threshold[match(n:1,row)]))
     lab(xmax / 2, head_y, "Percentage of CSs", font = 2)
@@ -451,7 +471,7 @@ plot_agreement_enrichment <- function(out = agreement_out, top_margin = 2.2,
     values <- ifelse(ok, paste0(counts(d$positives), "/", counts(d$n)), "\u2014")
     lab(cols[match(d$method, names(agreement_methods))], row, values)
   } else {
-    text(-.04*xmax, n:1, classes, adj = 1, col = agreement_ink, cex = .92)
+    text(-.04*xmax, n:1, c("Matched","Additional","New"), adj = 1, col = agreement_ink, cex = .92)
     points(c(.06,.58)*xmax, rep(n+.92, 2), pch = 15, col = agreement_cols, cex = 1.15)
     text(c(.12,.64)*xmax, n + .92, agreement_methods, adj = 0, cex = .9,
          col = agreement_ink)

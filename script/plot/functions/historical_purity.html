@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fine-mapping power after purity filtering</title>
+<style>
+:root{--ink:#122f45;--muted:#506779;--line:#d6e0e5;--green:#006f61;--soft:#e5f3ef;--focus:#006f61}
+*{box-sizing:border-box}body{margin:0;background:#f5f8f9;color:var(--ink);font:15px/1.45 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1390px;margin:auto;padding:26px 34px 42px}h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,2.8vw,39px);letter-spacing:-1px;line-height:1.25;margin:5px 0}
+.eyebrow{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--green);font-weight:700}
+h2{font-size:20px;letter-spacing:-.4px}h3{font-size:15px}b,strong{font-weight:650}.sub,small,.note{color:var(--muted)}small,.note{font-size:13px}
+.tools,.row,.legend{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}.row{justify-content:space-between}
+.tools{border-block:1px solid var(--line);margin:17px 0 10px;padding:14px 0;align-items:end;gap:10px 14px}
+label{font-weight:620;font-size:13px;flex:1 0 auto}select,button{font:inherit;background:white;color:var(--ink);border:1px solid #abc0cb;border-radius:5px;cursor:pointer}
+select{margin-top:5px;display:block;width:100%;padding:7px 8px;font-size:14px;font-weight:400}button{padding:7px 12px;font-size:14px;font-weight:580}button:hover{border-color:var(--green);background:var(--soft)}
+:focus-visible{outline:3px solid #0a9687;outline-offset:2px}.dl{background:var(--ink);color:white;border-color:var(--ink)}.dl:hover{background:var(--green);color:white}
+section{margin-top:16px;background:white;padding:18px 21px;border:1px solid var(--line);border-radius:9px}
+#summary{margin:14px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:white;border:1px solid var(--line);border-radius:8px}
+.card{padding:13px 18px;border-left:1px solid var(--line)}.card:first-child{border:0}.card div{font-size:26px;font-weight:650;color:var(--focus);line-height:1.45}
+.card strong{font-size:14px}.card small{display:block}.legend{font-size:13px}.legend i{display:inline-block;margin-right:6px;width:10px;height:10px;border-radius:50%}
+.charts,.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.charts{margin:15px 0 0}
+figure{margin:0}figcaption{font-size:15px;font-weight:650}svg{display:block;width:100%;cursor:crosshair}svg text{font:12px 'Segoe UI',Arial,sans-serif;fill:#405c6e}
+.insight{background:#eef5f7;padding:11px 14px;font-size:14px;border-left:3px solid var(--focus);margin-top:10px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;margin-top:12px}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid #e2eaee}th{font-size:13px;color:#465e70;background:#f2f6f8;font-weight:600}
+td:first-child,th:first-child{text-align:left}td:first-child{font-weight:650}tr.selected td{background:#eaf4f2}td button{font-size:13px;padding:3px 9px;min-width:68px}
+tr.selected button{background:var(--ink);color:white}.smalltable th,.smalltable td{padding:7px 6px;font-size:13px}
+.tiny{font-size:12px;color:var(--muted)}.two>div{min-width:0}.two .sub{font-size:14px;margin-top:4px}
+.care{font-size:14px;padding-top:10px;color:#3a566a}details{margin-top:20px;color:#425d6e;font-size:14px}details p{margin:9px 0}summary{font-weight:620;cursor:pointer}
+.isolate{flex:0 0 auto;cursor:pointer;white-space:nowrap}.isolate input{vertical-align:-2px;accent-color:#007261}
+@media(max-width:950px){main{padding:18px 14px}.charts,.two{grid-template-columns:1fr}#summary{grid-template-columns:1fr 1fr}.card:nth-child(odd){border-left:0}.card:nth-child(n+3){border-top:1px solid var(--line)}.card{padding:10px}.card div{font-size:23px}section{padding:14px}.tools{gap:10px}label{flex:1 1 150px}figure{max-width:660px;width:100%;margin:auto}}
+@media(max-width:510px){.card small{font-size:12px}section{padding:11px}.card div{font-size:21px}.card strong{font-size:13px}svg text{font-size:15px}.tools{gap:8px}select{font-size:13px;padding-left:4px}}
+@media print{body{background:white}main{padding:0}section,.card{break-inside:avoid}button.dl,#reset{display:none}.scroll{overflow:visible}table,th,td{font-size:10px;padding:3px}}
+</style></head>
+<body><main>
+<div class="eyebrow">GTEx LD &nbsp; / &nbsp; Historical purity &nbsp; / &nbsp; 500 donors</div>
+<h1>Fine-mapping power after purity filtering</h1>
+<p class="sub">Each method measures purity on its own fitted predictors. Compare paired simulations before and after filtering 95% credible sets.</p>
+<div class="tools">
+<label>True |δ|<select id="scenario">
+<option value="0.00">0 · Additive effects</option><option>0.05</option><option>0.10</option><option>0.20</option><option>0.35</option><option>0.50</option><option>0.75</option><option>1.00</option>
+<option value="mixed">Mixed magnitudes</option><option value="nonzero">All nonzero · earlier pool</option><option value="full">All scenarios</option>
+</select></label>
+<label>Causal SNPs (K)<select id="k"><option value="all">All K</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+<label>Total PVE<select id="pve"><option value="all">10–40% pooled</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option></select></label>
+<label>Focus method<select id="method"><option value="npmle">Slider NPMLE</option><option value="uniform">Slider uniform</option><option value="mix">SuSiE-MIX</option></select></label>
+<label>Minimum purity<select id="cut"></select></label>
+<button id="reset">Reset</button><button id="download" class="dl">Save CSV</button>
+</div>
+<div class="row"><b id="subtitle"></b><span class="note" id="sample"></span></div>
+<div id="summary" aria-live="polite"></div>
+<section>
+<div class="row"><h2>Differences from SuSiE 1.0</h2><div id="legend" class="legend"></div><label class="isolate"><input type="checkbox" id="solo"> Focus method only</label></div>
+<div class="charts" id="charts"></div>
+<div class="note">Click a column to select a cutoff. Bars show paired 95% Monte Carlo intervals. “None” includes every active set before the purity screen.</div>
+<div id="explain" class="insight"></div>
+</section>
+<section>
+<div class="row"><h2 id="heading"></h2><span class="note">CS = credible set &nbsp; · &nbsp; pp = percentage points</span></div>
+<div class="scroll" id="methods"></div>
+<div class="care" id="breakdown"></div>
+<p class="note" id="unavailable"></p>
+</section>
+<section>
+<h2 id="sweepTitle"></h2>
+<p class="note">Select a row to inspect that cutoff. A covered set contains at least one true causal SNP. Each causal SNP counts once per phenotype for power.</p>
+<div class="scroll" id="sweep"></div>
+<p class="care" id="interpret"></p>
+</section>
+<section class="two" id="split"></section>
+<section id="matches"></section>
+<details open><summary>Design, denominators and uncertainty</summary>
+<p><b>Simulation.</b> Run 65717571 contains 56,000 phenotypes. The additive control has 6,400 phenotypes and 16,000 causal SNP occurrences. Every causal SNP has δ = 0 and a nonzero additive effect. The earlier 49,600-phenotype pool excludes those controls. “Mixed magnitudes” uses K ≥ 2. A fixed magnitude can include both signs. The PVE is the total across all causal SNPs in a phenotype.</p>
+<p><b>Historical purity.</b> Retain sets with minimum absolute pairwise correlation strictly greater than the cutoff. SuSiE 1.0 uses dosage, Slider uses its fitted coding, and MIX uses coding columns before projecting membership to SNPs. Identical numerical cutoffs can therefore select different sets. The saved historical MIX results start at 0.50. No unfiltered MIX estimate is imputed.</p>
+<p><b>Metrics.</b> Power divides causal SNPs recovered in at least one retained set by all true causal SNPs. Coverage divides covered sets by retained sets. CS retention divides retained sets by that method’s own unfiltered set count. A fit with zero retained sets still contributes to the power denominator. The large unfiltered sets can include causal SNPs by chance.</p>
+<p><b>Intervals.</b> Differences use the same simulated draws and a normal approximation clustered over 200 paired replicate blocks. The change from unfiltered power compares the two methods’ differences on matched phenotypes. Intervals are pointwise. Patterns selected across multiple thresholds and strata are exploratory. The counts refer to simulated data and do not establish the power of a GTEx scan.</p>
+<p>Source files &nbsp; · &nbsp; paired_snp_full/summary/replicates.rds and mix_comparison.rds &nbsp; · &nbsp; Download exports the current scenario, K and PVE for all methods and cutoffs.</p>
+</details>
+</main>
+<script type="text/plain" id="values">
+@@DATA@@
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const [head,...body]=$('values').textContent.trim().split('\n').map(l=>l.trim().split('\t'));
+const groups=new Map();
+for(const fields of body){
+ const row=Object.fromEntries(head.map((name,j)=>[name,j<3||j===6||j===7?fields[j]:fields[j]==='NA'?null:Number(fields[j])]));
+ const key=[row.scenario,row.k,row.pve].join('/');
+ if(!groups.has(key))groups.set(key,[]);
+ groups.get(key).push(row);
+}
+const names={additive:'SuSiE 1.0',npmle:'Slider NPMLE',uniform:'Slider uniform',mix:'SuSiE-MIX'};
+const colors={additive:'#315ea2',npmle:'#007261',uniform:'#844591',mix:'#b44912'};
+const cuts=['none','50','60','70','80','90','95','99'], competitors=['npmle','uniform','mix'];
+const label=t=>t==='none'?'No filter':'> 0.'+t;
+$('cut').innerHTML=cuts.map(t=>'<option value="'+t+'">'+label(t)+'</option>').join('');
+$('cut').value='50';
+const num=(x,d=0)=>x===null?'—':Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const signed=(x,d=2)=>x===null?'—':(Math.abs(x)<0.5*10**(-d)?'':x<0?'−':'+')+num(x,d);
+const pct=x=>x===null?'—':num(x,2)+'%';
+const ci=(l,h,d=2)=>l===null?'—':'['+signed(l,d)+', '+signed(h,d)+']';
+const pp=x=>x===null?'—':signed(Math.round(x*1e9)/1e9,Math.abs(x)<1?3:2)+' pp';
+const pick=(z,m,t)=>z.find(x=>x.method===m&&x.cut===t);
+const txt=(x,y,s,anc='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anc+'">'+s+'</text>';
+const line=(x,y,u,v,color,w=1,dash='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
+const X=i=>64+i*63+(i?16:0);
+function plot(z,metric,lo,hi,title){
+ const selected=$('cut').value, focus=$('method').value;
+ const q=z.filter(r=>r.method!=='additive'&&(!$('solo').checked||r.method===focus));
+ const min=Math.min(0,...q.map(x=>x[lo])),max=Math.max(0,...q.map(x=>x[hi]));
+ const span=Math.max(max-min,0.1),base=10**Math.floor(Math.log10(span/5));
+ const step=base*[1,2,2.5,5,10].find(x=>x*base>=span/5);
+ let a=Math.floor(min/step),b=Math.ceil(max/step);
+ if(a===b){a--;b++}
+ const Y=v=>212-190*(v/step-a)/(b-a);
+ let s='<rect x="'+(X(cuts.indexOf(selected))-26)+'" y="10" width="52" height="213" rx="4" fill="#e5f3ef"/>';
+ for(let i=a;i<=b;i++){
+   const y=Y(i*step),v=Number((i*step).toFixed(4));
+   s+=txt(35,y+4,v,'end')+line(41,y,546,y,i?'#dce6ea':'#526e82',1,i?'':'5 3');
+ }
+ s+=line(103,14,103,220,'#c1cfd7',1,'2 3');
+ cuts.forEach((t,i)=>{s+=txt(X(i),238,i?'.'+t:'None')});
+ for(const m of ($('solo').checked?[focus]:[...competitors.filter(x=>x!==focus),focus])){
+   const col=colors[m],off=$('solo').checked?0:(competitors.indexOf(m)-1)*7;
+   let last;
+   cuts.forEach((t,i)=>{
+     const r=pick(z,m,t);if(!r)return;
+     const x=X(i)+off,y=Y(r[metric]),l=Y(r[lo]),h=Y(r[hi]);
+     if(last && i>1)s+=line(last[0],last[1],x,y,col,m===focus?2.4:1.55,m==='uniform'?'5 3':'');
+     last=[x,y];
+     const tooltip=names[m]+' · '+label(t)+' · '+signed(r[metric],metric==='gain'?3:0)+' '+ci(r[lo],r[hi],metric==='gain'?3:1);
+     s+='<g><title>'+tooltip+'</title>'+line(x,h,x,l,col,1.3)+line(x-2,h,x+2,h,col)+line(x-2,l,x+2,l,col);
+     s+='<circle cx="'+x+'" cy="'+y+'" r="'+(m===focus?3.8:2.7)+'" stroke="'+col+'" fill="'+(t===selected?'white':col)+'" stroke-width="1.8"/></g>';
+   });
+ }
+ return '<figure><figcaption>'+title+'</figcaption><svg role="img" viewBox="0 0 558 251" aria-label="'+title+'">'+s+'</svg></figure>';
+}
+function table(cols,rows,cls=''){
+ const tr=(a,el,c='')=>'<tr class="'+c+'">'+a.map(v=>'<'+el+'>'+v+'</'+el+'>').join('')+'</tr>';
+ return '<table class="'+cls+'"><thead>'+tr(cols,'th')+'</thead><tbody>'+rows.map(([arr,c])=>tr(arr,'td',c)).join('')+'</tbody></table>';
+}
+const card=(label,v,detail)=>'<div class="card"><strong>'+label+'</strong><div>'+v+'</div><small>'+detail+'</small></div>';
+const option=(id,val,s)=>'<button data-dim="'+id+'" data-value="'+val+'">'+s+'</button>';
+function current(){
+ return groups.get([$('scenario').value,$('k').value,$('pve').value].join('/'));
+}
+function render(){
+ const S=$('scenario').value,M=$('method').value;
+ $('k').options[1].disabled=S==='mixed';
+ if(S==='mixed'&&$('k').value==='1')$('k').value='all';
+ if(M==='mix'&&$('cut').value==='none')$('cut').value='50';
+ $('cut').options[0].disabled=M==='mix';
+ const K=$('k').value,P=$('pve').value,T=$('cut').value,z=current(),n=names[M];
+ const base=pick(z,'additive',T),r=pick(z,M,T),before=pick(z,M,'none');
+ document.documentElement.style.setProperty('--focus',colors[M]);
+ $('subtitle').textContent=n+' versus SuSiE 1.0   ·   '+(T==='none'?'Unfiltered':'Purity '+label(T));
+ $('sample').textContent=num(r.datasets)+' phenotypes   /   '+num(r.causal)+' causal SNP occurrences';
+ $('summary').innerHTML=card('Power difference',pp(r.gain),'95% CI '+ci(r.gain_lo,r.gain_hi))+
+   card('Causal SNPs recovered',signed(r.recovered_diff,0),num(r.recovered)+' vs '+num(base.recovered))+
+   card('Credible sets',signed(r.set_diff,0),num(r.sets)+' vs '+num(base.sets))+
+   card('Coverage difference',pp(r.coverage_diff),pct(r.coverage)+' vs '+pct(base.coverage));
+ $('legend').innerHTML=($('solo').checked?[M]:competitors).map(m=>'<span><i style="background:'+colors[m]+'"></i>'+names[m]+'</span>').join('');
+ $('charts').innerHTML=plot(z,'gain','gain_lo','gain_hi','Power difference (percentage points)')+
+    plot(z,'set_diff','set_lo','set_hi','Difference in number of credible sets');
+ $('explain').innerHTML=T==='none'?'Unfiltered sets average <b>'+num(r.mean_size,1)+' SNPs</b> for '+n+' and <b>'+num(base.mean_size,1)+'</b> for SuSiE 1.0. Large sets can recover causal SNPs despite low resolution.':
+   before?'The power difference changed from <b>'+pp(before.gain)+'</b> without filtering to <b>'+pp(r.gain)+'</b> at purity '+label(T)+'. The paired change was <b>'+pp(r.change)+'</b> (95% CI '+ci(r.change_lo,r.change_hi)+').':
+   'Historical MIX first selects coding columns and evaluates their correlations. The saved results begin at purity &gt; 0.50.';
+ $('heading').textContent=T==='none'?'Before purity filtering':'Retained sets at purity '+label(T);
+ const extra=T==='50'?['Mean size','Mean purity']:T==='none'?['Mean size']:[];
+ $('methods').innerHTML=table(['Method','Recovered','Power','CSs','Covered','Uncovered','Coverage','CSs kept',...extra],
+ z.filter(x=>x.cut===T).map(x=>[[ '<span style="color:'+colors[x.method]+'">'+names[x.method]+'</span>',
+ num(x.recovered),pct(x.power),num(x.sets),num(x.covered),num(x.uncovered),pct(x.coverage),pct(x.share),
+ ...(T==='50'?[num(x.mean_size,2),num(x.mean_purity,4)]:T==='none'?[num(x.mean_size,1)]:[])],x.method===M?'selected':'']));
+ $('breakdown').innerHTML='Compared with SuSiE 1.0, '+n+' had <b>'+signed(r.covered_diff,0)+' covered</b> and <b>'+signed(r.uncovered_diff,0)+' uncovered</b> sets, a net difference of <b>'+signed(r.set_diff,0)+'</b> (95% CI '+ci(r.set_lo,r.set_hi,1)+'). It reported more sets in '+num(r.more)+' phenotypes and fewer in '+num(r.fewer)+'.';
+ $('unavailable').textContent=T==='none'?'Unfiltered coding-first MIX counts were not saved.':'“CSs kept” divides retained sets by each method’s own unfiltered CS count. That denominator is unavailable for historical MIX.';
+ $('sweepTitle').textContent=n+' across thresholds';
+ const rows=cuts.filter(t=>pick(z,M,t)).map(t=>{
+  const x=pick(z,M,t),a=pick(z,'additive',t);
+  return [[option('cut',t,label(t)),pct(a.power),pct(x.power),pp(x.gain)+' '+ci(x.gain_lo,x.gain_hi),signed(x.set_diff,0),signed(x.recovered_diff,0),pct(x.share),pct(x.retention)],t===T?'selected':''];
+ });
+ $('sweep').innerHTML=table(['Purity','SuSiE power','Focus power','Power difference [95% CI]','Δ sets','Δ recovered','CSs kept','Hits kept'],rows);
+ $('interpret').innerHTML=M==='mix'?'Historical MIX retention fractions require an unfiltered coding-first baseline, which was not saved.':
+    '“Hits kept” is the fraction of unfiltered causal recoveries still present. '+(T==='none'?'Both retention measures start at 100%.':
+    'At the selected cutoff, the difference in CS retention is <b>'+pp(r.share_diff)+'</b> '+ci(r.share_lo,r.share_hi)+' and the difference in hit retention is <b>'+pp(r.retention_diff)+'</b> '+ci(r.retention_lo,r.retention_hi)+'.');
+ $('split').innerHTML=['k','pve'].map(id=>{
+    const isK=id==='k',top=isK?'By causal count':'By total PVE',v=isK?K:P;
+    const vals=isK?['all','1','2','3','4']:['all','10','20','30','40'];
+    const rr=[];
+    for(const j of vals){
+      const g=groups.get([S,isK?j:K,isK?P:j].join('/'));if(!g)continue;
+      const x=pick(g,M,T);
+      rr.push([[option(id,j,j==='all'?'All':isK?'K = '+j:j+'%'),pp(x.gain),ci(x.gain_lo,x.gain_hi),signed(x.set_diff,0),pct(x.coverage)],j===v?'selected':'']);
+    }
+    return '<div><h2>'+top+'</h2><p class="sub">'+n+' · '+(isK?(P==='all'?'Pooled PVE':'PVE '+P+'%'):(K==='all'?'Pooled K':'K = '+K))+'</p><div class="scroll">'+table([isK?'K':'PVE','Δ power','95% CI','Δ sets','Coverage'],rr,'smalltable')+'</div></div>';
+ }).join('');
+ const matched=pick(z,M,'50');
+ $('matches').hidden=M==='mix';
+ if(M!=='mix'){
+   $('matches').innerHTML='<h2>Which recoveries changed at purity &gt; 0.50?</h2><p class="sub">The saved SNP identities and overlap analysis are available at this threshold only.</p>'+
+    '<p class="care">'+n+' alone recovered <b>'+num(matched.gained)+'</b> causal SNP occurrences. SuSiE 1.0 alone recovered <b>'+num(matched.lost)+'</b>. The net change was <b>'+signed(matched.recovered_diff,0)+'</b>.</p>'+
+    (matched.low_overlap?'<p class="care">Of the <b>'+num(matched.low_overlap)+'</b> retained Slider sets overlapping only low-purity SuSiE sets, <b>'+num(matched.low_cover)+'</b> contained a causal SNP. Compared with the best overlapping SuSiE set, '+num(matched.low_smaller)+' were smaller and '+num(matched.low_subset)+' were strict subsets. A covered set may contain a SNP already recovered elsewhere.</p>':'<p class="care">No retained Slider sets overlapped only low-purity SuSiE sets in this selection.</p>');
+ }
+ document.querySelectorAll('button[data-dim]').forEach(el=>el.onclick=()=>{$(el.dataset.dim).value=el.dataset.value;render()});
+ document.querySelectorAll('svg').forEach(el=>el.onclick=e=>{
+   const x=new DOMPoint(e.clientX,e.clientY).matrixTransform(el.getScreenCTM().inverse()).x;
+   const choices=cuts.map((s,i)=>i).filter(i=>M!=='mix'||i>0);
+   $('cut').value=cuts[choices.reduce((a,b)=>Math.abs(X(a)-x)<Math.abs(X(b)-x)?a:b)];render();
+ });
+}
+document.querySelectorAll('select').forEach(el=>el.onchange=render);
+$('solo').onchange=render;
+$('reset').onclick=()=>{for(const id of ['scenario','k','pve','method'])$(id).selectedIndex=0;$('cut').value='50';$('solo').checked=false;render()};
+$('download').onclick=()=>{
+ const rows=current().map(r=>head.map(h=>r[h]===null?'':r[h]).join(','));
+ const url=URL.createObjectURL(new Blob([[head.join(','),...rows].join('\r\n')],{type:'text/csv'}));
+ const el=document.createElement('a');el.href=url;el.download=['purity',$('scenario').value,'K'+$('k').value,'PVE'+$('pve').value].join('_')+'.csv';el.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+render();
+</script></body></html>

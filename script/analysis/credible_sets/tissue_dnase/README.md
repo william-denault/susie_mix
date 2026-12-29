@@ -1,0 +1,38 @@
+# DNase peaks when additive SuSiE and Slider disagree on the lead
+
+From the RCC susie_mix root, upload tissue_dnase.zip here and run
+
+```bash
+unzip -n tissue_dnase.zip
+sha256sum --quiet -c tissue_dnase/SHA256SUMS && bash tissue_dnase/run.sh submit
+bash tissue_dnase/run.sh status
+```
+
+Submission verifies the release, starts a pilot on real checkpoints, a 24-task array capped at eight simultaneous tasks and a report after every task succeeds. Each stage requests one CPU and 24 GiB. The pilot, workers and report have time limits of 2, 12 and 4 hours respectively. The job reads the saved fits of 691 genes and fits no new models. R 4.2.0, data.table, Python 3 and Slurm are required. The public peaks are already included. No network access is needed.
+
+The launcher prints a run ID. Check an older run with `bash tissue_dnase/run.sh status ID`. Once the report succeeds, sync only `enrichment/comparison/tissue_dnase/ID/review.zip`. If a worker failed, inspect logs and use `bash tissue_dnase/run.sh resume ID` after all jobs for this run have stopped. Successful checkpoints are checked and reused. A failed pilot requires a new submission. Keep the bundle unchanged while a run is active.
+
+## Comparison
+
+* The frozen list is the manuscript's one-to-one matching after a strict purity > 0.5 filter on both sets. The comparison maximizes the number of overlapping sets and then their total Jaccard index. Only distinct, untied maximum-alpha leads enter. This yields 875 NPMLE and 865 unimodal switches. Both comparisons use additive SuSiE 1.0. The two priors reuse donors, loci and many signals.
+* Each pair receives equal weight. The primary row in primary.csv uses endpoint posterior, annotation matched, adjustment stratified and Slider CS delta lfsr < 0.05. Compare both masks for each prior. For a track, the raw score is the sum of the component probabilities over **all tested SNPs in peaks**, including SNPs beyond the 95% CS. The secondary lead endpoint uses weight one on the lead alone. All contrasts are Slider minus additive SuSiE, in percentage points.
+* For each gene, tissue and mask, subtract from each SNP's binary peak indicator the unweighted fraction of tested SNPs in peaks in its joint distance and SNP MAF bin. Compute these residuals once for both models. Sum them with the two sets of component weights or lead indicators, then take their paired difference. Boundaries in absolute distance to the archived gene TSS are 1, 5, 10, 25, 50, 100 and 250 kb. MAF boundaries are 0.05, 0.10, 0.20, 0.30 and 0.40. Ties at a boundary go into the higher bin. A singleton has residual zero. Read support.csv for the weight in singleton and small bins. Bins can leave residual confounding.
+* The spline sensitivity instead subtracts fitted values from a within-window linear regression of the indicator on an intercept and natural splines of log(1 + absolute distance in bp) and MAF. Interior knots are 1, 10, 100 kb and 0.10, 0.25, 0.40. Adjusted additive_pct and slider_pct are mean excesses and can be negative. The comparison to raw_known_tss isolates the effect of adjustment on the same observations. Two pairs per prior lack an archived TSS and contribute only to raw results. Distances use the TSS recovered from both archived lead positions and their absolute distances. The scan TSS provides the original block labels.
+* By default SNP MAF uses the fitted donors' saved genotype counts, folded at 0.5, identically for both models. For a separate sensitivity with a common SNP frequency over 866 GTEx donors, submit `bash tissue_dnase/run.sh submit global`. This uses the original PLINK extraction and QC and creates a separate run. Do not pool the runs.
+* all retains the full SNP window. no_segdup excludes a pair if either CS contains a SNP in the hg38 genomicSuperDups track. It then removes every remaining duplicated SNP outside the CS, normalizes each component to unit mass again and recomputes the local background. The models and leads stay fixed.
+* Pointwise 95% intervals use a sandwich variance over the original 1-Mb gene TSS blocks. For a difference d, sum (d minus mean d) / n within each block and multiply the sum of squared block contributions by G/(G-1) for G blocks. For the low versus remaining contrast, difference the group contributions within each block. Intervals are undefined with one block. Small or all-zero cells may have unstable or zero-width intervals. Examine counts and leave_one_out.csv. Selection depends on Slider, cutoffs are nested, and intervals are exploratory. Peak overlap cannot establish causal accuracy, calibration or tissue specificity by itself.
+
+## Annotations and audit
+
+The released GRCh38 annotations combine 40 adult DNase-seq peak files from the [ENCODE portal](https://www.encodeproject.org/experiments/ENCSR549NRK/). For each GTEx group we used the union of preferred 0.1% FDR narrowPeak intervals for up to two distinct adult donors. We excluded audit errors and noncompliance flags, ranked files without warnings first, then by accession. Fourteen selected files carried a low SPOT warning. The tracks represent tissue groups or named subregions, not the GTEx donors. For example, tibial artery represents Blood Vessel. We used no cell-line proxies. See tracks/manifest.csv, sources.csv, searches.csv and candidate_audit.csv for all mappings, accessions and hashes.
+
+There are qualifying tracks for 22 of 27 groups. Blood, Esophagus, Pituitary, Salivary Gland and Vagina remain missing. They enter the historical pooled control only. Across available tissues, 744 NPMLE and 736 unimodal pairs can be tested before masking. With lfsr < 0.05, the denominators are 50 and 45, falling to 34 and 31 after masking. The exclusive sensitivity retains peaks absent from the other 21 tracks. Differences in coverage or donor sampling can mimic tissue restriction.
+
+The reader uses results/GENE.rds, slider_fit_npmle_unimod/current and the prior hg38 BEDs beneath output/slider_followup_inputs/ucsc_hg38. It checks scan manifests, receipts, SNP identity, sample sizes, sample IDs when available, component labels, leads, purity, intersection, mask and archived posterior scores. The report must reproduce all 20 historical paired lead contrasts and all 16 full-component contrasts, including intervals, plus every unadjusted matched lead flag. A failed check stops the run.
+
+## Reading the review
+
+* Open tissue_dnase.pdf first. The two pages show component mass and lead overlap for the same pairs with a known TSS. Each page uses a common horizontal scale for the two priors and both masks.
+* primary.csv contains the lfsr < 0.05 tissue-matched analyses. summary.csv also includes all pairs, < 0.01, < 0.10 and >= 0.05. pooled is the historical track across all tissues and pooled_same_tissues restricts that track to the tissue-matched sample. exclusive is the restricted track described above.
+* by_tissue.csv, coverage.csv, support.csv and leave_one_out.csv diagnose sparse strata and dominance by one tissue or locus. interaction.csv contrasts the paired shift below 0.05 with the remaining pairs, accounting for shared blocks. pairs.csv gives component-level scores and lead MAFs, with a for additive SuSiE and b for Slider. No individual genotypes or phenotypes are in the review.
+* Keep the archive and all study data local. The supplied test.R runs inside the extracted tissue_dnase directory with R and data.table, without GTEx inputs. To reproduce only the raw tissue lead counts from the project root run `Rscript --vanilla tissue_dnase/preview.R tissue_dnase fresh_folder`. To rebuild the public annotations separately with internet access, use `python3 tissue_dnase/encode.py fresh_dir --lock tissue_dnase/tracks/sources.csv` with Python 3.9+.

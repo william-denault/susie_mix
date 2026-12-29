@@ -1,0 +1,564 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fine-mapping power by purity</title><style>
+body{font:16px/1.5 system-ui,sans-serif;color:#193350;margin:0;background:#f6f8fb}main{max-width:970px;margin:25px auto;padding:0 20px}h1,h2{line-height:1.15;letter-spacing:-.025em;margin:12px 0}p{color:#435b71}small{font-weight:650;color:#00786d}section{background:white;border:1px solid #dae3eb;padding:20px;margin:20px 0;border-radius:12px;scroll-margin:10px}nav,header{display:flex;flex-wrap:wrap;gap:8px 16px}a{color:#075e74;font-weight:600}svg{width:100%;display:block;margin:10px auto}svg text{font:13px system-ui;fill:#29435a}table{font-size:14px;font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%;white-space:nowrap}th,td{padding:6px 8px;text-align:right;border-bottom:1px solid #e4ebef}td:nth-child(2),th:nth-child(2){text-align:left}th{background:#eff4f7}div{overflow:auto}header{font-size:14px;font-weight:650}details{margin-top:16px}summary{cursor:pointer;color:#006759;font-weight:650}@media print{section{break-inside:avoid}nav{display:none}}</style><main id="top">
+<small>Paired simulation / RCC 65717571</small><h1>Fine-mapping power across purity thresholds</h1>
+<p>Matched RCC run 65717571 &middot; 500 donors per draw. Each historical method uses its own coding. SNP-first MIX combines coding probabilities before forming sets and uses dosage LD. Shared cells use PVE 10%, K = 1&ndash;3 and |&delta;| = 0, 0.10 or 0.50. These use the previous fitting settings.</p>
+<p>Each causal SNP counts once per phenotype. Error bars show paired 95% Monte Carlo intervals for power differences versus SuSiE 1.0. Coverage counts retained sets containing a true SNP.</p>
+<nav>
+<a href="#snonzero">Original 49,600</a>
+<a href="#sfull">Extended 56,000</a>
+<a href="#soverlap">Shared weak-design cells</a>
+<a href="#sadditive">Additive truth</a>
+</nav>
+<section id="snonzero"><h2>Original 49,600</h2>
+<p>49,600 phenotypes &middot; 126,400 causal SNP occurrences</p>
+<header>
+<span style="color:#00786d">&#9679; Slider, NPMLE</span>
+<span style="color:#315eb4">&#9679; Slider, uniform</span>
+<span style="color:#bc4c12">&#9679; MIX, coding first</span>
+<span style="color:#774c95">&#9679; MIX, SNP first (dosage LD)</span>
+</header>
+<svg viewBox="0 0 810 300" role="img" aria-label="Paired power difference in percentage points by purity cutoff">
+<path d="M54 244.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="248.000000">-6</text>
+<path d="M54 214.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="218.000000">-4</text>
+<path d="M54 184.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="188.000000">-2</text>
+<path d="M54 154.000000 H778" stroke="#526780" stroke-dasharray="4 4"/><text text-anchor="end" x="46" y="158.000000">0</text>
+<path d="M54 124.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="128.000000">2</text>
+<path d="M54 94.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="98.000000">4</text>
+<path d="M54 64.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="68.000000">6</text>
+<path d="M54 34.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="38.000000">8</text>
+<text text-anchor="middle" x="80.000000" y="267">0.50</text>
+<text text-anchor="middle" x="191.000000" y="267">0.60</text>
+<text text-anchor="middle" x="302.000000" y="267">0.70</text>
+<text text-anchor="middle" x="413.000000" y="267">0.80</text>
+<text text-anchor="middle" x="524.000000" y="267">0.90</text>
+<text text-anchor="middle" x="635.000000" y="267">0.95</text>
+<text text-anchor="middle" x="746.000000" y="267">0.99</text>
+<text x="54" y="16">Power difference (percentage points)</text>
+<text x="416" y="294" text-anchor="middle">Minimum absolute correlation (strict cutoff)</text>
+<polyline points="71.00,104.08 182.00,100.62 293.00,97.12 404.00,90.19 515.00,84.13 626.00,83.72 737.00,105.24" fill="none" stroke="#00786d" stroke-width="2.5"/>
+<path d="M71.000000 109.796012 V98.354305" stroke="#00786d" stroke-width="1.4"/>
+<path d="M182.000000 106.409457 V94.834214" stroke="#00786d" stroke-width="1.4"/>
+<path d="M293.000000 102.965542 V91.276546" stroke="#00786d" stroke-width="1.4"/>
+<path d="M404.000000 96.318621 V84.062708" stroke="#00786d" stroke-width="1.4"/>
+<path d="M515.000000 90.338912 V77.914252" stroke="#00786d" stroke-width="1.4"/>
+<path d="M626.000000 90.367815 V77.078387" stroke="#00786d" stroke-width="1.4"/>
+<path d="M737.000000 111.848555 V98.627711" stroke="#00786d" stroke-width="1.4"/>
+<circle cx="71.000000" cy="104.075158" r="4.2" fill="#00786d"><title>Slider, NPMLE, +3.328 pp</title></circle>
+<circle cx="182.000000" cy="100.621835" r="4.2" fill="#00786d"><title>Slider, NPMLE, +3.559 pp</title></circle>
+<circle cx="293.000000" cy="97.121044" r="4.2" fill="#00786d"><title>Slider, NPMLE, +3.792 pp</title></circle>
+<circle cx="404.000000" cy="90.190665" r="4.2" fill="#00786d"><title>Slider, NPMLE, +4.254 pp</title></circle>
+<circle cx="515.000000" cy="84.126582" r="4.2" fill="#00786d"><title>Slider, NPMLE, +4.658 pp</title></circle>
+<circle cx="626.000000" cy="83.723101" r="4.2" fill="#00786d"><title>Slider, NPMLE, +4.685 pp</title></circle>
+<circle cx="737.000000" cy="105.238133" r="4.2" fill="#00786d"><title>Slider, NPMLE, +3.251 pp</title></circle>
+<polyline points="77.00,79.82 188.00,74.68 299.00,72.85 410.00,65.60 521.00,64.04 632.00,70.41 743.00,89.18" fill="none" stroke="#315eb4" stroke-width="2.5"/>
+<path d="M77.000000 88.873848 V70.763810" stroke="#315eb4" stroke-width="1.4"/>
+<path d="M188.000000 83.809456 V65.551304" stroke="#315eb4" stroke-width="1.4"/>
+<path d="M299.000000 82.053238 V63.652459" stroke="#315eb4" stroke-width="1.4"/>
+<path d="M410.000000 74.712301 V56.491813" stroke="#315eb4" stroke-width="1.4"/>
+<path d="M521.000000 72.913161 V55.158041" stroke="#315eb4" stroke-width="1.4"/>
+<path d="M632.000000 80.005456 V60.810999" stroke="#315eb4" stroke-width="1.4"/>
+<path d="M743.000000 98.420980 V79.942945" stroke="#315eb4" stroke-width="1.4"/>
+<circle cx="77.000000" cy="79.818829" r="4.2" fill="#315eb4"><title>Slider, uniform, +4.945 pp</title></circle>
+<circle cx="188.000000" cy="74.680380" r="4.2" fill="#315eb4"><title>Slider, uniform, +5.288 pp</title></circle>
+<circle cx="299.000000" cy="72.852848" r="4.2" fill="#315eb4"><title>Slider, uniform, +5.410 pp</title></circle>
+<circle cx="410.000000" cy="65.602057" r="4.2" fill="#315eb4"><title>Slider, uniform, +5.893 pp</title></circle>
+<circle cx="521.000000" cy="64.035601" r="4.2" fill="#315eb4"><title>Slider, uniform, +5.998 pp</title></circle>
+<circle cx="632.000000" cy="70.408228" r="4.2" fill="#315eb4"><title>Slider, uniform, +5.573 pp</title></circle>
+<circle cx="743.000000" cy="89.181962" r="4.2" fill="#315eb4"><title>Slider, uniform, +4.321 pp</title></circle>
+<polyline points="83.00,99.84 194.00,105.38 305.00,123.05 416.00,150.75 527.00,191.12 638.00,209.47 749.00,169.65" fill="none" stroke="#bc4c12" stroke-width="2.5"/>
+<path d="M83.000000 108.925082 V90.752133" stroke="#bc4c12" stroke-width="1.4"/>
+<path d="M194.000000 114.491706 V96.269370" stroke="#bc4c12" stroke-width="1.4"/>
+<path d="M305.000000 132.214039 V113.887227" stroke="#bc4c12" stroke-width="1.4"/>
+<path d="M416.000000 161.015021 V140.481814" stroke="#bc4c12" stroke-width="1.4"/>
+<path d="M527.000000 203.010398 V179.230108" stroke="#bc4c12" stroke-width="1.4"/>
+<path d="M638.000000 222.501657 V196.431887" stroke="#bc4c12" stroke-width="1.4"/>
+<path d="M749.000000 181.125367 V158.180013" stroke="#bc4c12" stroke-width="1.4"/>
+<circle cx="83.000000" cy="99.838608" r="4.2" fill="#bc4c12"><title>MIX, coding first, +3.611 pp</title></circle>
+<circle cx="194.000000" cy="105.380538" r="4.2" fill="#bc4c12"><title>MIX, coding first, +3.241 pp</title></circle>
+<circle cx="305.000000" cy="123.050633" r="4.2" fill="#bc4c12"><title>MIX, coding first, +2.063 pp</title></circle>
+<circle cx="416.000000" cy="150.748418" r="4.2" fill="#bc4c12"><title>MIX, coding first, +0.217 pp</title></circle>
+<circle cx="527.000000" cy="191.120253" r="4.2" fill="#bc4c12"><title>MIX, coding first, -2.475 pp</title></circle>
+<circle cx="638.000000" cy="209.466772" r="4.2" fill="#bc4c12"><title>MIX, coding first, -3.698 pp</title></circle>
+<circle cx="749.000000" cy="169.652690" r="4.2" fill="#bc4c12"><title>MIX, coding first, -1.044 pp</title></circle>
+<polyline points="89.00,78.62 200.00,72.92 311.00,69.08 422.00,60.08 533.00,58.70 644.00,70.03 755.00,109.30" fill="none" stroke="#774c95" stroke-width="2.5"/>
+<path d="M89.000000 87.192873 V70.047633" stroke="#774c95" stroke-width="1.4"/>
+<path d="M200.000000 81.448216 V64.399885" stroke="#774c95" stroke-width="1.4"/>
+<path d="M311.000000 77.589025 V60.569202" stroke="#774c95" stroke-width="1.4"/>
+<path d="M422.000000 68.709863 V51.457859" stroke="#774c95" stroke-width="1.4"/>
+<path d="M533.000000 67.010451 V50.380372" stroke="#774c95" stroke-width="1.4"/>
+<path d="M644.000000 77.603130 V62.453832" stroke="#774c95" stroke-width="1.4"/>
+<path d="M755.000000 114.530566 V104.062788" stroke="#774c95" stroke-width="1.4"/>
+<circle cx="89.000000" cy="78.620253" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), +5.025 pp</title></circle>
+<circle cx="200.000000" cy="72.924051" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), +5.405 pp</title></circle>
+<circle cx="311.000000" cy="69.079114" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), +5.661 pp</title></circle>
+<circle cx="422.000000" cy="60.083861" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), +6.261 pp</title></circle>
+<circle cx="533.000000" cy="58.695411" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), +6.354 pp</title></circle>
+<circle cx="644.000000" cy="70.028481" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), +5.598 pp</title></circle>
+<circle cx="755.000000" cy="109.296677" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), +2.980 pp</title></circle>
+</svg>
+<div><table><tr><th>Cutoff</th><th>Method</th><th>Power %</th><th>Gain pp</th><th>CSs</th><th>Coverage %</th><th>Any CS %</th></tr>
+<tr><td>0.50</td><td>SuSiE 1.0</td><td>65.83</td><td>0.00</td><td>89,469</td><td>91.72</td><td>91.73</td></tr>
+<tr><td>0.50</td><td>Slider, NPMLE</td><td>69.16</td><td>3.33</td><td>93,386</td><td>92.53</td><td>93.03</td></tr>
+<tr><td>0.50</td><td>Slider, uniform</td><td>70.77</td><td>4.95</td><td>94,864</td><td>93.11</td><td>93.47</td></tr>
+<tr><td>0.50</td><td>MIX, coding first</td><td>69.44</td><td>3.61</td><td>93,768</td><td>93.69</td><td>92.12</td></tr>
+<tr><td>0.50</td><td>MIX, SNP first (dosage LD)</td><td>70.85</td><td>5.03</td><td>96,321</td><td>92.91</td><td>93.59</td></tr>
+<tr><td>0.90</td><td>SuSiE 1.0</td><td>48.20</td><td>0.00</td><td>64,908</td><td>92.93</td><td>76.68</td></tr>
+<tr><td>0.90</td><td>Slider, NPMLE</td><td>52.86</td><td>4.66</td><td>70,834</td><td>93.60</td><td>80.06</td></tr>
+<tr><td>0.90</td><td>Slider, uniform</td><td>54.20</td><td>6.00</td><td>72,225</td><td>94.00</td><td>80.97</td></tr>
+<tr><td>0.90</td><td>MIX, coding first</td><td>45.73</td><td>-2.47</td><td>61,045</td><td>94.50</td><td>73.31</td></tr>
+<tr><td>0.90</td><td>MIX, SNP first (dosage LD)</td><td>54.56</td><td>6.35</td><td>73,244</td><td>93.91</td><td>81.69</td></tr>
+</table></div>
+<details><summary>All thresholds</summary>
+<div><table><tr><th>Cutoff</th><th>Method</th><th>Power %</th><th>Gain pp</th><th>CSs</th><th>Coverage %</th><th>Any CS %</th></tr>
+<tr><td>0.50</td><td>SuSiE 1.0</td><td>65.83</td><td>0.00</td><td>89,469</td><td>91.72</td><td>91.73</td></tr>
+<tr><td>0.50</td><td>Slider, NPMLE</td><td>69.16</td><td>3.33</td><td>93,386</td><td>92.53</td><td>93.03</td></tr>
+<tr><td>0.50</td><td>Slider, uniform</td><td>70.77</td><td>4.95</td><td>94,864</td><td>93.11</td><td>93.47</td></tr>
+<tr><td>0.50</td><td>MIX, coding first</td><td>69.44</td><td>3.61</td><td>93,768</td><td>93.69</td><td>92.12</td></tr>
+<tr><td>0.50</td><td>MIX, SNP first (dosage LD)</td><td>70.85</td><td>5.03</td><td>96,321</td><td>92.91</td><td>93.59</td></tr>
+<tr><td>0.60</td><td>SuSiE 1.0</td><td>64.24</td><td>0.00</td><td>87,309</td><td>91.82</td><td>90.44</td></tr>
+<tr><td>0.60</td><td>Slider, NPMLE</td><td>67.80</td><td>3.56</td><td>91,547</td><td>92.63</td><td>91.96</td></tr>
+<tr><td>0.60</td><td>Slider, uniform</td><td>69.53</td><td>5.29</td><td>93,202</td><td>93.19</td><td>92.45</td></tr>
+<tr><td>0.60</td><td>MIX, coding first</td><td>67.48</td><td>3.24</td><td>91,100</td><td>93.76</td><td>90.69</td></tr>
+<tr><td>0.60</td><td>MIX, SNP first (dosage LD)</td><td>69.65</td><td>5.41</td><td>94,667</td><td>92.98</td><td>92.69</td></tr>
+<tr><td>0.70</td><td>SuSiE 1.0</td><td>62.04</td><td>0.00</td><td>84,273</td><td>91.93</td><td>88.64</td></tr>
+<tr><td>0.70</td><td>Slider, NPMLE</td><td>65.83</td><td>3.79</td><td>88,870</td><td>92.75</td><td>90.39</td></tr>
+<tr><td>0.70</td><td>Slider, uniform</td><td>67.45</td><td>5.41</td><td>90,431</td><td>93.29</td><td>90.88</td></tr>
+<tr><td>0.70</td><td>MIX, coding first</td><td>64.10</td><td>2.06</td><td>86,536</td><td>93.82</td><td>88.31</td></tr>
+<tr><td>0.70</td><td>MIX, SNP first (dosage LD)</td><td>67.70</td><td>5.66</td><td>91,944</td><td>93.07</td><td>91.25</td></tr>
+<tr><td>0.80</td><td>SuSiE 1.0</td><td>57.72</td><td>0.00</td><td>78,151</td><td>92.35</td><td>84.82</td></tr>
+<tr><td>0.80</td><td>Slider, NPMLE</td><td>61.97</td><td>4.25</td><td>83,439</td><td>93.11</td><td>87.16</td></tr>
+<tr><td>0.80</td><td>Slider, uniform</td><td>63.61</td><td>5.89</td><td>85,084</td><td>93.61</td><td>87.87</td></tr>
+<tr><td>0.80</td><td>MIX, coding first</td><td>57.94</td><td>0.22</td><td>77,965</td><td>94.04</td><td>83.72</td></tr>
+<tr><td>0.80</td><td>MIX, SNP first (dosage LD)</td><td>63.98</td><td>6.26</td><td>86,576</td><td>93.40</td><td>88.24</td></tr>
+<tr><td>0.90</td><td>SuSiE 1.0</td><td>48.20</td><td>0.00</td><td>64,908</td><td>92.93</td><td>76.68</td></tr>
+<tr><td>0.90</td><td>Slider, NPMLE</td><td>52.86</td><td>4.66</td><td>70,834</td><td>93.60</td><td>80.06</td></tr>
+<tr><td>0.90</td><td>Slider, uniform</td><td>54.20</td><td>6.00</td><td>72,225</td><td>94.00</td><td>80.97</td></tr>
+<tr><td>0.90</td><td>MIX, coding first</td><td>45.73</td><td>-2.47</td><td>61,045</td><td>94.50</td><td>73.31</td></tr>
+<tr><td>0.90</td><td>MIX, SNP first (dosage LD)</td><td>54.56</td><td>6.35</td><td>73,244</td><td>93.91</td><td>81.69</td></tr>
+<tr><td>0.95</td><td>SuSiE 1.0</td><td>36.52</td><td>0.00</td><td>49,018</td><td>93.30</td><td>65.32</td></tr>
+<tr><td>0.95</td><td>Slider, NPMLE</td><td>41.20</td><td>4.69</td><td>55,060</td><td>93.94</td><td>70.18</td></tr>
+<tr><td>0.95</td><td>Slider, uniform</td><td>42.09</td><td>5.57</td><td>55,892</td><td>94.39</td><td>70.79</td></tr>
+<tr><td>0.95</td><td>MIX, coding first</td><td>32.82</td><td>-3.70</td><td>43,581</td><td>94.78</td><td>60.33</td></tr>
+<tr><td>0.95</td><td>MIX, SNP first (dosage LD)</td><td>42.12</td><td>5.60</td><td>56,182</td><td>94.35</td><td>71.09</td></tr>
+<tr><td>0.99</td><td>SuSiE 1.0</td><td>16.76</td><td>0.00</td><td>22,369</td><td>94.39</td><td>36.76</td></tr>
+<tr><td>0.99</td><td>Slider, NPMLE</td><td>20.01</td><td>3.25</td><td>26,559</td><td>94.92</td><td>42.58</td></tr>
+<tr><td>0.99</td><td>Slider, uniform</td><td>21.08</td><td>4.32</td><td>27,721</td><td>95.74</td><td>44.09</td></tr>
+<tr><td>0.99</td><td>MIX, coding first</td><td>15.72</td><td>-1.04</td><td>20,709</td><td>95.83</td><td>34.63</td></tr>
+<tr><td>0.99</td><td>MIX, SNP first (dosage LD)</td><td>19.74</td><td>2.98</td><td>26,083</td><td>95.38</td><td>41.87</td></tr>
+</table></div>
+</details><a href="#top">Back to top</a></section>
+<section id="sfull"><h2>Extended 56,000</h2>
+<p>56,000 phenotypes &middot; 142,400 causal SNP occurrences</p>
+<header>
+<span style="color:#00786d">&#9679; Slider, NPMLE</span>
+<span style="color:#315eb4">&#9679; Slider, uniform</span>
+<span style="color:#bc4c12">&#9679; MIX, coding first</span>
+<span style="color:#774c95">&#9679; MIX, SNP first (dosage LD)</span>
+</header>
+<svg viewBox="0 0 810 300" role="img" aria-label="Paired power difference in percentage points by purity cutoff">
+<path d="M54 244.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="248.000000">-6</text>
+<path d="M54 214.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="218.000000">-4</text>
+<path d="M54 184.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="188.000000">-2</text>
+<path d="M54 154.000000 H778" stroke="#526780" stroke-dasharray="4 4"/><text text-anchor="end" x="46" y="158.000000">0</text>
+<path d="M54 124.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="128.000000">2</text>
+<path d="M54 94.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="98.000000">4</text>
+<path d="M54 64.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="68.000000">6</text>
+<path d="M54 34.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="38.000000">8</text>
+<text text-anchor="middle" x="80.000000" y="267">0.50</text>
+<text text-anchor="middle" x="191.000000" y="267">0.60</text>
+<text text-anchor="middle" x="302.000000" y="267">0.70</text>
+<text text-anchor="middle" x="413.000000" y="267">0.80</text>
+<text text-anchor="middle" x="524.000000" y="267">0.90</text>
+<text text-anchor="middle" x="635.000000" y="267">0.95</text>
+<text text-anchor="middle" x="746.000000" y="267">0.99</text>
+<text x="54" y="16">Power difference (percentage points)</text>
+<text x="416" y="294" text-anchor="middle">Minimum absolute correlation (strict cutoff)</text>
+<polyline points="71.00,110.06 182.00,107.05 293.00,103.83 404.00,97.98 515.00,92.48 626.00,91.92 737.00,111.08" fill="none" stroke="#00786d" stroke-width="2.5"/>
+<path d="M71.000000 115.310267 V104.817542" stroke="#00786d" stroke-width="1.4"/>
+<path d="M182.000000 112.398962 V101.703566" stroke="#00786d" stroke-width="1.4"/>
+<path d="M293.000000 109.216325 V98.439574" stroke="#00786d" stroke-width="1.4"/>
+<path d="M404.000000 103.584958 V92.378525" stroke="#00786d" stroke-width="1.4"/>
+<path d="M515.000000 98.125510 V86.840782" stroke="#00786d" stroke-width="1.4"/>
+<path d="M626.000000 98.008689 V85.841030" stroke="#00786d" stroke-width="1.4"/>
+<path d="M737.000000 117.169000 V104.981281" stroke="#00786d" stroke-width="1.4"/>
+<circle cx="71.000000" cy="110.063904" r="4.2" fill="#00786d"><title>Slider, NPMLE, +2.929 pp</title></circle>
+<circle cx="182.000000" cy="107.051264" r="4.2" fill="#00786d"><title>Slider, NPMLE, +3.130 pp</title></circle>
+<circle cx="293.000000" cy="103.827949" r="4.2" fill="#00786d"><title>Slider, NPMLE, +3.345 pp</title></circle>
+<circle cx="404.000000" cy="97.981742" r="4.2" fill="#00786d"><title>Slider, NPMLE, +3.735 pp</title></circle>
+<circle cx="515.000000" cy="92.483146" r="4.2" fill="#00786d"><title>Slider, NPMLE, +4.101 pp</title></circle>
+<circle cx="626.000000" cy="91.924860" r="4.2" fill="#00786d"><title>Slider, NPMLE, +4.138 pp</title></circle>
+<circle cx="737.000000" cy="111.075140" r="4.2" fill="#00786d"><title>Slider, NPMLE, +2.862 pp</title></circle>
+<polyline points="77.00,90.61 188.00,86.04 299.00,84.51 410.00,78.23 521.00,76.83 632.00,82.35 743.00,97.43" fill="none" stroke="#315eb4" stroke-width="2.5"/>
+<path d="M77.000000 98.945008 V82.271284" stroke="#315eb4" stroke-width="1.4"/>
+<path d="M188.000000 94.487500 V77.585533" stroke="#315eb4" stroke-width="1.4"/>
+<path d="M299.000000 92.993364 V76.024894" stroke="#315eb4" stroke-width="1.4"/>
+<path d="M410.000000 86.622408 V69.839671" stroke="#315eb4" stroke-width="1.4"/>
+<path d="M521.000000 85.019006 V68.641106" stroke="#315eb4" stroke-width="1.4"/>
+<path d="M632.000000 91.226381 V73.473057" stroke="#315eb4" stroke-width="1.4"/>
+<path d="M743.000000 105.950593 V88.917385" stroke="#315eb4" stroke-width="1.4"/>
+<circle cx="77.000000" cy="90.608146" r="4.2" fill="#315eb4"><title>Slider, uniform, +4.226 pp</title></circle>
+<circle cx="188.000000" cy="86.036517" r="4.2" fill="#315eb4"><title>Slider, uniform, +4.531 pp</title></circle>
+<circle cx="299.000000" cy="84.509129" r="4.2" fill="#315eb4"><title>Slider, uniform, +4.633 pp</title></circle>
+<circle cx="410.000000" cy="78.231039" r="4.2" fill="#315eb4"><title>Slider, uniform, +5.051 pp</title></circle>
+<circle cx="521.000000" cy="76.830056" r="4.2" fill="#315eb4"><title>Slider, uniform, +5.145 pp</title></circle>
+<circle cx="632.000000" cy="82.349719" r="4.2" fill="#315eb4"><title>Slider, uniform, +4.777 pp</title></circle>
+<circle cx="743.000000" cy="97.433989" r="4.2" fill="#315eb4"><title>Slider, uniform, +3.771 pp</title></circle>
+<polyline points="83.00,110.45 194.00,115.56 305.00,132.94 416.00,159.77 527.00,199.40 638.00,217.49 749.00,176.14" fill="none" stroke="#bc4c12" stroke-width="2.5"/>
+<path d="M83.000000 118.806424 V102.100879" stroke="#bc4c12" stroke-width="1.4"/>
+<path d="M194.000000 123.925031 V107.199969" stroke="#bc4c12" stroke-width="1.4"/>
+<path d="M305.000000 141.474887 V124.411349" stroke="#bc4c12" stroke-width="1.4"/>
+<path d="M416.000000 169.318760 V150.226184" stroke="#bc4c12" stroke-width="1.4"/>
+<path d="M527.000000 210.525991 V188.274570" stroke="#bc4c12" stroke-width="1.4"/>
+<path d="M638.000000 229.871450 V205.101864" stroke="#bc4c12" stroke-width="1.4"/>
+<path d="M749.000000 187.166111 V165.117597" stroke="#bc4c12" stroke-width="1.4"/>
+<circle cx="83.000000" cy="110.453652" r="4.2" fill="#bc4c12"><title>MIX, coding first, +2.903 pp</title></circle>
+<circle cx="194.000000" cy="115.562500" r="4.2" fill="#bc4c12"><title>MIX, coding first, +2.562 pp</title></circle>
+<circle cx="305.000000" cy="132.943118" r="4.2" fill="#bc4c12"><title>MIX, coding first, +1.404 pp</title></circle>
+<circle cx="416.000000" cy="159.772472" r="4.2" fill="#bc4c12"><title>MIX, coding first, -0.385 pp</title></circle>
+<circle cx="527.000000" cy="199.400281" r="4.2" fill="#bc4c12"><title>MIX, coding first, -3.027 pp</title></circle>
+<circle cx="638.000000" cy="217.486657" r="4.2" fill="#bc4c12"><title>MIX, coding first, -4.232 pp</title></circle>
+<circle cx="749.000000" cy="176.141854" r="4.2" fill="#bc4c12"><title>MIX, coding first, -1.476 pp</title></circle>
+<polyline points="89.00,89.98 200.00,84.77 311.00,81.30 422.00,73.06 533.00,71.43 644.00,80.74 755.00,114.96" fill="none" stroke="#774c95" stroke-width="2.5"/>
+<path d="M89.000000 97.762531 V82.189716" stroke="#774c95" stroke-width="1.4"/>
+<path d="M200.000000 92.546614 V76.998329" stroke="#774c95" stroke-width="1.4"/>
+<path d="M311.000000 89.043992 V73.548705" stroke="#774c95" stroke-width="1.4"/>
+<path d="M422.000000 80.888991 V65.228987" stroke="#774c95" stroke-width="1.4"/>
+<path d="M533.000000 78.925222 V63.927306" stroke="#774c95" stroke-width="1.4"/>
+<path d="M644.000000 87.568075 V73.908049" stroke="#774c95" stroke-width="1.4"/>
+<path d="M755.000000 119.664362 V110.259795" stroke="#774c95" stroke-width="1.4"/>
+<circle cx="89.000000" cy="89.976124" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), +4.268 pp</title></circle>
+<circle cx="200.000000" cy="84.772472" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), +4.615 pp</title></circle>
+<circle cx="311.000000" cy="81.296348" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), +4.847 pp</title></circle>
+<circle cx="422.000000" cy="73.058989" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), +5.396 pp</title></circle>
+<circle cx="533.000000" cy="71.426264" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), +5.505 pp</title></circle>
+<circle cx="644.000000" cy="80.738062" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), +4.884 pp</title></circle>
+<circle cx="755.000000" cy="114.962079" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), +2.603 pp</title></circle>
+</svg>
+<div><table><tr><th>Cutoff</th><th>Method</th><th>Power %</th><th>Gain pp</th><th>CSs</th><th>Coverage %</th><th>Any CS %</th></tr>
+<tr><td>0.50</td><td>SuSiE 1.0</td><td>66.35</td><td>0.00</td><td>101,590</td><td>91.73</td><td>92.07</td></tr>
+<tr><td>0.50</td><td>Slider, NPMLE</td><td>69.28</td><td>2.93</td><td>105,513</td><td>92.41</td><td>93.23</td></tr>
+<tr><td>0.50</td><td>Slider, uniform</td><td>70.58</td><td>4.23</td><td>106,815</td><td>92.90</td><td>93.53</td></tr>
+<tr><td>0.50</td><td>MIX, coding first</td><td>69.25</td><td>2.90</td><td>105,378</td><td>93.52</td><td>92.15</td></tr>
+<tr><td>0.50</td><td>MIX, SNP first (dosage LD)</td><td>70.62</td><td>4.27</td><td>108,208</td><td>92.74</td><td>93.62</td></tr>
+<tr><td>0.90</td><td>SuSiE 1.0</td><td>48.84</td><td>0.00</td><td>74,102</td><td>92.94</td><td>77.27</td></tr>
+<tr><td>0.90</td><td>Slider, NPMLE</td><td>52.94</td><td>4.10</td><td>80,005</td><td>93.50</td><td>80.25</td></tr>
+<tr><td>0.90</td><td>Slider, uniform</td><td>53.99</td><td>5.14</td><td>81,203</td><td>93.82</td><td>80.97</td></tr>
+<tr><td>0.90</td><td>MIX, coding first</td><td>45.82</td><td>-3.03</td><td>68,945</td><td>94.36</td><td>73.49</td></tr>
+<tr><td>0.90</td><td>MIX, SNP first (dosage LD)</td><td>54.35</td><td>5.50</td><td>82,279</td><td>93.75</td><td>81.65</td></tr>
+</table></div>
+<details><summary>All thresholds</summary>
+<div><table><tr><th>Cutoff</th><th>Method</th><th>Power %</th><th>Gain pp</th><th>CSs</th><th>Coverage %</th><th>Any CS %</th></tr>
+<tr><td>0.50</td><td>SuSiE 1.0</td><td>66.35</td><td>0.00</td><td>101,590</td><td>91.73</td><td>92.07</td></tr>
+<tr><td>0.50</td><td>Slider, NPMLE</td><td>69.28</td><td>2.93</td><td>105,513</td><td>92.41</td><td>93.23</td></tr>
+<tr><td>0.50</td><td>Slider, uniform</td><td>70.58</td><td>4.23</td><td>106,815</td><td>92.90</td><td>93.53</td></tr>
+<tr><td>0.50</td><td>MIX, coding first</td><td>69.25</td><td>2.90</td><td>105,378</td><td>93.52</td><td>92.15</td></tr>
+<tr><td>0.50</td><td>MIX, SNP first (dosage LD)</td><td>70.62</td><td>4.27</td><td>108,208</td><td>92.74</td><td>93.62</td></tr>
+<tr><td>0.60</td><td>SuSiE 1.0</td><td>64.78</td><td>0.00</td><td>99,187</td><td>91.82</td><td>90.82</td></tr>
+<tr><td>0.60</td><td>Slider, NPMLE</td><td>67.91</td><td>3.13</td><td>103,419</td><td>92.52</td><td>92.16</td></tr>
+<tr><td>0.60</td><td>Slider, uniform</td><td>69.31</td><td>4.53</td><td>104,912</td><td>92.98</td><td>92.51</td></tr>
+<tr><td>0.60</td><td>MIX, coding first</td><td>67.34</td><td>2.56</td><td>102,453</td><td>93.59</td><td>90.75</td></tr>
+<tr><td>0.60</td><td>MIX, SNP first (dosage LD)</td><td>69.40</td><td>4.62</td><td>106,332</td><td>92.80</td><td>92.71</td></tr>
+<tr><td>0.70</td><td>SuSiE 1.0</td><td>62.60</td><td>0.00</td><td>95,800</td><td>91.94</td><td>89.04</td></tr>
+<tr><td>0.70</td><td>Slider, NPMLE</td><td>65.95</td><td>3.34</td><td>100,407</td><td>92.63</td><td>90.60</td></tr>
+<tr><td>0.70</td><td>Slider, uniform</td><td>67.23</td><td>4.63</td><td>101,780</td><td>93.08</td><td>90.94</td></tr>
+<tr><td>0.70</td><td>MIX, coding first</td><td>64.00</td><td>1.40</td><td>97,386</td><td>93.64</td><td>88.40</td></tr>
+<tr><td>0.70</td><td>MIX, SNP first (dosage LD)</td><td>67.45</td><td>4.85</td><td>103,265</td><td>92.90</td><td>91.26</td></tr>
+<tr><td>0.80</td><td>SuSiE 1.0</td><td>58.33</td><td>0.00</td><td>88,990</td><td>92.35</td><td>85.30</td></tr>
+<tr><td>0.80</td><td>Slider, NPMLE</td><td>62.07</td><td>3.73</td><td>94,258</td><td>92.98</td><td>87.38</td></tr>
+<tr><td>0.80</td><td>Slider, uniform</td><td>63.38</td><td>5.05</td><td>95,715</td><td>93.40</td><td>87.90</td></tr>
+<tr><td>0.80</td><td>MIX, coding first</td><td>57.95</td><td>-0.38</td><td>87,883</td><td>93.89</td><td>83.84</td></tr>
+<tr><td>0.80</td><td>MIX, SNP first (dosage LD)</td><td>63.73</td><td>5.40</td><td>97,219</td><td>93.23</td><td>88.23</td></tr>
+<tr><td>0.90</td><td>SuSiE 1.0</td><td>48.84</td><td>0.00</td><td>74,102</td><td>92.94</td><td>77.27</td></tr>
+<tr><td>0.90</td><td>Slider, NPMLE</td><td>52.94</td><td>4.10</td><td>80,005</td><td>93.50</td><td>80.25</td></tr>
+<tr><td>0.90</td><td>Slider, uniform</td><td>53.99</td><td>5.14</td><td>81,203</td><td>93.82</td><td>80.97</td></tr>
+<tr><td>0.90</td><td>MIX, coding first</td><td>45.82</td><td>-3.03</td><td>68,945</td><td>94.36</td><td>73.49</td></tr>
+<tr><td>0.90</td><td>MIX, SNP first (dosage LD)</td><td>54.35</td><td>5.50</td><td>82,279</td><td>93.75</td><td>81.65</td></tr>
+<tr><td>0.95</td><td>SuSiE 1.0</td><td>37.14</td><td>0.00</td><td>56,155</td><td>93.33</td><td>66.02</td></tr>
+<tr><td>0.95</td><td>Slider, NPMLE</td><td>41.28</td><td>4.14</td><td>62,179</td><td>93.87</td><td>70.29</td></tr>
+<tr><td>0.95</td><td>Slider, uniform</td><td>41.91</td><td>4.78</td><td>62,805</td><td>94.24</td><td>70.68</td></tr>
+<tr><td>0.95</td><td>MIX, coding first</td><td>32.90</td><td>-4.23</td><td>49,270</td><td>94.64</td><td>60.47</td></tr>
+<tr><td>0.95</td><td>MIX, SNP first (dosage LD)</td><td>42.02</td><td>4.88</td><td>63,215</td><td>94.21</td><td>71.06</td></tr>
+<tr><td>0.99</td><td>SuSiE 1.0</td><td>17.12</td><td>0.00</td><td>25,746</td><td>94.40</td><td>37.38</td></tr>
+<tr><td>0.99</td><td>Slider, NPMLE</td><td>19.99</td><td>2.86</td><td>29,913</td><td>94.82</td><td>42.54</td></tr>
+<tr><td>0.99</td><td>Slider, uniform</td><td>20.90</td><td>3.77</td><td>31,016</td><td>95.55</td><td>43.81</td></tr>
+<tr><td>0.99</td><td>MIX, coding first</td><td>15.65</td><td>-1.48</td><td>23,253</td><td>95.69</td><td>34.53</td></tr>
+<tr><td>0.99</td><td>MIX, SNP first (dosage LD)</td><td>19.73</td><td>2.60</td><td>29,406</td><td>95.24</td><td>41.87</td></tr>
+</table></div>
+</details><a href="#top">Back to top</a></section>
+<section id="soverlap"><h2>Shared weak-design cells</h2>
+<p>3,600 phenotypes &middot; 7,200 causal SNP occurrences</p>
+<header>
+<span style="color:#00786d">&#9679; Slider, NPMLE</span>
+<span style="color:#315eb4">&#9679; Slider, uniform</span>
+<span style="color:#bc4c12">&#9679; MIX, coding first</span>
+<span style="color:#774c95">&#9679; MIX, SNP first (dosage LD)</span>
+</header>
+<svg viewBox="0 0 810 300" role="img" aria-label="Paired power difference in percentage points by purity cutoff">
+<path d="M54 244.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="248.000000">-12</text>
+<path d="M54 214.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="218.000000">-10</text>
+<path d="M54 184.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="188.000000">-8</text>
+<path d="M54 154.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="158.000000">-6</text>
+<path d="M54 124.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="128.000000">-4</text>
+<path d="M54 94.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="98.000000">-2</text>
+<path d="M54 64.000000 H778" stroke="#526780" stroke-dasharray="4 4"/><text text-anchor="end" x="46" y="68.000000">0</text>
+<path d="M54 34.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="38.000000">2</text>
+<text text-anchor="middle" x="80.000000" y="267">0.50</text>
+<text text-anchor="middle" x="191.000000" y="267">0.60</text>
+<text text-anchor="middle" x="302.000000" y="267">0.70</text>
+<text text-anchor="middle" x="413.000000" y="267">0.80</text>
+<text text-anchor="middle" x="524.000000" y="267">0.90</text>
+<text text-anchor="middle" x="635.000000" y="267">0.95</text>
+<text text-anchor="middle" x="746.000000" y="267">0.99</text>
+<text x="54" y="16">Power difference (percentage points)</text>
+<text x="416" y="294" text-anchor="middle">Minimum absolute correlation (strict cutoff)</text>
+<polyline points="71.00,52.75 182.00,56.92 293.00,57.12 404.00,57.33 515.00,57.12 626.00,60.25 737.00,61.92" fill="none" stroke="#00786d" stroke-width="2.5"/>
+<path d="M71.000000 60.380108 V45.119892" stroke="#00786d" stroke-width="1.4"/>
+<path d="M182.000000 65.207758 V48.625575" stroke="#00786d" stroke-width="1.4"/>
+<path d="M293.000000 65.287100 V48.962900" stroke="#00786d" stroke-width="1.4"/>
+<path d="M404.000000 65.001342 V49.665325" stroke="#00786d" stroke-width="1.4"/>
+<path d="M515.000000 64.442725 V49.807275" stroke="#00786d" stroke-width="1.4"/>
+<path d="M626.000000 67.006020 V53.493980" stroke="#00786d" stroke-width="1.4"/>
+<path d="M737.000000 65.657312 V58.176021" stroke="#00786d" stroke-width="1.4"/>
+<circle cx="71.000000" cy="52.750000" r="4.2" fill="#00786d"><title>Slider, NPMLE, +0.750 pp</title></circle>
+<circle cx="182.000000" cy="56.916667" r="4.2" fill="#00786d"><title>Slider, NPMLE, +0.472 pp</title></circle>
+<circle cx="293.000000" cy="57.125000" r="4.2" fill="#00786d"><title>Slider, NPMLE, +0.458 pp</title></circle>
+<circle cx="404.000000" cy="57.333333" r="4.2" fill="#00786d"><title>Slider, NPMLE, +0.444 pp</title></circle>
+<circle cx="515.000000" cy="57.125000" r="4.2" fill="#00786d"><title>Slider, NPMLE, +0.458 pp</title></circle>
+<circle cx="626.000000" cy="60.250000" r="4.2" fill="#00786d"><title>Slider, NPMLE, +0.250 pp</title></circle>
+<circle cx="737.000000" cy="61.916667" r="4.2" fill="#00786d"><title>Slider, NPMLE, +0.139 pp</title></circle>
+<polyline points="77.00,74.83 188.00,74.83 299.00,75.67 410.00,77.33 521.00,66.29 632.00,72.75 743.00,62.75" fill="none" stroke="#315eb4" stroke-width="2.5"/>
+<path d="M77.000000 88.138917 V61.527750" stroke="#315eb4" stroke-width="1.4"/>
+<path d="M188.000000 88.012373 V61.654294" stroke="#315eb4" stroke-width="1.4"/>
+<path d="M299.000000 89.257846 V62.075488" stroke="#315eb4" stroke-width="1.4"/>
+<path d="M410.000000 90.931908 V63.734758" stroke="#315eb4" stroke-width="1.4"/>
+<path d="M521.000000 77.945040 V54.638293" stroke="#315eb4" stroke-width="1.4"/>
+<path d="M632.000000 84.480661 V61.019339" stroke="#315eb4" stroke-width="1.4"/>
+<path d="M743.000000 68.594222 V56.905778" stroke="#315eb4" stroke-width="1.4"/>
+<circle cx="77.000000" cy="74.833333" r="4.2" fill="#315eb4"><title>Slider, uniform, -0.722 pp</title></circle>
+<circle cx="188.000000" cy="74.833333" r="4.2" fill="#315eb4"><title>Slider, uniform, -0.722 pp</title></circle>
+<circle cx="299.000000" cy="75.666667" r="4.2" fill="#315eb4"><title>Slider, uniform, -0.778 pp</title></circle>
+<circle cx="410.000000" cy="77.333333" r="4.2" fill="#315eb4"><title>Slider, uniform, -0.889 pp</title></circle>
+<circle cx="521.000000" cy="66.291667" r="4.2" fill="#315eb4"><title>Slider, uniform, -0.153 pp</title></circle>
+<circle cx="632.000000" cy="72.750000" r="4.2" fill="#315eb4"><title>Slider, uniform, -0.583 pp</title></circle>
+<circle cx="743.000000" cy="62.750000" r="4.2" fill="#315eb4"><title>Slider, uniform, +0.083 pp</title></circle>
+<polyline points="83.00,141.50 194.00,153.58 305.00,174.42 416.00,195.46 527.00,189.00 638.00,169.21 749.00,111.29" fill="none" stroke="#bc4c12" stroke-width="2.5"/>
+<path d="M83.000000 157.397011 V125.602989" stroke="#bc4c12" stroke-width="1.4"/>
+<path d="M194.000000 169.749088 V137.417579" stroke="#bc4c12" stroke-width="1.4"/>
+<path d="M305.000000 190.991875 V157.841458" stroke="#bc4c12" stroke-width="1.4"/>
+<path d="M416.000000 214.457992 V176.458675" stroke="#bc4c12" stroke-width="1.4"/>
+<path d="M527.000000 206.683129 V171.316871" stroke="#bc4c12" stroke-width="1.4"/>
+<path d="M638.000000 185.976404 V152.440263" stroke="#bc4c12" stroke-width="1.4"/>
+<path d="M749.000000 121.992719 V100.590614" stroke="#bc4c12" stroke-width="1.4"/>
+<circle cx="83.000000" cy="141.500000" r="4.2" fill="#bc4c12"><title>MIX, coding first, -5.167 pp</title></circle>
+<circle cx="194.000000" cy="153.583333" r="4.2" fill="#bc4c12"><title>MIX, coding first, -5.972 pp</title></circle>
+<circle cx="305.000000" cy="174.416667" r="4.2" fill="#bc4c12"><title>MIX, coding first, -7.361 pp</title></circle>
+<circle cx="416.000000" cy="195.458333" r="4.2" fill="#bc4c12"><title>MIX, coding first, -8.764 pp</title></circle>
+<circle cx="527.000000" cy="189.000000" r="4.2" fill="#bc4c12"><title>MIX, coding first, -8.333 pp</title></circle>
+<circle cx="638.000000" cy="169.208333" r="4.2" fill="#bc4c12"><title>MIX, coding first, -7.014 pp</title></circle>
+<circle cx="749.000000" cy="111.291667" r="4.2" fill="#bc4c12"><title>MIX, coding first, -3.153 pp</title></circle>
+<polyline points="89.00,82.12 200.00,79.62 311.00,79.62 422.00,76.92 533.00,59.21 644.00,62.33 755.00,63.38" fill="none" stroke="#774c95" stroke-width="2.5"/>
+<path d="M89.000000 95.219050 V69.030950" stroke="#774c95" stroke-width="1.4"/>
+<path d="M200.000000 92.221492 V67.028508" stroke="#774c95" stroke-width="1.4"/>
+<path d="M311.000000 92.047346 V67.202654" stroke="#774c95" stroke-width="1.4"/>
+<path d="M422.000000 90.110320 V63.723013" stroke="#774c95" stroke-width="1.4"/>
+<path d="M533.000000 70.149417 V48.267250" stroke="#774c95" stroke-width="1.4"/>
+<path d="M644.000000 71.336232 V53.330435" stroke="#774c95" stroke-width="1.4"/>
+<path d="M755.000000 68.130517 V58.619483" stroke="#774c95" stroke-width="1.4"/>
+<circle cx="89.000000" cy="82.125000" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), -1.208 pp</title></circle>
+<circle cx="200.000000" cy="79.625000" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), -1.042 pp</title></circle>
+<circle cx="311.000000" cy="79.625000" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), -1.042 pp</title></circle>
+<circle cx="422.000000" cy="76.916667" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), -0.861 pp</title></circle>
+<circle cx="533.000000" cy="59.208333" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), +0.319 pp</title></circle>
+<circle cx="644.000000" cy="62.333333" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), +0.111 pp</title></circle>
+<circle cx="755.000000" cy="63.375000" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), +0.042 pp</title></circle>
+</svg>
+<div><table><tr><th>Cutoff</th><th>Method</th><th>Power %</th><th>Gain pp</th><th>CSs</th><th>Coverage %</th><th>Any CS %</th></tr>
+<tr><td>0.50</td><td>SuSiE 1.0</td><td>49.11</td><td>0.00</td><td>3,757</td><td>92.33</td><td>83.78</td></tr>
+<tr><td>0.50</td><td>Slider, NPMLE</td><td>49.86</td><td>0.75</td><td>3,831</td><td>91.96</td><td>84.75</td></tr>
+<tr><td>0.50</td><td>Slider, uniform</td><td>48.39</td><td>-0.72</td><td>3,734</td><td>91.67</td><td>84.03</td></tr>
+<tr><td>0.50</td><td>MIX, coding first</td><td>43.94</td><td>-5.17</td><td>3,340</td><td>92.93</td><td>78.83</td></tr>
+<tr><td>0.50</td><td>MIX, SNP first (dosage LD)</td><td>47.90</td><td>-1.21</td><td>3,693</td><td>91.63</td><td>83.78</td></tr>
+<tr><td>0.90</td><td>SuSiE 1.0</td><td>23.06</td><td>0.00</td><td>1,772</td><td>92.66</td><td>46.25</td></tr>
+<tr><td>0.90</td><td>Slider, NPMLE</td><td>23.51</td><td>0.46</td><td>1,812</td><td>92.60</td><td>46.94</td></tr>
+<tr><td>0.90</td><td>Slider, uniform</td><td>22.90</td><td>-0.15</td><td>1,775</td><td>92.06</td><td>46.31</td></tr>
+<tr><td>0.90</td><td>MIX, coding first</td><td>14.72</td><td>-8.33</td><td>1,131</td><td>92.48</td><td>30.42</td></tr>
+<tr><td>0.90</td><td>MIX, SNP first (dosage LD)</td><td>23.38</td><td>0.32</td><td>1,808</td><td>92.09</td><td>47.22</td></tr>
+</table></div>
+<details><summary>All thresholds</summary>
+<div><table><tr><th>Cutoff</th><th>Method</th><th>Power %</th><th>Gain pp</th><th>CSs</th><th>Coverage %</th><th>Any CS %</th></tr>
+<tr><td>0.50</td><td>SuSiE 1.0</td><td>49.11</td><td>0.00</td><td>3,757</td><td>92.33</td><td>83.78</td></tr>
+<tr><td>0.50</td><td>Slider, NPMLE</td><td>49.86</td><td>0.75</td><td>3,831</td><td>91.96</td><td>84.75</td></tr>
+<tr><td>0.50</td><td>Slider, uniform</td><td>48.39</td><td>-0.72</td><td>3,734</td><td>91.67</td><td>84.03</td></tr>
+<tr><td>0.50</td><td>MIX, coding first</td><td>43.94</td><td>-5.17</td><td>3,340</td><td>92.93</td><td>78.83</td></tr>
+<tr><td>0.50</td><td>MIX, SNP first (dosage LD)</td><td>47.90</td><td>-1.21</td><td>3,693</td><td>91.63</td><td>83.78</td></tr>
+<tr><td>0.60</td><td>SuSiE 1.0</td><td>46.14</td><td>0.00</td><td>3,544</td><td>92.18</td><td>80.75</td></tr>
+<tr><td>0.60</td><td>Slider, NPMLE</td><td>46.61</td><td>0.47</td><td>3,597</td><td>91.77</td><td>81.44</td></tr>
+<tr><td>0.60</td><td>Slider, uniform</td><td>45.42</td><td>-0.72</td><td>3,512</td><td>91.60</td><td>80.67</td></tr>
+<tr><td>0.60</td><td>MIX, coding first</td><td>40.17</td><td>-5.97</td><td>3,059</td><td>92.91</td><td>73.53</td></tr>
+<tr><td>0.60</td><td>MIX, SNP first (dosage LD)</td><td>45.10</td><td>-1.04</td><td>3,490</td><td>91.46</td><td>80.75</td></tr>
+<tr><td>0.70</td><td>SuSiE 1.0</td><td>41.93</td><td>0.00</td><td>3,222</td><td>92.36</td><td>75.64</td></tr>
+<tr><td>0.70</td><td>Slider, NPMLE</td><td>42.39</td><td>0.46</td><td>3,277</td><td>91.82</td><td>76.72</td></tr>
+<tr><td>0.70</td><td>Slider, uniform</td><td>41.15</td><td>-0.78</td><td>3,193</td><td>91.61</td><td>75.42</td></tr>
+<tr><td>0.70</td><td>MIX, coding first</td><td>34.57</td><td>-7.36</td><td>2,648</td><td>92.79</td><td>65.78</td></tr>
+<tr><td>0.70</td><td>MIX, SNP first (dosage LD)</td><td>40.89</td><td>-1.04</td><td>3,168</td><td>91.51</td><td>75.69</td></tr>
+<tr><td>0.80</td><td>SuSiE 1.0</td><td>35.17</td><td>0.00</td><td>2,699</td><td>92.81</td><td>65.78</td></tr>
+<tr><td>0.80</td><td>Slider, NPMLE</td><td>35.61</td><td>0.44</td><td>2,746</td><td>92.50</td><td>66.53</td></tr>
+<tr><td>0.80</td><td>Slider, uniform</td><td>34.28</td><td>-0.89</td><td>2,654</td><td>91.97</td><td>64.94</td></tr>
+<tr><td>0.80</td><td>MIX, coding first</td><td>26.40</td><td>-8.76</td><td>2,026</td><td>93.04</td><td>52.08</td></tr>
+<tr><td>0.80</td><td>MIX, SNP first (dosage LD)</td><td>34.31</td><td>-0.86</td><td>2,667</td><td>91.79</td><td>65.36</td></tr>
+<tr><td>0.90</td><td>SuSiE 1.0</td><td>23.06</td><td>0.00</td><td>1,772</td><td>92.66</td><td>46.25</td></tr>
+<tr><td>0.90</td><td>Slider, NPMLE</td><td>23.51</td><td>0.46</td><td>1,812</td><td>92.60</td><td>46.94</td></tr>
+<tr><td>0.90</td><td>Slider, uniform</td><td>22.90</td><td>-0.15</td><td>1,775</td><td>92.06</td><td>46.31</td></tr>
+<tr><td>0.90</td><td>MIX, coding first</td><td>14.72</td><td>-8.33</td><td>1,131</td><td>92.48</td><td>30.42</td></tr>
+<tr><td>0.90</td><td>MIX, SNP first (dosage LD)</td><td>23.38</td><td>0.32</td><td>1,808</td><td>92.09</td><td>47.22</td></tr>
+<tr><td>0.95</td><td>SuSiE 1.0</td><td>14.60</td><td>0.00</td><td>1,123</td><td>92.79</td><td>30.19</td></tr>
+<tr><td>0.95</td><td>Slider, NPMLE</td><td>14.85</td><td>0.25</td><td>1,142</td><td>93.08</td><td>30.72</td></tr>
+<tr><td>0.95</td><td>Slider, uniform</td><td>14.01</td><td>-0.58</td><td>1,087</td><td>92.46</td><td>29.36</td></tr>
+<tr><td>0.95</td><td>MIX, coding first</td><td>7.58</td><td>-7.01</td><td>590</td><td>91.36</td><td>16.19</td></tr>
+<tr><td>0.95</td><td>MIX, SNP first (dosage LD)</td><td>14.71</td><td>0.11</td><td>1,139</td><td>92.19</td><td>30.58</td></tr>
+<tr><td>0.99</td><td>SuSiE 1.0</td><td>5.40</td><td>0.00</td><td>426</td><td>91.31</td><td>11.75</td></tr>
+<tr><td>0.99</td><td>Slider, NPMLE</td><td>5.54</td><td>0.14</td><td>436</td><td>91.51</td><td>12.00</td></tr>
+<tr><td>0.99</td><td>Slider, uniform</td><td>5.49</td><td>0.08</td><td>435</td><td>90.80</td><td>11.97</td></tr>
+<tr><td>0.99</td><td>MIX, coding first</td><td>2.25</td><td>-3.15</td><td>184</td><td>88.04</td><td>5.08</td></tr>
+<tr><td>0.99</td><td>MIX, SNP first (dosage LD)</td><td>5.44</td><td>0.04</td><td>434</td><td>90.32</td><td>11.94</td></tr>
+</table></div>
+</details><a href="#top">Back to top</a></section>
+<section id="sadditive"><h2>Additive truth</h2>
+<p>6,400 phenotypes &middot; 16,000 causal SNP occurrences</p>
+<header>
+<span style="color:#00786d">&#9679; Slider, NPMLE</span>
+<span style="color:#315eb4">&#9679; Slider, uniform</span>
+<span style="color:#bc4c12">&#9679; MIX, coding first</span>
+<span style="color:#774c95">&#9679; MIX, SNP first (dosage LD)</span>
+</header>
+<svg viewBox="0 0 810 300" role="img" aria-label="Paired power difference in percentage points by purity cutoff">
+<path d="M54 244.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="248.000000">-10</text>
+<path d="M54 209.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="213.000000">-8</text>
+<path d="M54 174.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="178.000000">-6</text>
+<path d="M54 139.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="143.000000">-4</text>
+<path d="M54 104.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="108.000000">-2</text>
+<path d="M54 69.000000 H778" stroke="#526780" stroke-dasharray="4 4"/><text text-anchor="end" x="46" y="73.000000">0</text>
+<path d="M54 34.000000 H778" stroke="#dfe6ed" /><text text-anchor="end" x="46" y="38.000000">2</text>
+<text text-anchor="middle" x="80.000000" y="267">0.50</text>
+<text text-anchor="middle" x="191.000000" y="267">0.60</text>
+<text text-anchor="middle" x="302.000000" y="267">0.70</text>
+<text text-anchor="middle" x="413.000000" y="267">0.80</text>
+<text text-anchor="middle" x="524.000000" y="267">0.90</text>
+<text text-anchor="middle" x="635.000000" y="267">0.95</text>
+<text text-anchor="middle" x="746.000000" y="267">0.99</text>
+<text x="54" y="16">Power difference (percentage points)</text>
+<text x="416" y="294" text-anchor="middle">Minimum absolute correlation (strict cutoff)</text>
+<polyline points="71.00,72.94 182.00,73.48 293.00,72.28 404.00,75.45 515.00,74.25 626.00,72.17 737.00,72.72" fill="none" stroke="#00786d" stroke-width="2.5"/>
+<path d="M71.000000 77.391542 V68.483458" stroke="#00786d" stroke-width="1.4"/>
+<path d="M182.000000 78.312006 V68.656744" stroke="#00786d" stroke-width="1.4"/>
+<path d="M293.000000 77.179663 V67.382837" stroke="#00786d" stroke-width="1.4"/>
+<path d="M404.000000 80.600257 V70.305993" stroke="#00786d" stroke-width="1.4"/>
+<path d="M515.000000 79.077081 V69.422919" stroke="#00786d" stroke-width="1.4"/>
+<path d="M626.000000 77.603670 V66.740080" stroke="#00786d" stroke-width="1.4"/>
+<path d="M737.000000 78.088220 V67.349280" stroke="#00786d" stroke-width="1.4"/>
+<circle cx="71.000000" cy="72.937500" r="4.2" fill="#00786d"><title>Slider, NPMLE, -0.225 pp</title></circle>
+<circle cx="182.000000" cy="73.484375" r="4.2" fill="#00786d"><title>Slider, NPMLE, -0.256 pp</title></circle>
+<circle cx="293.000000" cy="72.281250" r="4.2" fill="#00786d"><title>Slider, NPMLE, -0.188 pp</title></circle>
+<circle cx="404.000000" cy="75.453125" r="4.2" fill="#00786d"><title>Slider, NPMLE, -0.369 pp</title></circle>
+<circle cx="515.000000" cy="74.250000" r="4.2" fill="#00786d"><title>Slider, NPMLE, -0.300 pp</title></circle>
+<circle cx="626.000000" cy="72.171875" r="4.2" fill="#00786d"><title>Slider, NPMLE, -0.181 pp</title></circle>
+<circle cx="737.000000" cy="72.718750" r="4.2" fill="#00786d"><title>Slider, NPMLE, -0.213 pp</title></circle>
+<polyline points="77.00,94.48 188.00,94.37 299.00,95.36 410.00,97.00 521.00,96.89 632.00,95.47 743.00,79.06" fill="none" stroke="#315eb4" stroke-width="2.5"/>
+<path d="M77.000000 101.958759 V87.009991" stroke="#315eb4" stroke-width="1.4"/>
+<path d="M188.000000 102.197595 V86.552405" stroke="#315eb4" stroke-width="1.4"/>
+<path d="M299.000000 103.385144 V87.333606" stroke="#315eb4" stroke-width="1.4"/>
+<path d="M410.000000 105.263173 V88.736827" stroke="#315eb4" stroke-width="1.4"/>
+<path d="M521.000000 104.680664 V89.100586" stroke="#315eb4" stroke-width="1.4"/>
+<path d="M632.000000 104.312046 V86.625454" stroke="#315eb4" stroke-width="1.4"/>
+<path d="M743.000000 86.324141 V71.800859" stroke="#315eb4" stroke-width="1.4"/>
+<circle cx="77.000000" cy="94.484375" r="4.2" fill="#315eb4"><title>Slider, uniform, -1.456 pp</title></circle>
+<circle cx="188.000000" cy="94.375000" r="4.2" fill="#315eb4"><title>Slider, uniform, -1.450 pp</title></circle>
+<circle cx="299.000000" cy="95.359375" r="4.2" fill="#315eb4"><title>Slider, uniform, -1.506 pp</title></circle>
+<circle cx="410.000000" cy="97.000000" r="4.2" fill="#315eb4"><title>Slider, uniform, -1.600 pp</title></circle>
+<circle cx="521.000000" cy="96.890625" r="4.2" fill="#315eb4"><title>Slider, uniform, -1.594 pp</title></circle>
+<circle cx="632.000000" cy="95.468750" r="4.2" fill="#315eb4"><title>Slider, uniform, -1.512 pp</title></circle>
+<circle cx="743.000000" cy="79.062500" r="4.2" fill="#315eb4"><title>Slider, uniform, -0.575 pp</title></circle>
+<polyline points="83.00,116.03 194.00,118.00 305.00,135.61 416.00,158.91 527.00,198.28 638.00,216.98 749.00,154.64" fill="none" stroke="#bc4c12" stroke-width="2.5"/>
+<path d="M83.000000 123.311377 V108.751123" stroke="#bc4c12" stroke-width="1.4"/>
+<path d="M194.000000 125.569331 V110.430669" stroke="#bc4c12" stroke-width="1.4"/>
+<path d="M305.000000 144.218228 V127.000522" stroke="#bc4c12" stroke-width="1.4"/>
+<path d="M416.000000 168.128946 V149.683554" stroke="#bc4c12" stroke-width="1.4"/>
+<path d="M527.000000 210.776512 V185.785988" stroke="#bc4c12" stroke-width="1.4"/>
+<path d="M638.000000 231.320785 V202.647965" stroke="#bc4c12" stroke-width="1.4"/>
+<path d="M749.000000 167.197051 V142.084199" stroke="#bc4c12" stroke-width="1.4"/>
+<circle cx="83.000000" cy="116.031250" r="4.2" fill="#bc4c12"><title>MIX, coding first, -2.688 pp</title></circle>
+<circle cx="194.000000" cy="118.000000" r="4.2" fill="#bc4c12"><title>MIX, coding first, -2.800 pp</title></circle>
+<circle cx="305.000000" cy="135.609375" r="4.2" fill="#bc4c12"><title>MIX, coding first, -3.806 pp</title></circle>
+<circle cx="416.000000" cy="158.906250" r="4.2" fill="#bc4c12"><title>MIX, coding first, -5.137 pp</title></circle>
+<circle cx="527.000000" cy="198.281250" r="4.2" fill="#bc4c12"><title>MIX, coding first, -7.387 pp</title></circle>
+<circle cx="638.000000" cy="216.984375" r="4.2" fill="#bc4c12"><title>MIX, coding first, -8.456 pp</title></circle>
+<circle cx="749.000000" cy="154.640625" r="4.2" fill="#bc4c12"><title>MIX, coding first, -4.894 pp</title></circle>
+<polyline points="89.00,98.97 200.00,97.44 311.00,96.78 422.00,94.16 533.00,90.00 644.00,82.23 755.00,75.67" fill="none" stroke="#774c95" stroke-width="2.5"/>
+<path d="M89.000000 105.295446 V92.642054" stroke="#774c95" stroke-width="1.4"/>
+<path d="M200.000000 103.870545 V91.004455" stroke="#774c95" stroke-width="1.4"/>
+<path d="M311.000000 102.872886 V90.689614" stroke="#774c95" stroke-width="1.4"/>
+<path d="M422.000000 99.864607 V88.447893" stroke="#774c95" stroke-width="1.4"/>
+<path d="M533.000000 95.209944 V84.790056" stroke="#774c95" stroke-width="1.4"/>
+<path d="M644.000000 87.058178 V77.410572" stroke="#774c95" stroke-width="1.4"/>
+<path d="M755.000000 78.558397 V72.785353" stroke="#774c95" stroke-width="1.4"/>
+<circle cx="89.000000" cy="98.968750" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), -1.713 pp</title></circle>
+<circle cx="200.000000" cy="97.437500" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), -1.625 pp</title></circle>
+<circle cx="311.000000" cy="96.781250" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), -1.587 pp</title></circle>
+<circle cx="422.000000" cy="94.156250" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), -1.438 pp</title></circle>
+<circle cx="533.000000" cy="90.000000" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), -1.200 pp</title></circle>
+<circle cx="644.000000" cy="82.234375" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), -0.756 pp</title></circle>
+<circle cx="755.000000" cy="75.671875" r="4.2" fill="#774c95"><title>MIX, SNP first (dosage LD), -0.381 pp</title></circle>
+</svg>
+<div><table><tr><th>Cutoff</th><th>Method</th><th>Power %</th><th>Gain pp</th><th>CSs</th><th>Coverage %</th><th>Any CS %</th></tr>
+<tr><td>0.50</td><td>SuSiE 1.0</td><td>70.46</td><td>0.00</td><td>12,121</td><td>91.81</td><td>94.66</td></tr>
+<tr><td>0.50</td><td>Slider, NPMLE</td><td>70.24</td><td>-0.22</td><td>12,127</td><td>91.55</td><td>94.75</td></tr>
+<tr><td>0.50</td><td>Slider, uniform</td><td>69.01</td><td>-1.46</td><td>11,951</td><td>91.23</td><td>93.98</td></tr>
+<tr><td>0.50</td><td>MIX, coding first</td><td>67.78</td><td>-2.69</td><td>11,610</td><td>92.18</td><td>92.44</td></tr>
+<tr><td>0.50</td><td>MIX, SNP first (dosage LD)</td><td>68.75</td><td>-1.71</td><td>11,887</td><td>91.35</td><td>93.83</td></tr>
+<tr><td>0.90</td><td>SuSiE 1.0</td><td>53.90</td><td>0.00</td><td>9,194</td><td>92.97</td><td>81.78</td></tr>
+<tr><td>0.90</td><td>Slider, NPMLE</td><td>53.60</td><td>-0.30</td><td>9,171</td><td>92.72</td><td>81.75</td></tr>
+<tr><td>0.90</td><td>Slider, uniform</td><td>52.31</td><td>-1.59</td><td>8,978</td><td>92.38</td><td>81.00</td></tr>
+<tr><td>0.90</td><td>MIX, coding first</td><td>46.51</td><td>-7.39</td><td>7,900</td><td>93.25</td><td>74.86</td></tr>
+<tr><td>0.90</td><td>MIX, SNP first (dosage LD)</td><td>52.70</td><td>-1.20</td><td>9,035</td><td>92.46</td><td>81.34</td></tr>
+</table></div>
+<details><summary>All thresholds</summary>
+<div><table><tr><th>Cutoff</th><th>Method</th><th>Power %</th><th>Gain pp</th><th>CSs</th><th>Coverage %</th><th>Any CS %</th></tr>
+<tr><td>0.50</td><td>SuSiE 1.0</td><td>70.46</td><td>0.00</td><td>12,121</td><td>91.81</td><td>94.66</td></tr>
+<tr><td>0.50</td><td>Slider, NPMLE</td><td>70.24</td><td>-0.22</td><td>12,127</td><td>91.55</td><td>94.75</td></tr>
+<tr><td>0.50</td><td>Slider, uniform</td><td>69.01</td><td>-1.46</td><td>11,951</td><td>91.23</td><td>93.98</td></tr>
+<tr><td>0.50</td><td>MIX, coding first</td><td>67.78</td><td>-2.69</td><td>11,610</td><td>92.18</td><td>92.44</td></tr>
+<tr><td>0.50</td><td>MIX, SNP first (dosage LD)</td><td>68.75</td><td>-1.71</td><td>11,887</td><td>91.35</td><td>93.83</td></tr>
+<tr><td>0.60</td><td>SuSiE 1.0</td><td>69.04</td><td>0.00</td><td>11,878</td><td>91.88</td><td>93.72</td></tr>
+<tr><td>0.60</td><td>Slider, NPMLE</td><td>68.78</td><td>-0.26</td><td>11,872</td><td>91.65</td><td>93.78</td></tr>
+<tr><td>0.60</td><td>Slider, uniform</td><td>67.59</td><td>-1.45</td><td>11,710</td><td>91.28</td><td>93.05</td></tr>
+<tr><td>0.60</td><td>MIX, coding first</td><td>66.24</td><td>-2.80</td><td>11,353</td><td>92.22</td><td>91.22</td></tr>
+<tr><td>0.60</td><td>MIX, SNP first (dosage LD)</td><td>67.41</td><td>-1.62</td><td>11,665</td><td>91.37</td><td>92.84</td></tr>
+<tr><td>0.70</td><td>SuSiE 1.0</td><td>67.03</td><td>0.00</td><td>11,527</td><td>91.99</td><td>92.20</td></tr>
+<tr><td>0.70</td><td>Slider, NPMLE</td><td>66.84</td><td>-0.19</td><td>11,537</td><td>91.74</td><td>92.30</td></tr>
+<tr><td>0.70</td><td>Slider, uniform</td><td>65.53</td><td>-1.51</td><td>11,349</td><td>91.39</td><td>91.42</td></tr>
+<tr><td>0.70</td><td>MIX, coding first</td><td>63.23</td><td>-3.81</td><td>10,850</td><td>92.26</td><td>89.05</td></tr>
+<tr><td>0.70</td><td>MIX, SNP first (dosage LD)</td><td>65.44</td><td>-1.59</td><td>11,321</td><td>91.48</td><td>91.33</td></tr>
+<tr><td>0.80</td><td>SuSiE 1.0</td><td>63.16</td><td>0.00</td><td>10,839</td><td>92.34</td><td>89.00</td></tr>
+<tr><td>0.80</td><td>Slider, NPMLE</td><td>62.79</td><td>-0.37</td><td>10,819</td><td>92.02</td><td>89.05</td></tr>
+<tr><td>0.80</td><td>Slider, uniform</td><td>61.56</td><td>-1.60</td><td>10,631</td><td>91.75</td><td>88.14</td></tr>
+<tr><td>0.80</td><td>MIX, coding first</td><td>58.02</td><td>-5.14</td><td>9,918</td><td>92.69</td><td>84.81</td></tr>
+<tr><td>0.80</td><td>MIX, SNP first (dosage LD)</td><td>61.73</td><td>-1.44</td><td>10,643</td><td>91.91</td><td>88.17</td></tr>
+<tr><td>0.90</td><td>SuSiE 1.0</td><td>53.90</td><td>0.00</td><td>9,194</td><td>92.97</td><td>81.78</td></tr>
+<tr><td>0.90</td><td>Slider, NPMLE</td><td>53.60</td><td>-0.30</td><td>9,171</td><td>92.72</td><td>81.75</td></tr>
+<tr><td>0.90</td><td>Slider, uniform</td><td>52.31</td><td>-1.59</td><td>8,978</td><td>92.38</td><td>81.00</td></tr>
+<tr><td>0.90</td><td>MIX, coding first</td><td>46.51</td><td>-7.39</td><td>7,900</td><td>93.25</td><td>74.86</td></tr>
+<tr><td>0.90</td><td>MIX, SNP first (dosage LD)</td><td>52.70</td><td>-1.20</td><td>9,035</td><td>92.46</td><td>81.34</td></tr>
+<tr><td>0.95</td><td>SuSiE 1.0</td><td>42.03</td><td>0.00</td><td>7,137</td><td>93.50</td><td>71.44</td></tr>
+<tr><td>0.95</td><td>Slider, NPMLE</td><td>41.85</td><td>-0.18</td><td>7,119</td><td>93.37</td><td>71.12</td></tr>
+<tr><td>0.95</td><td>Slider, uniform</td><td>40.52</td><td>-1.51</td><td>6,913</td><td>93.06</td><td>69.78</td></tr>
+<tr><td>0.95</td><td>MIX, coding first</td><td>33.58</td><td>-8.46</td><td>5,689</td><td>93.57</td><td>61.58</td></tr>
+<tr><td>0.95</td><td>MIX, SNP first (dosage LD)</td><td>41.27</td><td>-0.76</td><td>7,033</td><td>93.15</td><td>70.81</td></tr>
+<tr><td>0.99</td><td>SuSiE 1.0</td><td>19.98</td><td>0.00</td><td>3,377</td><td>94.40</td><td>42.17</td></tr>
+<tr><td>0.99</td><td>Slider, NPMLE</td><td>19.77</td><td>-0.21</td><td>3,354</td><td>94.04</td><td>42.22</td></tr>
+<tr><td>0.99</td><td>Slider, uniform</td><td>19.41</td><td>-0.57</td><td>3,295</td><td>93.96</td><td>41.58</td></tr>
+<tr><td>0.99</td><td>MIX, coding first</td><td>15.09</td><td>-4.89</td><td>2,544</td><td>94.54</td><td>33.78</td></tr>
+<tr><td>0.99</td><td>MIX, SNP first (dosage LD)</td><td>19.60</td><td>-0.38</td><td>3,323</td><td>94.10</td><td>41.89</td></tr>
+</table></div>
+</details><a href="#top">Back to top</a></section>
+<p>Any CS % is the percentage of phenotypes returning at least one retained set. Under the null it measures false detections. A dash denotes an undefined or unavailable metric.</p></main></html>

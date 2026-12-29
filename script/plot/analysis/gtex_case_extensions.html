@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GTEx | Additional signals and recessive effects</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:22px 4vw 48px;max-width:1440px;font:16px/1.52 "Segoe UI",Arial,sans-serif;color:#142f42;font-variant-numeric:tabular-nums}
+a{color:#01685e;text-underline-offset:3px}a:hover{color:#884126}
+header,.flex,.toolbar,.filters{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;padding-bottom:16px;border-bottom:1px solid #d9e4e7;font-size:14px}
+h1,h2{line-height:1.13;letter-spacing:-.02em;margin:.65em 0 .3em}
+h1{font-size:clamp(31px,3.5vw,48px)}h2{font-size:28px}p{margin:.6em 0;max-width:94ch}
+strong{color:#00695f}.toolbar{margin:18px 0}.toolbar span{font-size:15px;font-weight:600}
+button,select,input{background:white;color:#142f42;border:1px solid #bdcfd6;font:inherit;font-size:14px;border-radius:5px;min-height:36px;padding:7px 10px;max-width:100%}
+button{cursor:pointer}button:hover:enabled{background:#e5f2ee;border-color:#00776d}button:disabled{opacity:.45;cursor:default}
+.primary{padding:9px 14px;border-radius:5px;background:#01685e;color:#fff;text-decoration:none}.primary:hover{color:white;background:#142f42}
+#gallery{display:grid;grid-template-columns:260px minmax(0,1fr);gap:23px;align-items:start}
+nav button{display:block;width:100%;margin-bottom:5px;text-align:left;font-weight:600}
+nav small{display:block;margin:16px 0 7px;color:#00695f;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+nav small:first-child{margin-top:0}
+nav button[aria-pressed=true],nav button[aria-pressed=true]:hover{background:#00695f;color:#fff}
+#art{overflow:auto;border:1px solid #d9e4e7}img{display:block;width:100%;min-width:700px}
+#screen{border-top:1px solid #d9e4e7;margin-top:28px;padding-top:9px}
+.filters{background:#eff7f6;align-items:end;padding:15px;margin:17px 0}
+label{font-size:13px;font-weight:600}input,select{display:block;margin-top:4px;font-weight:400}
+.scroll{overflow:auto;max-height:76vh}table{font-size:14px;border-collapse:collapse;width:100%;white-space:nowrap;text-align:right}td,th{padding:9px 10px;border-bottom:1px solid #d9e4e7}th{position:sticky;top:0;background:#edf4f6}td:first-child,th:first-child{text-align:left}tr:hover{background:#f7fafc}
+.muted{color:#476575;font-size:14px}#count{font-weight:700;margin-bottom:10px}
+@media(max-width:970px){#gallery{grid-template-columns:1fr}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:4px}nav small{display:none}nav button{margin:0;font-size:13px}}
+</style></head><body>
+<header><a href="index.html">← Original cases and shared SNPs</a><div class="flex"><a href="#screen">Filter 2,279 regions ↓</a>
+<a href="shortlist.html">Shortlisted cases</a><a href="matrix.html">Explore the heatmap</a><a href="visual_cases.pdf#page=3">Original TSKS close-up</a><a class="primary" href="case_extensions.pdf">22-page PDF ↗</a></div></header>
+<h1>When does Slider find another signal?</h1>
+<p><strong>TSKS</strong> in skin and <strong>SULT1C2</strong> in breast both have a large departure at the shared SNP and a second, nearly additive singleton. <strong>CKS1B</strong> in liver shows a different pattern. The second allele copy accounts for most of the fitted effect, and SuSiE reports no set even before filtering.</p>
+<p class="muted">Rings and boxes distinguish credible sets. Matched high-purity sets share a colour across models. Slider SNP centres show <b style="color:#2166AC">negative</b> or <b style="color:#C33F28">positive</b> δ at SNP lfsr &lt; 0.05. Dark centres mark other SNPs and SuSiE.</p>
+<div class="toolbar"><button id="back">← Previous</button><button id="next">Next →</button><span id="position" aria-live="polite"></span><a id="full" href="case_extensions.pdf#page=1">Open this PDF page ↗</a></div>
+<div id="gallery"><nav>__NAV__</nav><div id="art"><img id="picture" src="extend-01.png" alt="Case comparison"></div></div>
+<p class="muted">The original five selections remain <a href="selected_cases.pdf">in their own PDF</a>. This extension includes sensitivity examples with smaller effects, expression ties or duplicated regions. Each page explains the relevant caveat.</p>
+<section id="screen"><h2>Search every increase in high-purity CS count</h2>
+<p>The full NPMLE comparison includes 2,279 gene–tissue regions with more retained sets than SuSiE 1.0 at purity &gt; 0.50. Of the 202 with at least two extra sets, 22 have a CS call and 13 have a called set with |lead δ| &gt; 0.42. Select a gene to open the original plot.</p>
+<p>Saved fits supply <strong>both log Bayes factors for __SETS__ retained Slider sets in __REGIONS__ regions</strong>. A further __RECON__ regions have at least one reconstructed component value (†). The component LBF takes the log after averaging the BFs across candidate SNPs with their prior weights. The lead LBF uses only the selected SNP. Both assess association conditional on the other fitted effects. Use the δ lfsr to assess non-additivity.</p>
+<div class="filters">
+<label>CS counts<select id="kind"><option value="multi">At least two extra</option><option value="one">1 → 2</option><option value="zero">0 → 1</option><option value="all">Any increase</option></select></label>
+<label>CS lfsr &lt; 0.05<select id="signal"><option value="any">No requirement</option><option value="yes">At least one</option><option value="large">With |lead δ| &gt; 0.42</option><option value="negative">With lead δ &lt; −0.42</option><option value="none">None called</option></select></label>
+<label>Two-copy donors at each lead<select id="min2"><option value="0">Any</option><option>5</option><option>10</option><option>20</option><option>50</option></select></label>
+<label>Smallest lead gap<select id="gap"><option value="0">Any</option><option value="1000">≥1 kb</option><option value="10000">≥10 kb</option><option value="50000">≥50 kb</option></select></label>
+<label>Log Bayes factors<select id="evidence"><option value="all">Any source</option><option value="saved">Both saved</option><option value="reconstructed">Reconstructed only</option><option value="none">Unavailable</option></select></label>
+<label>Gene or tissue<input id="query" placeholder="e.g. CKS1B"></label><button id="reset">Show all</button>
+</div>
+<div id="count" aria-live="polite"></div>
+<div class="scroll"><table><thead><tr><th>Gene · tissue</th><th>n</th><th>CSs</th><th>Min gap (bp)</th><th>Min n2</th><th>Lead δ</th><th>CS lfsr</th><th>Component LBF</th><th>Lead LBF</th><th>No overlap</th><th>D</th><th>Unimodal D</th></tr></thead><tbody id="list"></tbody></table></div>
+<div class="toolbar"><button id="prevrows">← Previous 50</button><button id="nextrows">Next 50 →</button></div>
+<p class="muted">CSs compare SuSiE 1.0 with Slider NPMLE. Min gap is the smallest distance between two retained Slider leads. Min n2 uses the smallest two-copy group. Values within a row follow component order. Bold marks CS calls. Red and blue δ values indicate positive and negative SNP calls. “Fixed” indicates a constrained lead δ. No overlap counts retained Slider sets with no member in any SuSiE set, including low-purity sets.</p>
+<p class="muted">D = 2 × (Slider − SuSiE 1.0) in expected log likelihood, a descriptive region score. Selection on extra sets limits interpretation of D. All LBFs use natural logs. A dagger (†) marks a conditional component value reconstructed under equal SNP weights. Dashes indicate unavailable or inapplicable values.</p>
+<div class="flex"><a href="../../__SAVED__/sets.csv">Saved component and lead LBFs · CSV</a><a href="../../summary/analysis/__RUN__/multi_gain.csv">202 multiple gains · CSV</a><a href="../../summary/analysis/__RUN__/regions.csv">Regions and both priors · CSV</a><a href="../../summary/analysis/__RUN__/components.csv">Individual sets and reconstructed LBFs · CSV</a></div></section>
+<script>
+const pages=__PAGES__, rows=__DATA__, el=id=>document.getElementById(id);
+let ix=0,start=0;
+function go(i){
+ ix=Math.max(0,Math.min(i,pages.length-1));
+ pages.forEach((_,k)=>el('p'+k).setAttribute('aria-pressed',String(k===ix)));
+ el('back').disabled=ix===0; el('next').disabled=ix===pages.length-1;
+ el('position').textContent=(ix+1)+' / '+pages.length+'   ·   '+pages[ix];
+ el('picture').src='extend-'+String(ix+1).padStart(2,'0')+'.png'; el('picture').alt=pages[ix];
+ el('full').href='case_extensions.pdf#page='+(ix+1);
+}
+pages.forEach((_,i)=>el('p'+i).onclick=()=>go(i)); el('back').onclick=()=>go(ix-1); el('next').onclick=()=>go(ix+1); go(0);
+function show(){
+ const cat=el('kind').value,sig=el('signal').value,q=el('query').value.trim().toLowerCase(),gap=Number(el('gap').value);
+ const found=rows.filter(r=>(cat==='all'||cat==='multi'&&r.b-r.a>=2||cat==='one'&&r.a===1&&r.b===2||cat==='zero'&&r.a===0&&r.b===1)
+   &&(sig==='any'||sig==='none'&&!r.called.length||sig==='yes'&&r.called.length||sig==='large'&&r.called.some(x=>Math.abs(x)>.42)||sig==='negative'&&r.called.some(x=>x<-.42))
+   &&(el('evidence').value==='all'||r.evidence===el('evidence').value)
+   &&r.min>=Number(el('min2').value)&&(!gap||r.gap>=gap)&&r.name.toLowerCase().includes(q));
+ const batch=found.slice(start,start+50);
+ el('count').textContent=found.length?(start+1)+'–'+(start+batch.length)+' of '+found.length+' regions':'No matching regions';
+ el('prevrows').disabled=start===0;el('nextrows').disabled=start+batch.length>=found.length;
+ el('list').innerHTML=batch.map(r=>'<tr><td><a href="'+r.href+'">'+r.name+'</a></td>'+[r.n,r.a+' → '+r.b,r.gap==null?'—':r.gap.toLocaleString('en-US'),r.min,r.ds,r.lf,r.bf,r.leadbf,r.over,r.d,r.u].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+ return found.length;
+}
+const filters=['query','kind','min2','signal','gap','evidence'];
+filters.forEach(f=>el(f).oninput=()=>{start=0;show()});
+el('reset').onclick=()=>{filters.forEach((f,i)=>el(f).value=['','all','0','any','0','all'][i]);start=0;show()};
+el('prevrows').onclick=()=>{start=Math.max(0,start-50);show()};el('nextrows').onclick=()=>{start+=50;show()};show();
+</script></body></html>

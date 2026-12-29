@@ -21,7 +21,12 @@ sd_plot <- function(pooled, detection, file) {
     h <- h[h>=lim[1] & h<=lim[2]]
     abline(h=h,col=grid)
     if (!is.null(ref)) abline(h=ref,lty=2,col=ink)
-    axis(1,ticks,sprintf("%.2f",ticks),cex.axis=.86)
+    axis(1,ticks,labels=FALSE)
+    labs <- sprintf("%.2f",ticks)
+    if (max(ticks)>.5) labs <- sub("^0","",labs)
+    line <- rep(.58,length(ticks))
+    if(length(ticks)>1L && diff(ticks[1:2])<1.08*strwidth(labs[1],cex=.86)) line[2] <- 1.36
+    mtext(labs,side=1,at=ticks,line=line,cex=.85)
     axis(2,h,cex.axis=.86)
     title(main=title,adj=0,cex.main=1.1,line=1)
     mtext("Absolute value of true delta",side=1,line=2.2,cex=.91)

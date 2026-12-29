@@ -1,0 +1,50 @@
+# Enrichment by slider sign and across tissues
+
+The GTEx write-up in Slider_GTeX uses the results in `enrichment/comparison/delta_8f79c76c_20261222_01` and plots in `plot/enrichment/delta_8f79c76c_20261222_01`. The manuscript preview is in `plot/manuscript/slider_enrichment_20261222_01`. Run from the susie_mix root with R, data.table and Cairo PNG support. Choose fresh result and plot directories for each rerun.
+
+```bash
+Rscript --vanilla script/analysis/slider/delta_enrichment.R enrichment/comparison/delta_8f79c76c_20261222_02
+Rscript --vanilla script/analysis/tests/test_delta_enrichment.R enrichment/comparison/delta_8f79c76c_20261222_02
+Rscript --vanilla script/plot/enrichment/delta_enrichment.R enrichment/comparison/delta_8f79c76c_20261222_02 plot/enrichment/delta_8f79c76c_20261222_02
+```
+
+## Source and units
+
+- The analysis pins verified enrichment run `8f79c76c10da0bff72ac3bb867abdb24` and reads the fixed-prior CS and member posteriors from `slider_fit_npmle_unimod/summaries/{npmle,unimodal}/vs_susie1.0/plot`. The sign calls in `slider_cs_lfsr_lt_0.05/selected_cs.csv` are checked against `slider_selection_audit.csv`. Membership, lfsr and PIPs come from `multi_tissue_slider/high_purity_members.csv`. Each output folder records its inputs and script hashes. Keep original per-gene results, raw data and inventories in place.
+- Use the native purity strictly above 0.5. The primary CS comparison requires compatible SuSiE 1.0 and Slider fits. The full Slider scan supplies the primary multi-tissue denominator, including regions without a comparable additive fit. No model is refitted. All fits are treated as converged. A slider call requires lfsr strictly below 0.05. Zero counts as an error for either sign. The reported direction follows the larger strict sign mass conditional on CS or SNP membership. Delta is the heterozygote coding parameter, separate from the direction of the expression effect.
+- `cs_estimates.csv` uses one component per CS. The excess is the component posterior mass on annotated SNPs minus the fraction of local tested SNPs that are annotated, using every SNP including those outside the CS. In the matched population the baseline instead uses the matched SuSiE 1.0 posterior. The groups are defined by the Slider calls. No call includes all remaining CSs. The restricted populations remove sets containing any segmental duplication member using the archived CS flags, or separately remove vagina, uterus, ovary and prostate. The original posterior and local background stay fixed.
+- `paper_classes` follows the manuscript. In regions with more slider sets, a new unmatched set requires zero high-purity additive sets and zero overlap with additive sets of any purity. Remaining unmatched sets in those regions are additional. Together these reproduce the pooled additional group in the original enrichment report. The selected `previous_overlap` subset matches one-to-one before purity filtering and requires no high-purity additive sets in the region. The closest-overlap analysis elsewhere permits reuse of a low-purity set.
+- `member_estimates.csv` uses SNPs in any eligible slider CS for the same gene in at least two tissues. The local export chooses the highest-alpha member component if sets overlap and counts a SNP at most once per gene and tissue. Exclude forced-zero and unestimable SNPs. Count two or more tissues passing the SNP lfsr threshold as recurrent. The other eligible group has zero or one qualifying tissue. The lead-only, PIP at least 0.5 and comparable-only populations restrict eligibility before imposing the two-tissue rule.
+- For `gene_snp`, the local baseline averages tested SNP frequencies across eligible tissues. The `gene` analysis averages member excesses within each gene and group, then weights genes equally. `member_genes.csv` lists contributions. For `unique_snp`, establish recurrence within gene first, then count each chromosome, position and ordered allele pair once. The score is the raw annotation prevalence. Variants with conflicting signs are mixed. The pooled any row includes each qualifying unit once. Never sum pooled and individual groups. Cross-tissue replication is descriptive because donors can overlap and nearby members can be in LD.
+- For all estimate tables, filter one prior, population, unit, annotation and group. Missing comparator gives the group estimate. With a comparator the estimate subtracts that group's estimate. The difference with the other eligible group is the main unique-SNP contrast. Columns ending in _pp give percentage points. Pointwise percentile intervals use 1,000 joint draws with replacement over occupied 1-Mb TSS blocks or 1-Mb SNP-position blocks for unique variants, seed 1729. Intervals require at least two blocks per side and at least 90% finite draws. They condition on selection, with no multiplicity adjustment or matching on MAF, LD, distance to TSS, CS size or tissue composition.
+- The two MPRA files keep cell lines and nested hit tiers separate. The CS summary uses the original 80% posterior coverage rule for conditional scores. The member summary requires a qualifying tissue in Blood for K562 or Liver for HepG2 and counts distinct variants once per assay and group. Unmeasured variants do not contribute to denominators. Use the measured counts to assess sparsity.
+
+## Conservation at two lfsr thresholds
+
+This exploratory analysis measures overlap with GRCh38 phastCons 100-way elements. For a CS, the score is the full component posterior on conserved SNPs minus their frequency in the tested window. A positive contrast means the negative-delta group has a larger mean score. Both sign groups use the same 1,000 block resamples. Intervals describe variation across observed loci conditional on classification. They exclude uncertainty about which unresolved sets qualify.
+
+Run from the project root. Use a new suffix on each rerun. The tests also read the original 0.05 tables and the manuscript agreement counts.
+
+```bash
+out=enrichment/comparison/conservation_8f79c76c_20261222_02
+Rscript --vanilla script/analysis/slider/conservation.R "$out" local members
+Rscript --vanilla script/analysis/tests/test_conservation.R "$out"
+Rscript --vanilla script/plot/enrichment/conservation.R "$out" plot/enrichment/conservation_8f79c76c_20261222_02
+```
+
+- `audit.csv` records classifiable and unresolved CSs. The local case export and its selection audit include every CS call at 0.05. At 0.10 the local analysis uses exact scores where available. For other CSs it bounds each strict sign probability with conditional member probabilities weighted by alpha divided by CS coverage. For each member the larger sign mass is 1 minus lfsr. The smaller mass lies between zero and the minimum of lfsr and 1 minus lfsr. Forced-zero members contribute zero to either sign. Missing member mass can support either sign. A call requires the lower bound on one sign to exceed 0.90. A non-call requires both upper bounds below 0.90. Ambiguous sets are excluded, including bounds within 1e-7 of the cutoff. This resolves 19,864 of 25,875 NPMLE sets. Selection can depend on the region and posterior, so the local 0.10 comparison cannot represent the entire scan.
+- `estimates.csv` gives groups and negative minus positive contrasts. `all_resolved` weights each comparable CS once. `one_per_lead` and `one_per_block` average within each sign before weighting each recorded lead SNP or each 1 Mb TSS block equally. Tied leads use the saved representative. `matched_vs_susie` subtracts the matched SuSiE 1.0 posterior mass. `more_slider_sets` includes all sets in regions where Slider reports more CSs, including shared sets. That subset has exact scores locally. `locus.csv` gives the contribution of each block to the sign-specific mean. We chose the chromosome 2 block for a post hoc sensitivity analysis because it had the largest contribution to the negative mean.
+- In the local NPMLE comparison at 0.10 the difference was +3.43 percentage points (95% interval −1.41 to +9.97). The conserved lead chr2_48595242_G_A_b38 recurred in 26 negative sets across 19 tissues for GTF2A1L and STON1-GTF2A1L. Excluding the block reduced the contrast to +0.30 points (−1.94 to +2.51). Equal weight per TSS block gave +0.01 points. The complete 0.05 comparison gave +4.46 points (−0.54 to +12.32), falling to +1.01 points after the exclusion.
+- The optional `members` argument uses the full high-purity member export. `members.csv` classifies observed SNPs directly by SNP lfsr. For `ever_lead` a single qualifying lead observation suffices. For `recurrent` the same oriented SNP needs qualifying calls for the same gene in at least two tissues, including non-leads. Lead status uses the retained highest-alpha component per gene, tissue and SNP. Mixed directions stay separate. Distinct SNPs are scored by raw overlap and resampled by SNP position block. Gene-SNP pairs use local-background excess and TSS blocks. These classifications are complete for both cutoffs and use all eligible Slider regions.
+
+### Complete CS analysis on Midway3
+
+The [RCC bundle](../../../output/slider_conservation_8f79c76c_rcc.zip) uses both saved `slider_fit_npmle_unimod/summaries/{npmle,unimodal}/delta_summary.rds` files and the original enrichment run. No fit objects, genotypes or new downloads are required. Copy the ZIP to the RCC home directory and run
+
+```bash
+cd /project2/mstephens/wdenault/susie_mix
+unzip -n "$HOME/slider_conservation_8f79c76c_rcc.zip"
+sbatch job/enrichment/slider_conservation.sh
+```
+
+The job checks the bundled hashes, uses the existing R 4.2 library with data.table and writes `slider_conservation_JOBID.log` and `enrichment/comparison/conservation_8f79c76c_rcc_JOBID/`. Check for zero unresolved CSs in `audit.csv`. This run covers the CS analysis only. If both RDS files are available locally, use `full members` in place of `local members` and a fresh destination to regenerate the combined figure. The local regression test above expects the partial export.

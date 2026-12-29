@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # Run from the susie_mix root:
-#   Rscript script/figure_manuscript/04_sharing.R
+#   Rscript script/figure_manuscript/04_sharing.R [output-directory]
 # Or source this file and call plot_sharing_panel() after preparing the tables.
 #
 # The input was produced by script/analysis_slider_npmle_unimod/multitissue_examples.R.
@@ -87,6 +87,7 @@ sharing_tables <- function(root = sharing_input, out = sharing_dir) {
     leads <- read_shared_leads(method, root)
     a <- subset(leads, status == "ok")
     tissues <- sort(unique(a$tissue))
+    if (method == "npmle") write_sign_rows(a, tissues, out)
     tissue_pairs <- combn(tissues, 2, simplify = FALSE)
     controls <- list(all = rep(TRUE, nrow(a)))
     # Sensitivity to the narrower sample of fits available for comparison
@@ -294,6 +295,68 @@ plot_recurrence_panel <- function(out = sharing_dir, top_margin = 1.65) {
          cex = .80, text.col = ink, title.col = ink)
 }
 
+# Plot the signs for every NPMLE gene-SNP pair called as a lead in at
+# least ten tissues. Select on call count only, before counting signs.
+write_sign_rows <- function(x, tissues, out, min_calls = 10L) {
+  calls <- x$lfsr < .05
+  eligible <- table(x$key[calls])
+  keys <- names(eligible)[eligible >= min_calls]
+  keys <- keys[order(-as.integer(eligible[keys]), keys)]
+  z <- x[x$key %in% keys, ]
+  z$row <- match(z$key, keys)
+  z$col <- match(z$tissue, tissues)
+  z$called <- z$lfsr < .05
+  z <- z[order(z$row, z$col), ]
+  stopifnot(length(keys) > 0, !anyNA(z$col),
+            !anyDuplicated(z[c("row","col")]),
+            all(z$direction[z$called] ==
+                  ifelse(z$delta_mean[z$called] > 0, "positive", "negative")))
+  z <- z[c("row", "col", "gene", "snp", "tissue", "pip", "delta_mean",
+           "lfsr", "direction", "called")]
+  write.csv(z, file.path(out, "shared_lead_signs.csv"), row.names = FALSE)
+}
+
+# Figure 2g. Each row holds the same gene and allele-oriented lead SNP.
+# A dot indicates an estimable lead above the lfsr cutoff. Empty cells have
+# no estimable lead. Include tissue labels here since panel g stands alone.
+plot_shared_signs <- function(out = sharing_dir) {
+  d <- read.csv(file.path(out, "shared_lead_signs.csv"), stringsAsFactors = FALSE)
+  a <- read.csv(file.path(out, "correlations.csv"), stringsAsFactors = FALSE)
+  tissues <- sort(unique(c(a$tissue_x, a$tissue_y)))
+  r <- d[!duplicated(d$row), ]
+  n <- nrow(r)
+  m <- length(tissues)
+  stopifnot(all(d$tissue == tissues[d$col]), all(r$row == seq_len(n)))
+  op <- par(mar = c(6.1, 6.65, 2.3, 3.1), family = "sans", cex = 1,
+            xaxs = "i", yaxs = "i", xpd = FALSE)
+  on.exit(par(op))
+  plot.new()
+  plot.window(c(.5, m + .5), c(n + .5, .5))
+  bg <- expand.grid(x = seq_len(m), y = seq_len(n))
+  rect(bg$x - .48, bg$y - .46, bg$x + .48, bg$y + .46,
+       col = "#F0F4F6", border = NA)
+  plus <- "#006D71"
+  minus <- "#B54B13"
+  muted <- "#94A8B6"
+  points(d$col[!d$called], d$row[!d$called], pch = 16, col = muted, cex = .48)
+  h <- d[d$called, ]
+  text(h$col, h$row, ifelse(h$direction == "positive", "+", "\u2212"),
+       font = 2, cex = 1.05, col = ifelse(h$direction == "positive", plus, minus))
+  axis(1, seq_len(m), labels = tissues, las = 2, tick = FALSE, line = -.53,
+       col.axis = sharing_col["ink"], cex.axis = .77)
+  axis(2, seq_len(n), labels = r$gene, las = 1, tick = FALSE, line = -.55,
+       col.axis = sharing_col["ink"], cex.axis = .78, font.axis = 3)
+  par(xpd = NA)
+  text(m + 1.5, seq_len(n), tabulate(h$row, nbins = n), cex = .76,
+       col = sharing_col["grey"])
+  text(m + 1.5, -.14, "Calls", cex = .73, col = sharing_col["grey"])
+  legend(m-.4, grconvertY(.952,from="nfc"), yjust=.5, horiz=TRUE, bty="n",
+         pch = c(3, 45, 16), pt.cex = c(.86, 1.12, .58), pt.lwd = 1.3,
+         legend = c("Positive", "Negative", "lfsr \u2265 0.05"), cex = .77,
+         col = c(plus, minus, muted), text.col = sharing_col["ink"],
+         x.intersp = .87, xjust = 1)
+}
+
 plot_sharing_supplement <- function(out = sharing_dir) {
   layout(rbind(c(1, 1), c(2, 3)), heights = c(5.85, 2.8))
   heading <- function(label, title) {
@@ -326,6 +389,9 @@ render_sharing <- function(out = sharing_dir) {
 }
 
 if (sys.nframe() == 0L) {
-  sharing_tables()
-  render_sharing()
+  args <- commandArgs(trailingOnly = TRUE)
+  stopifnot(length(args) <= 1L)
+  out <- if (length(args)) args[1L] else sharing_dir
+  sharing_tables(out = out)
+  render_sharing(out)
 }

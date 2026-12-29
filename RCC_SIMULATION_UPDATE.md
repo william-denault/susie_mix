@@ -1,7 +1,7 @@
 # RCC update: n=250, 300 replicates, three methods
 
-The prepared update bundle is `rcc_update_n250_r300_2026-10-23.zip` at the project
-root. It contains only the updated simulation/plotting sources, 900 generated
+The prepared update bundle is in `archive/bundles/rcc_update_n250_r300_2026-10-23.zip`.
+It contains only the updated simulation/plotting sources, 900 generated
 jobs, launchers, required shared helpers, gene list and documentation. It
 contains no old results and no test/synthetic results.
 

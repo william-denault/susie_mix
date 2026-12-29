@@ -5,7 +5,7 @@
 source("script/figure_manuscript/06_gtex_figure.R")
 source("script/figure_manuscript/05_enrichment_sensitivity.R")
 source("script/figure_manuscript/07_gene_and_lead_checks.R")
-source("script/figure_manuscript/08_lead_direction.R")
+source("script/figure_manuscript/08_s40_npmle.R")
 source("script/figure_manuscript/09_direction_stress.R")
 
 # Collect the manuscript PDFs in a flat directory.
@@ -23,6 +23,8 @@ collect_gtex_pdfs <- function(destination=file.path(fig_out,"figures")) {
 
 build_all <- function(paper=NULL) {
   stopifnot(capabilities("cairo"))
+  if (!file.exists(s40_default()))
+    stop("S40 requires the NPMLE lead export. See script/figure_manuscript/README_s40.md")
   save_prior_figures()
   make_agreement_tables()
   make_agreement_figures()
@@ -31,7 +33,7 @@ build_all <- function(paper=NULL) {
   render_sharing()
   run_enrichment_sensitivity()
   gene_and_lead_checks()
-  build_direction()
+  build_s40_npmle(out=file.path(fig_out,"direction"))
   build_stress_pilot()
   save_gtex()
   collect_gtex_pdfs()

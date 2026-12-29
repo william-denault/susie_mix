@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GTEx | Lead SNPs and shared effects</title>
+<style>
+:root{--ink:#112f43;--muted:#4c6676;--sea:#01676d;--warm:#a54112;--grid:#d4e3e6;--pale:#eef7f6}
+*{box-sizing:border-box}body{margin:0 auto;padding:0 clamp(16px,4vw,60px) 60px;max-width:1350px;font:16px/1.54 "Segoe UI",Arial,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+header,nav,.links,.control,.page,.top,.fig{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px}
+header,.top,.page{justify-content:space-between}header{border-bottom:1px solid var(--grid);padding:20px 0;font-size:14px}
+a{color:var(--sea);text-underline-offset:3px;text-decoration-thickness:1px}a:hover{color:var(--warm)}
+h1,h2,h3,p{margin:.42em 0}h1,h2,h3{line-height:1.15;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(32px,3.7vw,50px);font-weight:650}h2{font-size:clamp(25px,2.5vw,33px)}h3{font-size:24px}
+p{max-width:90ch}.tag{color:var(--sea);letter-spacing:.12em;text-transform:uppercase;font-size:12px;font-weight:700}.intro{font-size:19px}
+section{padding:32px 0 22px;border-bottom:1px solid var(--grid);scroll-margin-top:8px}
+small,.dim,.note,footer{color:var(--muted);font-size:14px}.note{margin:14px 0}
+.links{font-size:15px;margin:13px 0}.cta{background:var(--sea);color:white;text-decoration:none;padding:9px 15px;border-radius:5px}.cta:hover{background:var(--ink);color:white}
+.gallery{display:grid;grid-template-columns:285px minmax(0,1fr);gap:20px;align-items:start;margin:16px 0}
+.choose{display:grid;gap:5px}.choose button{display:flex;align-items:center;text-align:left;gap:8px;border:1px solid var(--grid);color:var(--ink);font-weight:600;padding:10px;font-size:14px}
+.choose button span{font-size:11px;color:var(--muted)}.choose button small{margin-left:auto;font-size:12px;font-weight:400}
+.choose button[aria-pressed=true],.choose button[aria-pressed=true]:hover{background:var(--sea);border-color:var(--sea);color:white}.choose button[aria-pressed=true] :is(span,small){color:white}
+.choose .tag{font-size:11px;margin:12px 0 4px}.choose .tag:first-child{margin-top:0}
+.choose button{padding:8px 10px}.choose button:hover{border-color:var(--sea)}
+@media(max-width:1020px){.choose .tag{display:none}}
+.readcases{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.readcases article{border-top:2px solid var(--sea);background:var(--pale);padding:16px 19px}
+.readcases h3{font-size:20px}.readcases p{font-size:15px}
+@media(max-width:800px){.readcases{grid-template-columns:1fr}}
+.art{display:block;position:relative;border:1px solid var(--grid);border-radius:4px;overflow:hidden}.art img{width:100%;display:block;height:auto}.art svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}body.hideGuide .guide{display:none}
+.guideKey{color:#9d334e}.canvas{min-width:0}.caseswitch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.caseswitch label{margin-left:auto}
+@media(max-width:1020px){.gallery{grid-template-columns:1fr}.choose{grid-template-columns:repeat(auto-fit,minmax(158px,1fr))}.choose button small{display:none}.gallery .choose button[id]{margin:0;font-size:13px}.canvas{overflow:auto}.art{min-width:680px}}
+@media print{.choose,.caseswitch{display:none}.gallery{display:block}.art{min-width:0}}
+.control{margin:17px 0 10px;align-items:flex-end;gap:12px;background:#f2f7f8;padding:15px;border-radius:5px}
+label{font-size:14px;font-weight:600;display:block}input,select,button{font:inherit;color:var(--ink);border:1px solid #91aeb6;background:white;border-radius:5px;min-height:36px;padding:6px 9px;max-width:100%}
+select,input[type=search]{display:block;margin-top:4px;font-weight:400;width:100%}input[type=checkbox]{min-height:0;accent-color:var(--sea)}.box{padding:8px 0}.stretch{flex:1 1 174px}
+button{cursor:pointer;font-size:14px;color:var(--sea)}button:hover:enabled{border-color:var(--sea);background:var(--pale)}button:disabled{opacity:.45;cursor:default}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;white-space:nowrap}
+th{font-weight:600;background:var(--pale);color:#254956}th,td{padding:10px;border-bottom:1px solid var(--grid)}
+td:first-child,th:first-child,.l{text-align:left}summary{cursor:pointer;color:var(--sea);font-weight:600}
+tr:hover>td{background:#f8fbfc}.info>td{padding:4px 10px 11px;white-space:normal}.info details{padding-left:4px}.info summary{font-weight:400;font-size:13px}
+details p{margin:8px 0}details table{font-size:13px;margin:8px 0 3px}details td,details th{padding:7px}
+.yes{color:var(--sea);font-weight:650}.warn{color:var(--warm)}.page{margin:12px 0;font-size:14px}.page span{margin-right:auto}.page button{min-width:82px}
+.note b{color:var(--ink)}.stat{border-left:3px solid var(--sea);background:var(--pale);padding:13px 17px;margin:15px 0}
+footer{margin:18px 0}code{font-size:13px;overflow-wrap:anywhere}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ea9842}
+@media(max-width:850px){.cards{grid-template-columns:1fr}article{padding:14px}.fig{height:clamp(122px,32vw,215px)}.control>*{max-width:100%}.page{gap:5px}.page span{width:100%}nav{gap:13px}}
+@media print{.control,.page,nav{display:none}.fig{height:135px}article,tr{break-inside:avoid}.cards{grid-template-columns:1fr 1fr;gap:10px}.scroll{overflow:visible}td,th{font-size:9px;padding:3px}section{break-before:page}#shortlist{break-before:auto}}
+</style></head><body>
+<header><a href="../index.html">← All HTML reports</a><nav><a href="#shortlist">Shortlist</a><a href="#large">Large δ</a><a href="#multiple">Multiple signals</a><a href="#shared">Cross-tissue recurrence</a></nav></header>
+<section id="shortlist">
+<div class="tag">GTEx v8 &nbsp; / &nbsp; SuSiE-slider &nbsp; / &nbsp; 27 tissues</div>
+<h1>What changes when we allow non-additive effects?</h1>
+<p class="intro">In <b>TSKS</b> in skin, Slider resolves two sets just 319 bp apart. In <b>ZNF205</b> in blood, the top candidate moves 42,327 bp, although both SNPs remain in the set. <b>ERAP2</b> and <b>RGS11</b> show how the same SNP behaves across tissues.</p>
+<div class="links"><a class="cta" href="five_cases.pdf">Four main cases and TEKT3 ↗</a>
+<a href="shortlist.html"><b>Browse all shortlisted examples and log BFs ↗</b></a>
+<a href="KANK3_testis.pdf"><b>KANK3 in testis ↗</b></a>
+<a href="matrix.html"><b>Explore the CS heatmap ↗</b></a>
+<a href="gains.html"><b>More sets without detectable non-additivity ↗</b></a>
+<a href="selected_cases.pdf">Original five cases ↗</a>
+<a href="extensions.html"><b>New cases, tissue comparisons and log Bayes factors ↗</b></a>
+<a href="visual_cases.pdf">Full __PAGES__-page report ↗</a><a href="#multiple">Multiple signals ↓</a>
+<a href="#shared" id="erap">All 16 ERAP2 calls ↓</a>
+<a href="#sensitivity">Compare both priors ↓</a></div>
+<p class="note">Rings and boxes distinguish credible sets. High-purity matches share a colour across models. At SNP lfsr &lt; 0.05, <b style="color:#2166AC">blue</b> centres mark negative δ and <b style="color:#C33F28">red</b> centres mark positive δ. Dark centres show other SNPs and the SuSiE baseline.</p>
+<div class="caseswitch"><button id="backCase">← Previous</button><button id="nextCase">Next →</button>
+<span id="whichCase" aria-live="polite"></span>
+<label><input id="guide" type="checkbox" checked> Show the <span class="guideKey">homozygote midpoint</span></label></div>
+<div class="gallery">__GALLERY__</div>
+<p class="note">Select a case or click a figure to open its PDF page. Arrows count sets above 0.50 purity. The two models share a PIP axis within a region. Every genotype panel uses the same expression scale. The marker at one copy shows the midpoint of the homozygote means. Other Slider lead contributions are removed in panels with two leads.</p>
+<div class="readcases">
+<article><h3>Where did the extra set come from?</h3>
+<p>In <a href="visual_cases.pdf#page=3">TSKS</a>, SuSiE reports just one set at any purity. The shared lead has δ = +0.454. The additional lead has δ = +0.007 and a PIP of 0.99976. Both methods select that second SNP in adipose tissue, blood, breast, lung, nerve, small intestine and spleen.</p>
+<p>In <a href="visual_cases.pdf#page=12">MYLK4</a> and <a href="visual_cases.pdf#page=13">YBEY</a>, the second lead already led a low-purity SuSiE set. The same lead now passes the purity filter. These cases illustrate a change in resolution.</p></article>
+<article><h3>How can opposite signs tell a similar story?</h3>
+<p>At <a href="visual_cases.pdf#page=4">ERAP2</a>, expression rises with G count. One copy accounts for 58–65% of the fitted two-copy increase in the four tissues shown. At <a href="visual_cases.pdf#page=5">RGS11</a>, one copy of A accounts for 21–37% of the decrease.</p>
+<p>In both examples the fitted heterozygote lies above the midpoint. The sign of βδ captures this direction even if the counted allele changes. Tissues can share donors, so similar estimates do not establish independent replication.</p></article>
+</div>
+<h3 id="sensitivity">Which tissue calls hold up under both priors?</h3>
+<p>Each row follows one SNP in one gene. The same tissues have an estimable δ under both priors. Counts use SNP lfsr &lt; 0.05 within a high-purity set, including tissues where another SNP leads. All calls in each row agree in sign.</p>
+<div class="scroll"><table><thead><tr><th>Gene</th><th>Sign of δ</th><th>Estimable tissues</th><th>NPMLE</th><th>Unimodal</th><th>Both</th><th>Different calls</th></tr></thead>
+<tbody id="profileRows">__PROFILE_ROWS__</tbody></table></div>
+<p class="note">For RGS11 in muscle, δ barely changes (−0.253 versus −0.254), while lfsr moves from 0.03617 to 0.06448. In blood vessel both priors give lfsr below 0.005. <a href="../../plot/analysis/__VISUAL__/shared_snp_profiles.csv">All 124 tissue records · CSV</a></p>
+<details><summary>Reading lead distances and selecting examples</summary>
+<p>Each regional subtitle reports 2ΔELL, twice the difference in expected log likelihood between Slider and SuSiE 1.0. Positive values favour Slider on the fitted samples. This descriptive comparison has no calibrated test threshold. Component LBF uses the full SNP prior for a single effect, including SNPs outside the 95% credible set. Lead LBF refers to one SNP.</p>
+<p>In a 1 → 2 comparison the matched set shows a possible change in ranking. The gap to an additional set measures separation from the original high-purity lead. In MYLK4 these distances are 0 and 112,591 bp. DNase overlap is pooled across samples and does not establish tissue-specific activity.</p>
+<p>Among 828 NPMLE 1 → 1 regions with a CS δ lfsr below 0.05, 822 had overlapping sets. In 36 of those, the recorded leads differed by at least 10,000 bp. For 1 → 2, only 3 of 64 matched signals crossed this distance. Three further regions had no high-purity match. Counts include tied leads.</p>
+<p>Of 67 regions with one SuSiE set, two Slider sets and a CS call, five had a called CS with |δ| &gt; 0.5. In all five, at least one lead lacked two-copy donors. TSKS has the largest called |δ| after requiring at least five donors per genotype at each lead, no observed zeros, unique leads and no duplication overlap in either Slider CS.</p>
+<p>The 34 gene–tissue examples on pages 1–18 have well-covered regional tracks, no conspicuous rows of tied values, no observed zero counts, untied Slider leads and no Slider CS members in segmental duplications. The forest plots include every estimable tissue for that high-purity CS member, including those outside this display screen. Page 19 compares the same SNPs across models and includes two examples that failed the display screen.</p>
+<div class="links"><a href="../../summary/analysis/__GAPS__/lead_distances.csv">Lead distances · CSV</a>
+<a href="../../plot/analysis/__VISUAL__/pip_comparisons.csv">Same-SNP PIPs · CSV</a></div>
+<p>All numerical results come from the archived tables. We rescaled the vector marks from the original plots for display. The searches below retain all qualifying regions. <a href="../../plot/analysis/__VISUAL__/panels.csv">Plot sources and annotations</a> · <a href="shortlist.pdf">Earlier five-plot selection</a></p>
+</details>
+</section>
+<section id="large">
+<div class="tag">Larger departures &nbsp; / &nbsp; NPMLE</div>
+<h2>Which estimates exceed |δ| = 0.5?</h2>
+<p>Among 1,612 high-purity CSs with CS lfsr below 0.05, 211 have |posterior mean δ| &gt; 0.5. Only eight meet the original donor and prior preferences, and five of those exceed 0.6. The following examples also include tissues with more prior mass in the tails.</p>
+<div class="links"><a class="cta" href="large_delta.pdf">12 genotype and PIP plots ↗</a>
+<a href="shared_examples.pdf">Nine cross-tissue profiles ↗</a>
+<a href="large_delta.csv">All large CS calls · CSV</a>
+<a href="#multiple" id="findlarge">Filter cases by magnitude ↓</a></div>
+<div class="scroll"><table><thead><tr><th>Gene · tissue</th><th>n</th><th>Prior tail</th><th>Lead δ</th><th>Lead PIP</th><th>0 / 1 / 2</th><th class="l">What to check</th></tr></thead>
+<tbody id="largeRows"></tbody></table></div>
+<p class="note">Each link opens the archived plot. The table shows the lead SNP with the largest absolute posterior mean among the significant leads in that region. Its sign and magnitude are conditional on that SNP. The CS statistic averages over SNP uncertainty. SD denotes a segmental duplication overlapping at least one member of the corresponding CS.</p>
+<p><b>Two recurrent PWP2 leads.</b> The lead at <a href="shared_examples.pdf#page=4">chr21:44,036,606</a> has negative δ in all eight called tissues. At <a href="shared_examples.pdf#page=9">chr21:44,057,219</a> all four calls are positive. Both occur in thyroid. The leads count different alleles, so these signs alone do not identify which heterozygote lies above the homozygote midpoint. There was no comparable additive fit for this region.</p>
+</section>
+<section id="multiple">
+<div class="tag">Within a gene and tissue</div><h2>Multiple significant slider effects</h2>
+<p>At CS-level δ lfsr &lt; 0.05, 38 gene–tissue pairs across 24 genes have two significant sets under NPMLE. All 29 pairs found under the unimodal prior also appear under NPMLE. No pair has more than two significant sets. In 25 of the 38 NPMLE pairs, the two distinct leads belong to sets with opposite δ signs.</p>
+<div class="stat"><b>Two calls in the same tissue.</b> In <a href="visual_cases.pdf#page=11">MDGA1 in esophagus</a>, the two sets have δ = +0.239 and −0.251. Each genotype class includes at least 86 donors. One of the two leads also has <a href="visual_cases.pdf#page=9">positive δ in four other tissues</a>. In <a href="multiple_npmle.pdf#page=12">PWP2 in thyroid</a>, the estimates are −0.681 and +0.170, but the additive comparison is unavailable.</div>
+<p><a href="multiple_npmle.pdf#page=9">TOX2 in nerve</a> goes from two to three sets, with two calls. Only one donor carries two copies at the extra lead. <a href="multiple_npmle.pdf#page=35">NBPF26 in blood</a> is the only 1 → 2 example with two calls. Both sets overlap segmental duplications.</p>
+<div class="links"><a href="multiple_npmle.pdf">38 NPMLE plots ↗</a><a href="multiple_unimodal.pdf">29 unimodal plots ↗</a><a href="../../summary/analysis/__RUN__/multiple.csv">Summary CSV</a><a href="../../summary/analysis/__RUN__/sets.csv">Per-set CSV</a><a href="../../summary/analysis/__GAPS__/lead_distances.csv">All distances · CSV</a></div>
+<div class="control">
+<label>Prior<select id="model"><option value="npmle">NPMLE</option><option value="unimodal">Unimodal</option></select></label>
+<label>Comparison<select id="kind"><option value="multiple">≥2 significant CSs</option><option value="shift">1 → 1 with different leads</option><option value="extra">1 → 2 with a significant CS</option><option value="more">More CSs with a significant CS</option><option value="all">Any significant CS</option></select></label>
+<label>Minimum matched shift<select id="distance"><option value="0">Any</option><option value="1">Different leads</option><option value="10000">10,000 bp</option><option value="25000">25,000 bp</option><option value="50000">50,000 bp</option><option value="100000">100,000 bp</option></select></label>
+<label class="box"><input type="checkbox" id="untied"> Exclude tied or unknown leads</label>
+<label>At least one called CS with |δ|<select id="sizeCS"><option value="0">Any magnitude</option><option value="0.5">&gt; 0.50</option><option value="0.6">&gt; 0.60</option><option value="0.7">&gt; 0.70</option><option value="0.8">&gt; 0.80</option><option value="0.9">&gt; 0.90</option></select></label>
+<label class="stretch">Gene, tissue or SNP<input id="find" type="search" placeholder="e.g. MDGA1"></label>
+<label class="box"><input type="checkbox" id="prefer"> n ≥ 300 and prior tail &lt; 5%</label>
+</div>
+<div class="note">Each row counts one gene–tissue pair. <b>Matched</b> is a one-to-one CS assignment. <b>Other</b> gives the separation of an unpaired Slider lead from the sole retained SuSiE lead. Expand for both positions, TSS distances, overlap and a low-purity SuSiE comparison where available. Eight of the 38 NPMLE pairs lack a comparable additive result, shown by a dash in the CS count. The tail is the tissue prior mass at |δ| &gt; 0.3. The minimum shift applies only to matched sets. The 1 → 2 list sorts by matched shift first, then by the distance to other leads. The untied filter requires confirmed unique leads on both sides for every displayed set. † marks a tied lead.</div>
+<div id="regions"></div>
+</section>
+<section id="shared">
+<div class="tag">Across tissues</div><h2>Do recurrent SNP effects agree in sign?</h2>
+<p>Hold the gene and counted allele fixed. Among all high-purity CS members with an estimable δ in at least two tissues, 3,935 of 126,900 NPMLE gene–SNP pairs met the SNP-level threshold in multiple tissues. All 3,935 agreed in direction across every qualifying tissue.</p>
+<div class="stat">These pairs span 211 genes and 3,577 distinct SNPs. At 170 SNPs, the direction differed <i>between genes</i>. The within-gene result should not be generalized across genes. Linked SNPs can tag a single effect.</div>
+<div class="control">
+<label>Prior<select id="prior"><option value="npmle">NPMLE</option><option value="unimodal">Unimodal</option></select></label>
+<label>Required in ≥2 tissues<select id="scope"><option value="member">CS member</option><option value="lead">Lead</option><option value="lead_pip50">Lead with PIP ≥ 0.5</option></select></label>
+<label>Called SNP with |δ|<select id="sizeSNP"><option value="0">Any magnitude</option><option value="0.5">&gt; 0.50</option><option value="0.6">&gt; 0.60</option><option value="0.7">&gt; 0.70</option><option value="0.8">&gt; 0.80</option><option value="0.9">&gt; 0.90</option></select></label>
+<label>Large in<select id="repeat"><option value="1">≥1 tissue</option><option value="2">≥2 tissues</option><option value="3">≥3 tissues</option></select></label>
+<label class="stretch">Gene, tissue or SNP<input id="query" type="search" placeholder="e.g. ERAP2"></label>
+<label class="box"><input type="checkbox" id="low"> Include a call with n ≥ 300 and tail &lt; 5%</label>
+</div>
+<div id="stats"></div>
+<div class="links"><a href="shared_examples.pdf">Nine examples ↗</a><a href="../../slider_fit_npmle_unimod/summaries/npmle/vs_susie1.0/plot/multi_tissue_slider/tissue_profiles.pdf">Full NPMLE atlas ↗</a><a href="../../slider_fit_npmle_unimod/summaries/unimodal/vs_susie1.0/plot/multi_tissue_slider/tissue_profiles.pdf">Full unimodal atlas ↗</a></div>
+<p class="note">A pair is eligible if δ can be estimated in at least two tissues under the support rule. Concordance requires the same sign in every tissue meeting the threshold. The summary above uses all eligible pairs for the selected prior and support rule. Search and the magnitude and tissue filters apply to the list below at <b>SNP-level lfsr &lt; 0.05</b>. With the low-tail filter, at least one qualifying large effect must occur in such a tissue. Magnitude filters apply to posterior means. Open the tissue rows to see every qualifying member call for that SNP, including calls where another SNP led the CS. Lead counts include recorded leads in ties.</p>
+<div id="pairs"></div>
+<div class="links"><a href="../../summary/analysis/__RUN__/concordance.csv">Threshold summary CSV</a><a href="../../summary/analysis/__RUN__/recurrent.csv">Recurrent gene–SNP pairs</a><a href="../../summary/analysis/__RUN__/qualifying_tissues.csv">Tissue details CSV</a></div>
+</section>
+<footer>SuSiE-slider &nbsp; / &nbsp; GTEx v8 &nbsp; / &nbsp; <code>__RUN__</code> &nbsp; · &nbsp; CS purity &gt; 0.5. All comparisons are descriptive. <a href="../index.html">Back to reports</a></footer>
+<script>
+"use strict";
+const data=__DATA__;
+const el=id=>document.getElementById(id), get=id=>el(id).value;
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const fmt=n=>n.toLocaleString("en-US"), prob=x=>x<.001&&x>0?x.toExponential(2):x.toFixed(3);
+const signed=x=>(x>0?'+':'')+x.toFixed(3).replace('-','−');
+const pct=x=>x.toFixed(2)+'%', call=(p,v)=>p<.05?'<b class="yes">'+v+'</b>':v;
+const isPreferred=(n,p)=>n>=300&&p<5;
+const hit=(q,...parts)=>!q||parts.join(' ').toLowerCase().includes(q);
+const val=id=>get(id).trim().toLowerCase();
+const link=(src,title)=>'<a target="_blank" rel="noopener" href="'+esc(src)+'">'+title+' ↗</a>';
+const table=(labels,body)=>'<div class="scroll"><table><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>';
+const row=(values,klass='')=>'<tr class="'+klass+'">'+values.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+const more=(n,title,html)=>'<tr class="info"><td colspan="'+n+'"><details><summary>'+title+'</summary>'+html+'</details></td></tr>';
+const tie=b=>b===true?' (tie)':b==null?' *':'';
+const dupl=x=>x==null?'—':x>0?'<span class="warn">'+x+'</span>':'0';
+const nPages=__PAGES__;
+let currentCase=1;
+function chooseCase(i){
+ currentCase=i;
+ for(let j=1;j<=nPages;j++){
+   el('view'+j).hidden=i!==j;
+   el('choose'+j).setAttribute('aria-pressed',String(i===j));
+ }
+ el('backCase').disabled=i===1;el('nextCase').disabled=i===nPages;
+ el('whichCase').textContent='Page '+i+' of '+nPages;
+ el('guide').disabled=i===nPages;
+}
+for(let j=1;j<=nPages;j++)el('choose'+j).onclick=()=>chooseCase(j);
+el('backCase').onclick=()=>chooseCase(Math.max(1,currentCase-1));
+el('nextCase').onclick=()=>chooseCase(Math.min(nPages,currentCase+1));
+chooseCase(1);
+const pages={regions:0,pairs:0};
+function paginate(id,items,headers,draw,rerender){
+  const size=10,total=items.length,offset=pages[id]*size;
+  const buttons='<div class="page"><span aria-live="polite">'+(total?fmt(offset+1)+'–'+fmt(Math.min(offset+size,total))+' of '+fmt(total)+' results':'No matching results. Try a shorter search or clear the tissue filter.')+'</span>'+
+   '<button id="'+id+'prev" '+(offset?'':'disabled')+'>Previous</button><button id="'+id+'next" '+(offset+size>=total?'disabled':'')+'>Next</button></div>';
+  el(id).innerHTML=buttons+(total?table(headers,items.slice(offset,offset+size).map(draw).join('')):'');
+  for(const [name,step] of [['prev',-1],['next',1]]) el(id+name).onclick=()=>{pages[id]+=step;rerender()};
+}
+const bp=n=>n==null?'—':fmt(n);
+function distanceLines(c,match){
+ const items=c.sets.filter(s=>s[16].gap_bp!=null&&s[16].matched===match);
+ return items.map(s=>(c.slider>1?esc(s[0])+' · ':'')+bp(s[16].gap_bp)+(s[13]||s[16].add_tied?' †':'')).join('<br>')||'—';
+}
+function maxGap(c,match){
+ return Math.max(-1,...c.sets.filter(s=>s[16].gap_bp!=null&&s[16].matched===match).map(s=>s[16].gap_bp));
+}
+function region(c){
+ const picked=c.sets.filter(s=>s[9]<.05);
+ const colours=['#00776d','#923797','#AE6600','#3955A6','#5A7717','#AC4569','#487D91'];
+ const labels=c.sets.map(s=>s[0]).sort((a,b)=>+a.slice(1)- +b.slice(1));
+ const mark=s=>'<b style="color:'+colours[labels.indexOf(s[0])]+'">'+esc(s[0])+'</b>';
+ const lead=s=>s[14]?'Fixed 0':s[7]<.05?'<b style="color:'+(s[6]>0?'#C33F28':'#2166AC')+'">'+signed(s[6])+'</b>':signed(s[6]);
+ const details=table(['Set','Slider lead','PIP','0 / 1 / 2','Lead δ','Lead lfsr','CS δ','CS lfsr','SNPs','Purity','In SD'],c.sets.map(s=>
+   row([mark(s),esc(s[1])+tie(s[13]),prob(s[2]),s.slice(3,6).join(' / '),lead(s),s[14]?'—':prob(s[7]),
+        call(s[9],signed(s[8])),call(s[9],prob(s[9])),s[10],prob(s[11]),dupl(s[12])])).join(''));
+ const compare=table(['Slider CS','SuSiE lead','Slider lead','Gap (bp)','SuSiE to TSS (bp)','Slider to TSS (bp)','Overlap','SuSiE lead retained?'],c.sets.map(s=>{
+   const d=s[16];
+   return row([mark(s)+' · '+(d.matched?'matched':esc(s[15]||'unclassified')),d.add_snp?esc(d.add_snp)+tie(d.add_tied):'—',
+   esc(s[1])+tie(s[13]),bp(d.gap_bp),bp(d.add_tss_bp),bp(d.slider_tss_bp),
+   d.n_intersection==null?'—':fmt(d.n_intersection)+' SNPs · J = '+d.jaccard.toFixed(2),
+   d.additive_lead_in_slider==null?'—':d.additive_lead_in_slider?'Yes':'No']);
+ }).join(''));
+ const low=c.sets.filter(s=>s[16].low_cs).map(s=>{
+   const d=s[16];
+   return '<p>'+esc(s[0])+' also overlaps low-purity SuSiE '+esc(d.low_cs)+' (purity '+prob(d.low_purity)+
+      '). Its lead is '+bp(d.low_gap_bp)+' bp from '+esc(d.low_snp)+tie(d.low_tied)+'.</p>';
+ }).join('');
+ const source=get('kind')==='multiple'?'multiple_'+get('model')+'.pdf#page='+c.book:'../../'+c.pdf;
+ return row(['<b>'+esc(c.g)+'</b> · '+esc(c.t),c.n,pct(c.prior),(c.add??'—')+' → '+c.slider,c.calls,
+    picked.map(s=>signed(s[8])).join(' / '),picked.map(s=>prob(s[9])).join(' / '),
+    distanceLines(c,true),distanceLines(c,false),link(source,'Plot')])+
+  more(10,'Inspect '+c.slider+' set'+(c.slider>1?'s':'')+', distances and genotype counts',compare+low+details+
+    '<p class="dim">Zero counts in '+pct(c.zeros*100)+' of donors. In SD counts SNPs in segmental duplications. J is the Jaccard index. † Tied lead. * Tie information unavailable. Dashes mark unavailable comparisons.</p>');
+}
+function showRegions(){
+ const k=get('kind'),q=val('find'),cut=+get('distance');
+ const filtered=data[get('model')].cases.filter(c=>c.calls>0&&
+   (k==='multiple'?c.calls>1:k==='shift'?c.gap>0:k==='extra'?c.add===1&&c.slider===2:
+     k==='more'?c.add!==null&&c.slider>c.add:true)
+   &&(!cut||c.sets.some(s=>s[16].matched&&s[16].gap_bp>=cut))
+   &&(!el('untied').checked||c.sets.every(s=>s[13]===false&&s[16].add_tied===false))
+   &&(+get('sizeCS')===0||c.sets.some(s=>s[9]<.05&&Math.abs(s[8])>+get('sizeCS')))
+   &&(!el('prefer').checked||isPreferred(c.n,c.prior))&&hit(q,c.g,c.t,...c.sets.flatMap(s=>[s[1],s[16].add_snp,s[16].low_snp])));
+ if(k==='shift')filtered.sort((a,b)=>b.gap-a.gap);
+ else if(k==='extra'||cut)filtered.sort((a,b)=>maxGap(b,true)-maxGap(a,true)||maxGap(b,false)-maxGap(a,false));
+ paginate('regions',filtered,['Gene · tissue','n','Prior tail','CSs','Calls','CS δ','CS lfsr','Matched (bp)','Other (bp)',''],region,showRegions);
+}
+function pair(p){
+ const tableT=table(['Tissue','n','Prior tail','δ','SNP lfsr','PIP','0 / 1 / 2','Lead','In SD',''],p.tissues.map(t=>
+   row([esc(t[0]),t[1],pct(t[2]),signed(t[3]),prob(t[4]),prob(t[5]),t.slice(6,9).join(' / '),
+     t[9]?'Yes'+tie(t[10]):'No',dupl(t[11]),t[12]?link('../../'+t[12],'Plot'):'—'])).join(''));
+ const list=p.tissues.map(t=>esc(t[0]));
+ return row(['<b>'+esc(p.g)+'</b>',esc(p.s),p.sign,p.nt,p.leads,p.strong,
+   link('../../'+data[get('prior')].profile+'#page='+p.page,'Profile')])+
+  more(7,list.slice(0,4).join(' · ')+(p.nt>4?' · +'+(p.nt-4):'')+' — view tissue estimates',
+    tableT+'<p class="dim">Plot links are available when the SNP leads a set. In SD counts members overlapping segmental duplications. * Tie information unavailable.</p>');
+}
+function showPairs(){
+ const d=data[get('prior')],scope=get('scope'),q=val('query');
+ const ok=t=>scope==='member'||(t[9]&&(scope==='lead'||t[5]>=.5));
+ el('stats').innerHTML=table(['SNP lfsr','Eligible pairs','Recurrent','Genes','Same sign','Mixed signs','Concordance'],
+  d.stats.filter(s=>s[0]===scope).map(s=>row(['&lt; '+s[1].toFixed(2),fmt(s[2]),fmt(s[3]),fmt(s[6]),fmt(s[4]),s[5],
+    (100*s[4]/s[3]).toFixed(1)+'%'],s[1]===.05?'yes':'')).join(''));
+ const big=t=>ok(t)&&(+get('sizeSNP')===0||Math.abs(t[3])>+get('sizeSNP'));
+ const matches=d.pairs.filter(p=>(scope==='member'||(scope==='lead'?p.leads:p.strong)>=2)&&
+    p.tissues.filter(big).length>=+get('repeat')&&
+    (!el('low').checked||p.tissues.some(t=>big(t)&&isPreferred(t[1],t[2])))&&
+    (!q||hit(q,p.g,p.s,...p.tissues.filter(ok).map(t=>t[0]))));
+ paginate('pairs',matches,['Gene','Allele-oriented SNP','δ sign','Tissues','Leads','Leads PIP ≥ 0.5',''],pair,showPairs);
+}
+function wire(ids,id,fn){
+ for(const key of ids)el(key).addEventListener('input',()=>{pages[id]=0;fn()});
+ fn();
+}
+el('guide').addEventListener('input',()=>document.body.classList.toggle('hideGuide',!el('guide').checked));
+const highlights=[
+ ['STAP2','Nerve','Near plateau, no zero counts'],
+ ['CRYM','Muscle','18 donors with two copies'],
+ ['C2orf72','Thyroid','Singleton CS, 8.7% zero counts'],
+ ['KIAA1549L','Heart','All three classes have ≥67 donors'],
+ ['RGS11','Blood Vessel','Also called in muscle'],
+ ['RNF207','Colon','Low lead PIP'],
+ ['SLC37A3','Colon','Six donors with two copies'],
+ ['PWP2','Thyroid','Two significant sets'],
+ ['NUTM2A','Colon','1 → 3 sets, SD overlap'],
+ ['TMEM191B','Heart','1 → 2 sets, SD overlap'],
+ ['TMEM191B','Nerve','Recurrent lead, SD overlap'],
+ ['UGT2B17','Colon','SD overlap, 17.2% zero counts']
+];
+el('largeRows').innerHTML=highlights.map(([g,t,note],i)=>{
+ const c=data.npmle.cases.find(c=>c.g===g&&c.t===t);
+ const s=c.sets.filter(s=>s[7]<.05).sort((a,b)=>Math.abs(b[6])-Math.abs(a[6]))[0];
+ const noteCell='<span class="'+(s[12]>0?'warn':'dim')+'">'+note+'</span>';
+ return row([link('large_delta.pdf#page='+(i+1),g+' · '+t),c.n,pct(c.prior),signed(s[6]),prob(s[2]),s.slice(3,6).join(' / '),noteCell]).replace('<td><span','<td class="l"><span');
+}).join('');
+el('findlarge').onclick=()=>{
+ el('model').value='npmle';el('kind').value='all';el('sizeCS').value='0.5';
+ el('find').value='';el('distance').value='0';el('untied').checked=false;el('prefer').checked=false;pages.regions=0;showRegions();
+};
+wire(['model','kind','find','prefer','sizeCS','distance','untied'],'regions',showRegions);
+wire(['prior','scope','query','low','sizeSNP','repeat'],'pairs',showPairs);
+el('erap').onclick=()=>{
+ el('prior').value='npmle';el('scope').value='member';el('low').checked=false;
+ el('sizeSNP').value='0';el('repeat').value='1';
+ el('query').value='ERAP2 chr5_96916728';pages.pairs=0;showPairs();
+ el('pairs').querySelector('details').open=true;
+};
+</script>
+</body></html>

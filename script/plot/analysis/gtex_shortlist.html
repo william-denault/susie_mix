@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GTEx | Fine-mapping case studies</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f6;color:#132f41;font:16px/1.5 system-ui,sans-serif}
+header{border-top:5px solid #08736b;background:white;padding:25px 4vw 20px;border-bottom:1px solid #c9d9db}
+h1,h2,p{margin:0 0 10px}h1{font-size:clamp(24px,3vw,34px);line-height:1.2;letter-spacing:-.025em}h2{font-size:22px}
+nav,.tools{display:flex;gap:10px 17px;flex-wrap:wrap;align-items:center}a{color:#00645d;text-underline-offset:3px;font-weight:600}
+main{width:min(95%,1460px);margin:20px auto}section,aside{border:1px solid #d0dfe1;background:#fff;border-radius:9px;padding:18px}
+.layout{display:grid;grid-template-columns: minmax(255px,26%) 1fr;align-items:start;gap:16px}
+aside{position:sticky;top:8px}button,input,select{font:inherit;border:1px solid #b9cdd1;padding:7px 11px;background:#fff;color:#153d50;border-radius:5px;max-width:100%}
+button{cursor:pointer}button:hover{background:#e9f5f3}button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #dd8414}
+#list{overflow:auto;max-height:66vh;margin-top:8px}#list button{width:100%;text-align:left;border:0;padding:8px;font-size:14px}
+#list button[aria-pressed=true]{color:white;background:#006e66}#list b{display:block;margin:14px 0 4px;color:#516775;font-size:13px}
+#picture{width:100%;height:auto;display:block;margin:15px 0 0}#position,#count,#status,.muted{font-size:14px;color:#465e6e}
+#lookup{margin-top:22px;scroll-margin-top:8px}#explore{scroll-margin-top:8px}.box{overflow-x:auto;max-height:64vh;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th,td{padding:8px 10px;white-space:nowrap;text-align:right;border-bottom:1px solid #dce7e7}th{background:#e4f1ef;position:sticky;top:0}td:nth-child(-n+5),th:nth-child(-n+5){text-align:left}tr:hover{background:#f6fafa}
+#note{padding:10px 14px;border-left:4px solid #ac5820;background:#fff5ea}#filter{width:100%}#lookup p{max-width:93ch}
+#focal{margin-top:20px;scroll-margin-top:12px}#focal td:nth-child(n+4),#focal th:nth-child(n+4){text-align:right}
+#focal td:nth-child(4),#focal th:nth-child(4){border-left:2px solid #87c8bc}
+#focal td:nth-child(7),#focal th:nth-child(7){border-left:2px solid #beb0d8}
+#focal .hit{color:#006a60;font-weight:700;background:#e7f5f2}#focal .muted{margin-top:12px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}aside{position:static}#list{max-height:155px}section,aside{padding:10px}.tools{gap:7px}#filter{font-size:16px}}
+</style>
+<header><p class="muted">GTEx v8 &nbsp; / &nbsp; SuSiE 1.0 and Slider NPMLE</p>
+<h1>Fine-mapping case studies</h1>
+<nav><a href="four_cases.pdf">Four manuscript examples ↗</a><a href="shortlisted_cases.pdf">All 46 pages</a><a href="five_cases.pdf">Original five</a><a href="KANK3_testis.pdf">KANK3 in testis</a><a href="L1TD1.pdf">L1TD1 across tissues</a><a href="#focal">Compare priors ↓</a><a href="#lookup">Saved log BFs ↓</a><a href="index.html">Sharing</a><a href="matrix.html">CS counts</a><a href="extensions.html">More comparisons</a><a href="gains.html">Extra sets</a></nav>
+<p class="muted" style="margin:12px 0 0">Four ways the interpretation changes &nbsp; · &nbsp; <a href="four_cases.pdf#page=1">CKS1B</a> discovery &nbsp; · &nbsp; <a href="four_cases.pdf#page=2">ZNF205</a> lead shift &nbsp; · &nbsp; <a href="four_cases.pdf#page=3">TSKS</a> second signal &nbsp; · &nbsp; <a href="four_cases.pdf#page=4">MDGA1</a> cross-tissue sharing</p>
+</header>
+<main><div class="layout" id="explore">
+<aside><label for="filter"><strong>Find a gene or tissue</strong></label><input id="filter" type="search" placeholder="Try TSKS, MDGA1 or lung"><div id="list"></div></aside>
+<section><h2 id="title"></h2><div class="tools"><button id="prev">← Previous</button><span id="position"></span><button id="next">Next →</button><a id="pdf">Open page</a><a id="show" href="#lookup">Look up log BFs</a></div>
+<p id="note" hidden></p>
+<a id="full"><img id="picture" alt=""></a>
+<p class="muted">Matched sets share a colour. On Slider tracks, red and blue centres identify positive and negative δ at SNP lfsr below 0.05. The genotype means are on the normalized expression scale.</p></section></div>
+<section id="focal"><div class="tools"><h2>KANK3 and L1TD1 across priors</h2>
+<a href="KANK3_L1TD1.csv" download>Download comparison</a></div>
+<p>Each row follows the same lead SNP under both Slider priors. The component and lead LBFs measure association conditional on other signals. The CS lfsr assesses the direction of departure from additivity. Shading marks lfsr below 0.05.</p>
+<p id="availability" class="muted"></p>
+<div id="focalResults" hidden>
+<p><strong><a href="KANK3_testis.pdf#page=2">KANK3 in testis</a>.</strong> SuSiE 1.0 reports one set before purity filtering. Both Slider priors retain 25 of its 27 SNPs in L1 and identify a disjoint L2. All <a href="KANK3_L2_pips.csv" download>five L2 SNPs</a> have additive PIPs below 0.0001. The L2 lead reaches 0.408 with either prior. L1 has stronger association evidence even though its lead PIP is lower. Only NPMLE L1 passes CS lfsr &lt; 0.05.</p>
+<p><strong>L1TD1.</strong> In <a href="L1TD1.pdf#page=2">blood vessel</a>, both additive sets remain intact and the third has modest support. In <a href="L1TD1.pdf#page=3">breast</a>, both Slider priors replace the second singleton with two disjoint sets. The four SNPs in breast L3 form an identical set in six other tissues. Only the shared primary singleton passes CS lfsr &lt; 0.05 in these two comparisons.</p>
+</div>
+<div class="box"><table><thead><tr><th>Gene and tissue</th><th>Set</th><th>Lead (GRCh38)</th><th>NPMLE · component LBF</th><th>Lead LBF</th><th>CS lfsr</th><th>Unimodal · component LBF</th><th>Lead LBF</th><th>CS lfsr</th></tr></thead><tbody id="paired"></tbody></table></div>
+<p class="muted">* Set membership differs between priors. “Fixed” means that every variant carrying within-set mass was constrained to additivity. The KANK3 refit matched 211 donor IDs and 2,491 SNPs. The original additive run failed at the PLINK step. This separate comparison leaves the original scan counts unchanged. Set labels apply within each tissue and model.</p></section>
+<section id="lookup"><h2>Association evidence from saved fits</h2>
+<p>Of __PAIRS__ selected gene–tissue pairs, __WITH_SETS__ contributed __COMPONENTS__ components. The other 15 were TSKS tissues with no reported set in any of these fits. The component LBF is the natural log of the Bayes factor averaged over candidate SNPs with their prior weights. The calculation includes SNPs outside the reported 95% credible set. The lead LBF refers to one SNP. Both condition on the other fitted effects.</p>
+<p>Use the δ lfsr in the figures to assess non-additivity. A large LBF can occur for a nearly additive association. Set labels are local to each fit. The table includes low-purity sets.</p>
+<div class="tools"><input id="query" type="search" aria-label="Gene, tissue or SNP" placeholder="Gene, tissue or SNP"><select id="method" aria-label="Model"><option value="">All models</option><option value="additive">SuSiE 1.0</option><option value="npmle">Slider NPMLE</option><option value="unimodal">Slider unimodal</option></select>
+<button id="reset">Show all</button><a href="saved_lbf.csv" download>Download full CSV</a><a href="#explore">Back to plots ↑</a></div>
+<div class="box"><table><thead><tr><th>Gene</th><th>Tissue</th><th>Model</th><th>CS</th><th>Lead SNP</th><th>SNPs</th><th>Purity</th><th>Lead PIP</th><th>Component LBF</th><th>Lead LBF</th></tr></thead><tbody id="cells"></tbody></table></div>
+<div class="tools"><button id="before">←</button><span id="count" aria-live="polite"></span><button id="after">→</button></div>
+<p class="muted">These cases were selected for review. An absent record means the saved export has no matching entry. A dagger on a figure marks an approximate reconstruction, which is excluded from this table.</p>
+<p class="muted"><a href="case_fit_scores.csv" download>Download fit scores for all __PAIRS__ pairs</a>. The fit score (2ΔELL) is twice the expected log likelihood under Slider minus twice that under SuSiE 1.0. It describes model fit and has no calibrated test threshold here. KANK3 in testis is labelled <code>matched_refit</code> in the download. Unpaired fits have no reported difference.</p>
+</section></main>
+<script>
+const {pages,records,extra,focal}=__DATA__;
+const el=id=>document.getElementById(id);
+const labels={additive:'SuSiE 1.0',npmle:'Slider NPMLE',unimodal:'Slider unimodal'};
+el('availability').textContent=extra?'Saved conditional log BFs are available for all 15 pairs of Slider components.':'The second RCC export is pending. Dashes indicate unavailable log BFs.';
+el('focalResults').hidden=!extra;
+for(const row of focal){
+ const tr=document.createElement('tr');
+ const cell=(s,hit=false)=>{const td=document.createElement('td');td.textContent=s;if(hit)td.className='hit';tr.append(td)};
+ const [chr,bp]=row.lead_snp.split('_');
+ cell(row.gene+' · '+row.tissue);cell(row.cs+(row.same_members?'':'*'));cell(chr+':'+Number(bp).toLocaleString('en-US'));
+ for(const prior of ['npmle_','unimodal_']){
+  for(const which of ['component_lbf','lead_lbf']){
+   const value=row[prior+which];
+   cell(value===''?'—':Number(value).toFixed(2));
+  }
+  const lf=row[prior+'cs_lfsr'],fixed=Number(row[prior+'cs_forced_mass'])===1;
+  cell(fixed?'Fixed':lf===''?'≥0.05':Number(lf)<.001?'<0.001':Number(lf).toFixed(4),!fixed&&lf!==''&&Number(lf)<.05);
+ }
+ el('paired').append(tr);
+}
+const index=location.hash.slice(1).toLowerCase();
+let current=pages.find(p=>p.gene.toLowerCase()===index || String(p.page)===index)||pages[0],visible=pages,offset=0;
+const match=(s,q)=>q.toLowerCase().trim().split(/\s+/).every(part=>s.toLowerCase().includes(part));
+function draw(){
+ let group='';el('list').replaceChildren();
+ for(const p of visible){
+   if(p.group!==group){const b=document.createElement('b');b.textContent=group=p.group;el('list').append(b)}
+   const button=document.createElement('button');
+   button.textContent=String(p.page).padStart(2,'0')+'   '+p.gene+' · '+p.tissue;
+   button.setAttribute('aria-pressed',String(p===current));button.onclick=()=>select(p);el('list').append(button)
+ }
+ if(!visible.length)el('list').textContent='No match. Clear the filter to see all cases.';
+ const i=visible.indexOf(current);
+ el('prev').disabled=i<=0;el('next').disabled=i<0||i===visible.length-1;
+ el('position').textContent='Page '+current.page+' of '+pages.length;
+ el('title').textContent=current.gene+' / '+current.tissue;
+ el('pdf').href=el('full').href='shortlisted_cases.pdf#page='+current.page;
+ el('picture').src='case-'+String(current.page).padStart(2,'0')+'.png';
+ el('picture').alt=el('title').textContent+' case study';
+ const k=current.gene==='KANK3',l=current.gene==='L1TD1';
+ el('note').hidden=!(k||(l&&!extra));
+ if(k)el('note').textContent=extra?'The matched additive refit contains all 25 SNPs in L1 and none of the five in L2. The second set appears under both Slider priors before purity filtering. Its CS lfsrs of 0.321 and 0.414 give little evidence of non-additivity at this signal.':'The current export has no matched KANK3 comparison.';
+ if(l&&!extra)el('note').textContent='The current export has no L1TD1 log BFs. The plots show the fitted credible sets and genotype summaries.';
+}
+function select(p){
+ if(!p)return;
+ current=p;draw();history.replaceState(null,'','#'+p.page);
+ const active=el('list').querySelector('[aria-pressed=true]');
+ if(active)el('list').scrollTop=active.offsetTop-el('list').offsetTop-el('list').clientHeight/2;
+}
+el('filter').oninput=()=>{
+ visible=pages.filter(p=>match([p.gene,p.tissue].join(' '),el('filter').value));
+ if(visible.length&&!visible.includes(current))select(visible[0]);else draw()
+};
+el('prev').onclick=()=>select(visible[visible.indexOf(current)-1]);
+el('next').onclick=()=>select(visible[visible.indexOf(current)+1]);
+function table(start=0){
+ offset=start;
+ const q=el('query').value,m=el('method').value;
+ const found=records.filter(r=>(!m||r[2]===m)&&match([r[0],r[1],r[4]].join(' '),q));
+ el('cells').replaceChildren();
+ for(const r of found.slice(offset,offset+25)){
+  const tr=document.createElement('tr');
+  r.forEach((v,i)=>{const td=document.createElement('td');td.textContent=i===2?labels[v]:i<6?v:Number(v).toFixed(i<8?3:2);tr.append(td)});
+  el('cells').append(tr)
+ }
+ el('before').disabled=!offset;el('after').disabled=offset+25>=found.length;
+ el('count').textContent=found.length?(offset+1)+'–'+Math.min(offset+25,found.length)+' of '+found.length:'No saved values match this selection.';
+ el('cells').parentNode.parentNode.scrollTop=0;
+ return found.length;
+}
+el('query').oninput=el('method').onchange=()=>table();
+el('before').onclick=()=>table(offset-25);el('after').onclick=()=>table(offset+25);
+el('show').onclick=()=>{el('method').value='';el('query').value=current.gene+(current.tissue==='Across tissues'?'':' '+current.tissue);table()};
+el('reset').onclick=()=>{el('query').value=el('method').value='';table()};
+draw();table();
+</script></html>

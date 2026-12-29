@@ -12,7 +12,8 @@ X <- cbind(matrix(a, 230, 142), b, matrix(rbinom(230 * 25, 2, .27), 230))
 storage.mode(X) <- "double"
 colnames(X) <- paste0("s", seq_len(ncol(X)))
 y <- 1.2 * (a + .35 * (a == 1)) + .8 * (b - .10 * (b == 1)) + rnorm(230)
-prior <- sd_priors(file.path(root, "npmle.csv"))["Brain", ]
+prior <- if (file.exists(file.path(root,"profile.txt"))) rep(1/17,17) else
+  sd_priors(file.path(root, "npmle.csv"))["Brain", ]
 
 # Perfect proxies force large CSs. Compare the screened calculation to direct
 # complete package purities on all coding columns, including MIX duplicates.

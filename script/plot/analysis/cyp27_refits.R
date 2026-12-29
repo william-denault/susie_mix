@@ -1,0 +1,21 @@
+# Run from the project root with Rscript --vanilla script/plot/analysis/cyp27_refits.R 66213724_01
+# For a portable copy, place both CSVs and the drawing routine alongside this driver (named plot.R).
+args <- commandArgs(trailingOnly=TRUE)
+stopifnot(length(args)<=1L)
+id <- if(length(args)) args[1] else "66213724_01"
+stopifnot(grepl("^[a-zA-Z0-9_-]+$", id))
+folder <- paste0("cyp27_review_",id)
+portable <- file.exists("draw.R") && file.exists("focal.csv")
+src <- if(portable) "." else file.path("summary","analysis",folder)
+out <- if(portable) "figures" else file.path("plot","analysis",folder)
+source(if(portable) "draw.R" else "script/plot/functions/cyp27_refits.R")
+f <- read.csv(file.path(src,"focal.csv"),na.strings=c("","NA"))
+t <- read.csv(file.path(src,"tissues.csv"),na.strings=c("","NA"))
+stopifnot(nrow(f)==36,nrow(t)==54,capabilities("cairo"))
+if(!dir.create(out,recursive=TRUE,showWarnings=FALSE)) stop("Use a fresh output folder")
+cairo_pdf(file.path(out,"CYP4F11.pdf"),width=10,height=7.65,pointsize=10)
+for (prior in c("npmle","unimodal")) draw_cyp27(f,t,prior)
+invisible(dev.off())
+png(file.path(out,"CYP4F11.png"),width=2000,height=1530,res=200,pointsize=10,type="cairo")
+draw_cyp27(f,t)
+invisible(dev.off())

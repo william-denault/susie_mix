@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GTEx | Collapsed SuSiE-MIX and Slider</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f5;color:#173042;font:16px/1.55 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1060px;margin:auto;background:white;border-top:6px solid #087966}
+header,section,footer{padding:30px 6%;border-bottom:1px solid #cbdcda}
+header{background:#123345;color:white;padding-top:44px}
+header p{color:#dfedee;max-width:770px;font-size:18px}
+nav{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px}
+a{color:#8ee8d7;text-underline-offset:4px}
+h1,h2,h3{line-height:1.2;letter-spacing:-.025em;margin:10px 0 16px}
+h1{font-size:clamp(29px,4vw,42px);max-width:820px}
+h2{font-size:27px}h3{font-size:19px;margin-top:24px}
+.kicker{font-size:12px;font-weight:750;letter-spacing:1.6px;text-transform:uppercase;color:#007260}
+header .kicker{color:#9be5d7}
+p{margin:14px 0 18px}
+.small,footer{font-size:14px;color:#476072}
+b{color:#006f60}
+label{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#38566b;margin:0 16px 12px 0;flex-wrap:wrap}
+select,input{color:#16384b;background:#fff;font:14px "Segoe UI",system-ui,sans-serif;padding:8px;border-radius:5px;border:1px solid #90abab;max-width:100%}
+input{width:230px}
+select,summary{cursor:pointer}
+details{margin:8px 0;border-top:1px solid #e1ebea;padding:12px 0 2px}
+summary{font-weight:650;color:#075f61}
+.scroll{max-width:100%;overflow-x:auto;margin:8px 0 16px}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+td,th{text-align:right;padding:9px 11px;border-bottom:1px solid #e4ebec}
+th{background:#e8f2f1;color:#25455b;font-weight:650}
+td:first-child,th:first-child{text-align:left}
+tr:hover{background:#f4f8f9}
+.bar,.ci{display:grid;align-items:center;gap:15px;font-size:15px;padding:9px 0}
+.bar{grid-template-columns:153px 1fr 181px}
+.bar span,.ci span{text-align:right}
+.track{background:#edf2f3;height:17px;border-radius:2px}
+.track i{display:block;height:100%;border-radius:2px}
+.ci{grid-template-columns:166px 52px 1fr 185px;font-size:14px}
+.axis{display:flex;justify-content:space-between}
+.forest{min-width:640px}
+.scale{height:26px;position:relative;background:#f2f6f5}
+.scale b,.scale i,.scale em{position:absolute;top:0;bottom:0}
+.scale b{border-left:1px solid #879f9c}
+.scale i{height:2px;background:#007564;top:12px}
+.scale em{border-radius:100%;width:10px;height:10px;margin-left:-5px;top:8px;background:#007564}
+.note{padding:14px 18px;background:#eef8f4;border-left:3px solid #078678}
+section a{color:#076961}
+#delta .filters{display:flex;flex-wrap:wrap;gap:10px 16px}
+#delta label{display:grid;gap:3px;margin:0;max-width:100%}
+#delta select{min-width:0;width:100%}
+#deltaLegend{display:flex;flex-wrap:wrap;gap:5px 20px;font-size:14px}
+#deltaLegend span{display:inline-flex;align-items:center;gap:7px}
+#deltaLegend i{width:12px;height:12px;border-radius:2px}
+#deltaChart{display:block;width:100%;height:auto;overflow:visible}
+#deltaChart text{fill:#38566b;font-size:13px}
+#deltaChart .zone{fill:transparent;cursor:crosshair}
+#deltaChart .zone:hover,#deltaChart .zone:focus{fill:#17304213;outline:none}
+#deltaReadout{margin:5px 0 14px;min-height:22px}
+#deltaStats{margin:18px 0 10px}
+#cases{font-size:13px}#cases td,#cases th{padding:7px 9px}#cases td:nth-child(2),#cases td:nth-child(3){text-align:left}
+#cases td:nth-child(2){font-weight:700}
+#cases th{position:sticky;top:0}
+#cases .hit{background:#ddf3e9;color:#006550;font-weight:700}
+#explorer .scroll{max-height:480px}
+#count{font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:670px){
+header,section,footer{padding:24px 5%}
+.bar{grid-template-columns:1fr auto;gap:6px}.bar .track{grid-column:1 / -1;grid-row:2;height:13px}
+h2{font-size:23px}.bar span,.bar strong{font-size:14px}}
+@media print{body{background:white;color:#10222c}nav{display:none}header{background:white;color:#10222c}
+header p,header .kicker{color:#123345}.scroll{overflow:visible}#explorer{display:none}
+main{print-color-adjust:exact}.bar,.ci,tr,h2,h3{break-inside:avoid}}
+</style></head><body><main>
+<header>
+<div class="kicker">GTEx v8 &nbsp; / &nbsp; 27 tissues &nbsp; / &nbsp; MIX iteration 18</div>
+<h1>Where does Slider find more credible sets?</h1>
+<p>Slider retains more sets in every tissue. The largest difference occurs where collapsed SuSiE-MIX reports only low-purity sets. On shared signals, the methods show similar functional enrichment and colocalization.</p>
+<nav><a href="#yield">Set counts</a><a href="#delta">δ histogram</a><a href="#coding">Coding and δ</a><a href="#enrichment">Functional evidence</a><a href="#coloc">Colocalization</a><a href="#explorer">Explore genes</a></nav>
+</header>
+<section id="yield">
+<div class="kicker">01 &nbsp; / &nbsp; 398,256 matched gene–tissue pairs</div>
+<h2>High-purity credible sets</h2>
+<p>All methods use 95% credible sets (CSs) and a strict purity cutoff above 0.50. MIX sums additive, dominant and recessive probabilities within each SNP and single effect before constructing the set. Exclusion removes an entire set if any member lies in a segmental duplication.</p>
+{{counts}}
+<details><summary>Why check segmental duplications?</summary>
+<p>The <a href="https://genome.ucsc.edu/cgi-bin/hgTrackUi?db=hg38&amp;g=genomicSuperDups">UCSC track</a> marks stretches of at least 1 kb with at least 90% sequence identity to another region. Similar copies can make it difficult to <a href="https://f1000research.com/articles/7-1860">assign short RNA reads</a> to the correct gene. An overlap flags a possible measurement issue. Genuine signals can also occur in these regions.</p>
+<p>Excluding any set with a duplicated member removes about 23% of both methods’ sets. The NPMLE excess over SuSiE 1.0 changes from 1,980 sets (+8.29%) to 1,516 (+8.28%). Even excluding entire gene–tissue pairs whenever a retained set from any of the four models overlaps a duplication leaves a 7.99% excess. The filter uses saved results without refitting.</p>
+</details>
+<h3>How the 2,382 extra NPMLE sets arise</h3>
+<p>Of 23,493 MIX sets, 23,040 match an NPMLE set one-to-one. That leaves 2,835 unmatched NPMLE sets and 453 unmatched MIX sets. The median Jaccard index is 1 and 95.1% of pairs with two untied leads keep the same lead.</p>
+<div class="scroll"><table><thead><tr><th>MIX status before masking</th><th>Gene–tissue pairs</th><th>MIX retained</th><th>NPMLE retained</th><th>Net change</th></tr></thead><tbody>
+<tr><td>Only low-purity sets</td><td>24,005</td><td>0</td><td>1,866</td><td><b>+1,866</b></td></tr>
+<tr><td>No set before filtering</td><td>352,473</td><td>0</td><td>279</td><td>+279</td></tr>
+<tr><td>At least one high-purity set</td><td>21,778</td><td>23,493</td><td>23,730</td><td>+237</td></tr>
+</tbody></table></div>
+<p>Only 16 of the 1,866 sets in the first row have CS δ lfsr &lt; 0.05. In the selected 1,543 pairs with one low-purity MIX set and one retained NPMLE set, median sizes are 39 and 19 SNPs. The Slider set is smaller in 1,440 pairs. Selection on the purity difference favors this pattern.</p>
+<p class="small"><strong>Why there are two additive counts.</strong> The four-way analysis uses the saved additive and Slider sets and their original purities. MIX uses the exact minimum absolute dosage correlation. Applying this exhaustive dosage calculation to additive SuSiE retains 23,752 sets. All 143 additional sets in the saved additive count have over 100 SNPs. There is no equivalent exhaustive dosage result for Slider here. These are counts of reported sets. Accuracy requires known causal variants.</p>
+</section>
+<section id="delta">
+<div class="kicker">02 &nbsp; / &nbsp; Posterior means</div>
+<h2>How large is δ in new credible sets?</h2>
+<p>Each CS contributes one signed posterior mean, including sets that miss the lfsr cutoff. Slider averages over the SNPs in the set using their posterior weights for that single effect. The sign depends on which allele was counted.</p>
+<div class="filters">
+<label>Credible sets<select id="deltaGroup">
+<option value="new">Strictly new</option>
+<option value="precursor">Low-purity additive overlap</option>
+<option value="no_high">No high-purity additive set</option>
+<option value="additional">All additional sets</option>
+<option value="low_mix">Only low-purity MIX sets</option>
+<option value="unpaired_mix">No matched MIX set</option>
+<option value="shared">Shared with additive SuSiE</option>
+</select></label>
+<label>Slider prior<select id="deltaPrior"><option value="npmle">NPMLE</option><option value="unimodal">Unimodal</option></select></label>
+<label>CS lfsr cutoff<select id="deltaCut"><option>0.01</option><option selected>0.05</option><option>0.10</option></select></label>
+<label>Show<select id="deltaShow"><option value="all">All sets</option><option value="other">At or above cutoff</option><option value="call">Below cutoff</option></select></label>
+<label>Exact zeros<select id="deltaZero"><option value="show">Show separately in grey</option><option value="hide">Omit and rescale</option></select></label>
+<label>Tissues<select id="deltaTissue"><option value="all">All 27 tissues</option><option value="other">Other 23 tissues</option><option value="four">Ovary, prostate, uterus, vagina</option></select></label>
+<label>Segmental duplications<select id="deltaMask"><option value="all">Include</option><option value="clean">Exclude whole sets</option></select></label>
+</div>
+<p id="deltaDefinition" class="small"></p>
+<p id="deltaStats" aria-live="polite"></p>
+<div id="deltaLegend"></div>
+<svg id="deltaChart" role="group" aria-label="Histogram of CS posterior means of delta"></svg>
+<p id="deltaReadout" class="small"></p>
+<p class="note"><b>Why the spike at zero?</b> In 172 of 325 strictly new NPMLE sets, the model fixed δ at zero for every SNP carrying posterior mass because at least one genotype class had fewer than five donors. These sets provide no test of non-additivity. Among the other 153 sets, 96 meet the 0.05 threshold. Choose “Omit and rescale” to inspect their distribution.</p>
+<details><summary>What drives the negative tail, and what happens below the detection threshold?</summary>
+<p>Of 84 strictly new NPMLE sets with posterior mean δ below −0.90, 79 come from ovary, prostate, uterus or vagina. The median number of donors in the smallest lead-SNP genotype class is just six. With the unimodal prior, 31 sets fall below −0.90. Sparse genotypes and sensitivity to the prior warrant caution about the apparent concentration near −1.</p>
+<p>The larger group of 1,631 sets overlapping a low-purity additive set shows a different pattern. Only 23 pass the 0.05 cutoff. Among the rest, after excluding fixed zeros, the median absolute posterior mean is 0.080, close to 0.082 for strictly new sets under the same restrictions. These are distributions of estimates across sets. Individual posterior uncertainties can differ considerably.</p>
+<p class="small">Bins are 0.05 wide, include their left edge and include +1 in the last bin. Grey indicates exact zeros. The original case exports verify the constraint for all zeros in the strictly new and additional categories. They cover only a subset of the other categories. CS classes were assigned before masking.</p>
+</details>
+</section>
+<section id="coding">
+<div class="kicker">03 &nbsp; / &nbsp; Evidence of non-additivity</div>
+<h2>Agreement depends on the estimated magnitude of δ</h2>
+<p>For each one-to-one match, how often does MIX assign more than half of its within-set probability mass to dominant and recessive codings combined?</p>
+{{coding}}
+<p class="small">The direction check compares positive δ with larger dominant mass, and negative δ with larger recessive mass. The same-lead analysis verifies the counted allele. The 23-tissue analysis omits ovary, prostate, uterus and vagina. The fits use the same data. Coding shares are descriptive, and the 50% threshold is exploratory.</p>
+<details><summary>Which Slider sets show evidence of non-additivity?</summary>
+<p>Among NPMLE sets, 1,152 of 23,265 shared with additive SuSiE meet the δ criterion, compared with 42 of 2,209 additional sets, 96 of 325 strictly new sets and 17 of 76 residual unmatched sets. A strictly new set occurs where no high-purity additive set exists and overlaps no reported additive set at any purity. Of the 96 calls in this category, 83 come from ovary, prostate, uterus or vagina. MIX matches 43 of these 96 calls and 5 of the remaining 229 sets.</p>
+</details>
+</section>
+<section id="enrichment">
+<div class="kicker">04 &nbsp; / &nbsp; Functional evidence</div>
+<h2>Do the additional signals carry regulatory information?</h2>
+<p>Each row measures the full single-effect posterior mass in annotated SNPs minus the annotated fraction of all tested SNPs in the same gene–tissue window. Intervals are pointwise 95% intervals clustered by 1 Mb transcription start site block. A δ call requires CS lfsr &lt; 0.05.</p>
+{{annotations}}
+<p class="note"><b>Most of the enrichment is already present in the low-purity additive fit.</b> In the unmasked NPMLE low-purity subset, 1,370 of 1,438 sets have a one-to-one additive precursor. DNase mass averages 23.92% for Slider and 23.27% for the precursor, compared with 19.90% locally. The paired difference is +0.65 pp (95% CI +0.09 to +1.21). The paired difference for conservation is −0.05 pp (−0.23 to +0.13).</p>
+<details><summary>Interpretation and sensitivity analyses</summary>
+<p>Across all 1,552 paired low-purity precursors in this type of region, the NPMLE DNase difference is +0.84 pp (0.28 to 1.40). Restricting both sets to clean members gives +0.49 pp (−0.12 to 1.10) in 1,046 pairs. The masked scores condition the posterior on remaining SNPs. One-to-one matches remain fixed.</p>
+<p>The unmasked DNase difference between positive and negative NPMLE calls is +3.83 pp (−4.19 to 11.85). Evidence for a difference by sign is limited. In contrast, all 96 recurrent NPMLE gene–lead SNP pairs meeting the CS threshold in two or more tissues agree in direction. This analysis allows shared donors.</p>
+<p>MPRA data are sparse. For example, tier 1 assays of blood CS members yield 13 of 488 hits for additive, 13 of 468 for MIX and 14 of 494 for NPMLE. The liver assay yields only three to four hits per model. Annotation backgrounds do not match allele frequency, LD or distance to the transcription start site.</p>
+</details>
+</section>
+<section id="coloc">
+<div class="kicker">05 &nbsp; / &nbsp; Shared-variant posterior probability H4 ≥ 0.80</div>
+<h2>Colocalization on matched signals changes little</h2>
+<p>Each comparison pairs a gene–tissue signal with a GWAS component. This first table fixes the additive anchor and GWAS component and requires all four models to be assessable. The masked analysis also requires all four CSs to be clean and recomputes H4 on clean SNPs.</p>
+{{fixed}}
+<p>Among the 92 unmasked comparisons supported by all four models with unique top SNPs, the two Slider priors change the top SNP in three cases relative to MIX and additive SuSiE. These involve <strong>TMEM184A</strong> in spleen for Alzheimer’s disease, and <strong>DDO</strong> in lung and <strong>TADA2A</strong> in blood vessel for platelet count. None meets the 0.05 δ threshold.</p>
+<h3>Allowing each method to contribute its own sets</h3>
+<p>This screen includes extra signals. The denominators differ across models. A comparison requires at least 100 common SNPs and at least 90% of both eQTL and GWAS evidence retained. The counts can include multiple tissues and signals per gene.</p>
+{{screen}}
+<h3>Where do the extra Alzheimer’s disease comparisons come from?</h3>
+<p>All four models support the same 16 of 494 matched AD comparisons. When each method supplies its own sets, NPMLE shares 18 supported comparisons with SuSiE 1.0, adds five and loses two. The net increase from 20 to 23 spans 10 versus 11 distinct genes. Across all three traits the fractions are close, at 106/4,022 (2.64%) for SuSiE and 115/4,344 (2.65%) for NPMLE.</p>
+<p>Both Slider priors add <strong>RAB24</strong> in blood vessel, <strong>SLC26A1</strong> in pancreas, <strong>VSTM2A</strong> in salivary gland and <strong>CTSH</strong> in nerve and muscle. Only the muscle comparison has an assessable high-purity additive result. All five NPMLE δ lfsrs exceed 0.05. Both priors lose <strong>ARMS2</strong> in esophagus and NPMLE also loses <strong>COX7C</strong> in spleen.</p>
+<p><b>All five additions remain after removing sets that touch duplications.</b> The AD hits removed by this filter all involve <strong>CR1</strong>. For instance, 15 of the 18 NPMLE CS members in brain overlap duplicated sequence. A filter that excludes this set cannot tell us whether the CR1 signal is genuine. On the stricter matched analysis, recomputing H4 after masking leaves the same 14 of 411 AD comparisons supported by all four models.</p>
+<p class="note"><b>RAB24 in blood vessel</b> is the most interesting new vascular AD candidate. Both Slider priors report an 18-SNP set with H4 of 0.955 for GWAS component 2. The top shared SNP has conditional probability 0.464. Additive SuSiE and MIX have no high-purity set there. The NPMLE δ lfsr of 0.369 gives little support for a non-additive interpretation. The set has no duplicated members, but the four-way masked colocalization does not cover it.</p>
+<p><b>ITGAD in liver</b> offers a clearer illustration of non-additivity. Both Slider priors and MIX identify the same singleton at chr16:31,393,250 for platelet count with H4 above 0.999. MIX assigns 98.5% dominant coding mass. The NPMLE and unimodal δ lfsrs are 0.033 and 0.025. Additive SuSiE reports no set. This signal also appears in other tissues.</p>
+<p><b>CTSH in muscle</b> warrants a check of alternative fitting solutions. For AD, the strongest assessable H4 changes from 0.064 to 0.982 with a different singleton under Slider, despite an NPMLE δ lfsr of 0.528. These components fall outside the four-way match.</p>
+</section>
+<section id="explorer">
+<div class="kicker">06 &nbsp; / &nbsp; Broader screen, unmasked</div>
+<h2>Explore supported comparisons</h2>
+<p>Each row shows the highest assessable H4 for a gene, tissue and GWAS component under each model. A row appears when any model reaches 0.80. Models can select different CSs. A dash means no assessable result. The last two columns describe supported NPMLE sets only.</p>
+<label>Trait <select id="study"><option>Alzheimer’s disease</option><option>Platelet count</option><option>Crohn’s disease</option><option>All traits</option></select></label>
+<label>Search <input type="search" id="filter" placeholder="Gene, tissue or SNP"></label>
+<span id="count" aria-live="polite"></span>
+{{cases}}
+</section>
+<footer>GTEx v8 &nbsp; / &nbsp; GRCh38 &nbsp; / &nbsp; RCC reports 65958473 and 65958480<br>
+{{report_id}}
+<br>Slider-specific colocalizations use the verified original GWAS archive. The additive component results agree across all 23,794 rows checked. Intervals are exploratory and unadjusted for multiple comparisons. Colocalization alone cannot establish mediation or the causal gene.</footer>
+</main>
+<script>
+const deltaCells=[
+{{delta_rows}}
+];
+const deltaGroups={
+  new:['No high-purity additive set in the gene–tissue pair and no overlap with any reported additive set at any purity.',(k,p)=>k==='new'],
+  precursor:['No high-purity additive set in the gene–tissue pair, but at least one SNP belongs to a low-purity additive set.',(k,p)=>p],
+  no_high:['All Slider sets in gene–tissue pairs with no high-purity additive set. This combines strictly new sets and low-purity overlaps.',(k,p)=>k==='new'||p],
+  additional:['The manuscript’s additional category includes low-purity overlaps and extra sets in pairs where Slider reports more high-purity sets alongside additive signals.',k=>k==='additional'],
+  low_mix:['The collapsed MIX fit reports at least one set in this gene–tissue pair, all with purity at most 0.50.',(k,p,m,l)=>l],
+  unpaired_mix:['Slider sets without a one-to-one match to a high-purity collapsed MIX set.',(k,p,m)=>!m],
+  shared:['Slider sets matched to a high-purity additive SuSiE set.',k=>k==='shared']
+};
+const byId=id=>document.getElementById(id);
+const num=n=>n.toLocaleString('en-US');
+function drawDelta(){
+  const value=id=>byId('delta'+id).value;
+  const [definition,keep]=deltaGroups[value('Group')];
+  const tissue=value('Tissue'), cut=value('Cut'), show=value('Show');
+  const omit=value('Zero')==='hide', clean=value('Mask')==='clean', prior=value('Prior');
+  const bins=Array.from({length:40},()=>[0,0,0]);
+  let n=0,calls=0,zeros=0,fixed=0;
+  for(const [method,k,p,m,l,four,dup,bin,total,z,forced,c01,c05,c10] of deltaCells){
+    if(method!==prior||!keep(k,p,m,l)||(clean&&dup)||(tissue==='four'&&!four)||(tissue==='other'&&four))continue;
+    const hit=cut==='0.01'?c01:cut==='0.05'?c05:c10;
+    n+=total; calls+=hit; zeros+=z; fixed+=forced;
+    if(show!=='other')bins[bin][0]+=hit;
+    if(show!=='call'){
+      bins[bin][1]+=total-hit-z;
+      if(!omit)bins[bin][2]+=z;
+    }
+  }
+  const sums=bins.map(a=>a[0]+a[1]+a[2]),shown=sums.reduce((a,b)=>a+b,0);
+  const colors=['#007560','#597ca4','#b8c4c9'];
+  const labels=['lfsr < '+cut,'lfsr ≥ '+cut+' · nonzero','Exact zero'];
+  if(fixed===zeros)labels[2]='Fixed at zero';
+  byId('deltaDefinition').textContent=definition;
+  byId('deltaStats').innerHTML='<b>'+num(shown)+' plotted</b> of '+num(n)+' CSs · '+num(calls)+
+    ' below cutoff'+(n?' ('+(100*calls/n).toFixed(1)+'%)':'')+' · '+num(zeros)+' exact zeros'+
+    (zeros?' ('+num(fixed)+' verified fixed)':'');
+  byId('deltaLegend').replaceChildren();
+  labels.forEach((label,i)=>{
+    const count=bins.reduce((a,b)=>a+b[i],0);
+    if(!count)return;
+    const item=document.createElement('span'),key=document.createElement('i');
+    key.style.background=colors[i];item.append(key,label+' · '+num(count));byId('deltaLegend').append(item);
+  });
+  const svg=byId('deltaChart'), info=byId('deltaReadout');
+  svg.replaceChildren();
+  const W=Math.max(300,Math.round(svg.clientWidth)),H=W<570?264:310;
+  const L=W<570?40:56,R=18,T=34,B=53,w=(W-L-R)/40,h=H-B-T;
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  function mark(name,attrs,text){
+    const el=document.createElementNS('http://www.w3.org/2000/svg',name);
+    for(const [key,val] of Object.entries(attrs))el.setAttribute(key,val);
+    if(text!==undefined)el.textContent=text;
+    svg.append(el);return el;
+  }
+  const label=(x,y,text,anchor='middle')=>mark('text',{x,y,'text-anchor':anchor},text);
+  const peak=Math.max(1,...sums);
+  const step=[1,2,3,4,5,10,15,20,25,40,50,100,150,200,250,400,500,1000,1500,2000,2500,5000,10000].find(v=>v>=peak/5);
+  const top=Math.ceil(peak/step)*step, height=n=>h*n/top;
+  const x=i=>L+i*w, y=n=>H-B-height(n);
+  label(L,T-13,'Number of credible sets','start');
+  for(let j=0;j<=top;j+=step){
+    mark('line',{x1:L,x2:W-R,y1:y(j),y2:y(j),stroke:j?'#d7e3e6':'#647985'});
+    label(L-8,y(j)+4,num(j),'end');
+  }
+  mark('line',{x1:x(20),x2:x(20),y1:T,y2:y(0),stroke:'#839aa4','stroke-dasharray':'4 3'});
+  for(let i=0;i<=40;i+=(W<570?10:5))label(x(i),y(0)+20,(i/20-1).toString().replace('-','−'));
+  label(x(20),H-5,'Posterior mean δ per CS');
+  const hint=shown?'Hover, tap or focus a bin for counts. Bin width 0.05.':'No credible sets meet this selection.';
+  info.textContent=hint;
+  const edge=i=>(i/20-1).toFixed(2).replace('-','−');
+  bins.forEach((row,i)=>{
+    let running=0;
+    row.forEach((count,j)=>{
+      running+=count;
+      if(count)mark('rect',{x:x(i)+0.6,y:y(running),width:w-1.2,height:height(count),fill:colors[j]});
+    });
+    const note='['+edge(i)+', '+edge(i+1)+(i===39?']':')')+'  ·  '+num(sums[i])+' CSs'+
+      row.map((n,j)=>n?'  ·  '+labels[j]+' ('+num(n)+')':'').join('');
+    const zone=mark('rect',{x:x(i),y:T,width:w,height:h,class:'zone',tabindex:sums[i]?0:-1,
+                            role:'img','aria-label':note,'data-count':sums[i]});
+    for(const e of ['mouseenter','click','focus'])zone.addEventListener(e,()=>info.textContent=note);
+    for(const e of ['mouseleave','blur'])zone.addEventListener(e,()=>info.textContent=hint);
+  });
+}
+byId('delta').addEventListener('change',drawDelta);
+window.addEventListener('resize',drawDelta);
+drawDelta();
+function update(){
+  document.querySelectorAll('[data-view]').forEach(el=>{
+    el.hidden=el.dataset.view.split(' ').some(pair=>{
+      const [id,value]=pair.split('=');
+      return document.getElementById(id).value!==value;
+    });
+  });
+  const query=document.getElementById('filter').value.trim().toLowerCase();
+  const trait=document.getElementById('study').value;
+  let n=0;
+  document.querySelectorAll('#cases tbody tr').forEach(row=>{
+    row.hidden=(trait!=='All traits'&&row.cells[0].textContent!==trait)||
+      !row.textContent.toLowerCase().includes(query);
+    if(!row.hidden)n++;
+    for(const i of [4,5,6,7]){
+      const v=row.cells[i].textContent;
+      row.cells[i].classList.toggle('hit',v.startsWith('>')||Number(v)>=0.8);
+    }
+  });
+  document.getElementById('count').textContent=n+' rows';
+}
+document.querySelectorAll('select').forEach(el=>el.addEventListener('change',update));
+document.getElementById('filter').addEventListener('input',update);
+update();
+</script></body></html>

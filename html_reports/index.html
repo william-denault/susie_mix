@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GTEx fine-mapping reports</title><style>
+*{box-sizing:border-box}
+:root{--ink:#132C3D;--teal:#046B75;--muted:#496474;--line:#d4e3e6}
+body{background:#fff;color:var(--ink);font:16px/1.5 "Segoe UI",Arial,sans-serif;margin:0}
+main,header,footer{max-width:1080px;padding:0 34px;margin:auto}
+header{padding-top:42px;border-top:5px solid var(--teal)}
+.top,nav,.links,footer{display:flex;flex-wrap:wrap;gap:10px 23px;align-items:center}
+.top,footer{justify-content:space-between}
+.eyebrow{font-size:12px;letter-spacing:.13em;font-weight:700;text-transform:uppercase;color:var(--teal)}
+h1{font-size:clamp(31px,4vw,44px);line-height:1.14;letter-spacing:-.035em;margin:21px 0 9px}
+h2{font-size:23px;letter-spacing:-.02em;margin:0 0 13px}
+p{color:var(--muted);margin:0}
+a{color:var(--teal);text-underline-offset:.22em}
+a:focus-visible{outline:3px solid #a86013;outline-offset:4px}
+nav a,.links a,footer{font-size:14px}
+nav a{text-decoration:none;font-weight:600}
+a:hover,nav a:hover{text-decoration:underline}
+.feature{background:#eef7f7;border-left:4px solid var(--teal);margin-top:30px;padding:22px 25px}
+.feature h2{margin:0 0 10px}
+.feature h2 a,.row strong{color:var(--ink);text-decoration:none}
+.feature h2 a:hover,.row:hover strong{color:var(--teal);text-decoration:underline}
+.links{margin-top:14px}
+section{margin-top:33px;scroll-margin-top:18px}
+.rows{border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns: minmax(210px,36fr) 60fr 17px;gap:18px;
+align-items:center;padding:15px 2px;border-bottom:1px solid var(--line);text-decoration:none}
+.row:hover{background:#f6fbfb;text-decoration:none}
+.row strong{font-size:16px;font-weight:600}
+.row em{display:inline-block;font-style:normal;font-weight:600;background:#ddf1ee;
+font-size:11px;padding:2px 6px;border-radius:3px;vertical-align:middle;color:var(--teal);margin-left:5px}
+.row span{font-size:14px;color:var(--muted)}
+.row i{font-size:18px;font-style:normal}
+footer{padding-top:32px;padding-bottom:38px;color:var(--muted)}
+@media(max-width:670px){main,header,footer{padding-left:18px;padding-right:18px}
+header{padding-top:25px}.feature{padding:17px}.row{grid-template-columns:1fr 16px;gap:5px}
+.row i{grid-column:2;grid-row:1}.row span{grid-column:1}.top,nav,.links{gap:9px 15px}}
+</style></head>
+<body><header><div class="top"><div class="eyebrow">SuSiE &nbsp; / &nbsp; GTEx v8</div>
+<nav aria-label="Report sections"><a href="#gtex">GTEx analyses</a>
+<a href="#simulation">Simulations</a><a href="#archive">Archive</a></nav></div>
+<h1>Fine-mapping reports</h1>
+<p>Explore expression signals across 27 tissues and compare additive SuSiE, SuSiE-MIX and SuSiE-slider.</p>
+</header><main>
+<div class="feature">
+<h2><a href="cases/index.html">Explore the case studies &nbsp;→</a></h2>
+<p>Inspect lead SNPs, credible sets and evidence for departures from additivity.</p>
+<div class="links">
+<a href="cases/index.html#multiple">Multiple significant slider effects</a>
+<a href="cases/index.html#large">Large slider estimates</a>
+<a href="cases/index.html#shared">Shared SNPs across tissues</a>
+</div></div>
+<section id="gtex"><h2>GTEx analyses</h2><div class="rows"><a class="row" href="gtex/four_methods/index.html"><strong>Four-method comparison<em>Latest · v3</em></strong><span>Compare credible sets across 27 tissues, inspect posterior slider estimates and search the three GWAS traits.</span><i aria-hidden="true">→</i></a><a class="row" href="gtex/lead_dnase/index.html"><strong>When the lead SNP changes</strong><span>Explore paired DNase overlap, TSS distances and the two recurring signals at CYP4F11.</span><i aria-hidden="true">→</i></a><a class="row" href="gtex/enrichment/index.html"><strong>Functional enrichment</strong><span>Explore DNase, conservation and MPRA results for additive SuSiE and both Slider priors.</span><i aria-hidden="true">→</i></a><a class="row" href="gtex/colocalization/index.html"><strong>Changes in the top shared SNP</strong><span>Follow matched eQTL and GWAS signals when the top shared SNP changes between additive SuSiE and Slider.</span><i aria-hidden="true">→</i></a><a class="row" href="gtex/expression/index.html"><strong>Expression and zero counts</strong><span>Filter donors’ zero counts and compare fixed and recomputed expression ranks by tissue and prior.</span><i aria-hidden="true">→</i></a></div></section><section id="simulation"><h2>Simulations</h2><div class="rows"><a class="row" href="simulation/causal_count/index.html"><strong>Power and coverage by causal SNP count</strong><span>Compare the two simulation studies by effect size, sign, variance explained and number of causal SNPs.</span><i aria-hidden="true">→</i></a><a class="row" href="simulation/one_causal/index.html"><strong>One causal SNP</strong><span>Vary the purity threshold for a single signal with a selected slider value.</span><i aria-hidden="true">→</i></a><a class="row" href="simulation/purity/index.html"><strong>Purity thresholds and SNP-level MIX</strong><span>Compare the original component codings with SuSiE-MIX collapsed by SNP before forming credible sets.</span><i aria-hidden="true">→</i></a><a class="row" href="simulation/native_purity/index.html"><strong>Purity under each model’s own coding</strong><span>Track paired power differences as the minimum within-set correlation increases.</span><i aria-hidden="true">→</i></a><a class="row" href="simulation/normalization/index.html"><strong>Sign concordance after normalization</strong><span>Compare the estimated signs of β and δ before and after rank normalization in single-SNP simulations.</span><i aria-hidden="true">→</i></a></div></section><section id="archive"><h2>Earlier versions and sensitivity analyses</h2><div class="rows"><a class="row" href="archive/four_methods_v2/index.html"><strong>Four-method comparison · v2</strong><span>Earlier report preceding the posterior slider histograms in v3.</span><i aria-hidden="true">→</i></a><a class="row" href="archive/expression_pooled/index.html"><strong>Zero counts · pooled summary</strong><span>Earlier comparisons of the lower and upper halves of the expression distribution.</span><i aria-hidden="true">→</i></a><a class="row" href="archive/expression_subset/index.html"><strong>Zero counts · restricted sample</strong><span>Sensitivity analysis restricted to the original convergence criterion.</span><i aria-hidden="true">→</i></a><a class="row" href="archive/expression_preview/index.html"><strong>Expression by percentile · raw-read preview</strong><span>Original preview using average read counts. Use the GTEx zero-count report above for mean CPM.</span><i aria-hidden="true">→</i></a><a class="row" href="archive/expression_preview_20/index.html"><strong>Expression by percentile · 20-bin preview</strong><span>Earlier draft based on raw reads, retained to reproduce previous displays.</span><i aria-hidden="true">→</i></a></div></section>
+</main>
+<footer><span>Offline collection · External references require internet access.</span>
+<a href="manifest.csv">Source paths and checksums (CSV)</a></footer></body></html>

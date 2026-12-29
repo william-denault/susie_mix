@@ -1,12 +1,26 @@
 # GTEx LD simulations for small departures from additivity
 
+For the complete four-method paired rerun with Kidney excluded, see
+[paired/README.md](paired/README.md). Build its RCC archive with
+`python script/simulation_slider_small_delta/paired/build.py` from the repository root.
+
+For the seven-magnitude uniform-prior rerun, see [README_uniform.md](README_uniform.md).
+Build its RCC archive from the repository root with
+`python script/simulation_slider_small_delta/build_uniform.py`.
+The extracted launcher selects `uniform` automatically. The source launcher
+accepts `Rscript --vanilla script/simulation_slider_small_delta/run.R preflight uniform`.
+
+For an existing uniform run, see [matched additive controls](zero/README.md).
+Build the separate extension with
+`python script/simulation_slider_small_delta/zero/build.py` from the project root.
+
 **Question.** When every causal SNP has a small nonzero delta, does marginalizing
 over the fitted NPMLE prior improve the probability of recovering the causal
 SNP while preserving empirical coverage of 95% credible sets?
 
 ## Run on RCC
 
-Upload small_delta_rcc.zip into the susie_mix project root. These commands
+Upload `archive/bundles/small_delta_rcc.zip` into the susie_mix project root. These commands
 extract it in a new directory and leave the earlier small_delta folder intact.
 
 ```bash

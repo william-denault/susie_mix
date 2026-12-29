@@ -45,25 +45,30 @@ plot_gtex_design <- function() {
           col=if(i==2) teal else ink, font=2,cex=.88)
     label(x,51,c("Additive\ndosage","17 values\nof the slider","3 codings\nfit by EM")[i],grey,cex=.84)
   }
-  link(50,41,36)
-  rect(29,17,98,35,col="#EAF6F4",border=NA)
-  label(63.5,29.5,"Fixed tissue priors",teal,font=2)
-  label(63.5,21.7,"NPMLE and unimodal",teal)
+  link(c(50,83),41,36)
+  rect(32,17,66,35,col="#EAF6F4",border=NA)
+  label(49,29.5,"Fixed priors",teal,font=2,cex=.81)
+  label(49,21.7,"NPMLE / unimodal",teal,cex=.77)
+  rect(68,17,98,35,col="#EFF3F5",border=NA)
+  label(83,29.5,"Sum by SNP",font=2,cex=.81)
+  label(83,21.7,"before CSs",grey,cex=.8)
   segments(17,41,17,12,col=rule)
-  segments(17,12,64,12,col=rule)
-  segments(64,17,64,12,col=rule)
-  link(41,12,8)
+  segments(17,12,83,12,col=rule)
+  segments(c(49,83),17,c(49,83),12,col=rule)
+  link(50,12,8)
   label(50,3,"Compare CSs in 398,256 gene-tissue pairs",font=2,cex=.90)
 }
 
 panel_title <- function(letter, title) {
-  x <- grconvertX(c(.015,.074), from="nfc", to="user")
+  x <- grconvertX(c(.054,.265)/par("fin")[1], from="nfc", to="user")
   y <- grconvertY(.952, from="nfc", to="user")
   text(x,y,c(letter,title),adj=c(0,.5),cex=c(1.28,1.06),
        family="sans",font=2,col="#132C3D",xpd=NA)
 }
 plot_gtex <- function() {
-  par(mfrow=c(3,2), cex=1, family="sans", mar=c(3,3,1.65,1))
+  # Leave the final row full width for all 27 tissue labels.
+  layout(rbind(c(1,2), c(3,4), c(5,6), c(7,7)), heights=c(2.47,2.34,2.40,2.54))
+  par(cex=1, family="sans", mar=c(3,3,1.65,1))
   plot_prior_panel()
   panel_title("a","Tissue-specific slider priors")
   plot_gtex_design()
@@ -76,9 +81,11 @@ plot_gtex <- function() {
   panel_title("e","Expression and calls at lfsr < 0.05")
   plot_sharing_panel(top_margin=2.18)
   panel_title("f","Slider estimates at shared leads")
+  plot_shared_signs()
+  panel_title("g","Direction at leads called in at least 10 tissues")
 }
 
-save_gtex <- function(out=fig_out, width=7.2, height=8.45) {
+save_gtex <- function(out=fig_out, width=7.2, height=9.75) {
   dir.create(out, recursive=TRUE, showWarnings=FALSE)
   mix_summary(out)
   cairo_pdf(file.path(out,"gtex.pdf"), width=width, height=height, pointsize=9)

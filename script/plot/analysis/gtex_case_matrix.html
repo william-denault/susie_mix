@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GTEx | Explore the credible sets</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142f42;--sub:#466173;--sea:#00776d;--rule:#d6e3e6;--mist:#edf6f5}
+body{max-width:1440px;margin:auto;padding:24px clamp(14px,4vw,60px) 48px;font:16px/1.45 'Segoe UI',Arial,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+a{color:#006960;text-underline-offset:3px}a:hover{color:#903b63}
+header,.links,.filters,.bar,.keys,.pages{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}header,.bar,.pages{justify-content:space-between}
+header{border-bottom:1px solid var(--rule);padding:0 0 16px;font-size:14px}header b,.eyebrow{font-size:12px;letter-spacing:.1em;color:var(--sea);text-transform:uppercase}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,3vw,44px);letter-spacing:-.035em;line-height:1.08;margin:24px 0 10px}h2{font-size:22px;letter-spacing:-.02em;line-height:1.2}
+#intro{max-width:82ch;font-size:17px;color:var(--sub)}
+.cta{background:var(--sea);color:white;text-decoration:none;font-weight:600;padding:9px 14px;border-radius:5px}.cta:hover{background:#153851;color:#fff}
+main{display:grid;grid-template-columns:minmax(475px,1.17fr) minmax(370px,1fr);gap:clamp(22px,4vw,62px);margin:24px 0 26px;align-items:start}
+button,input,select{color:var(--ink);font:inherit;border:1px solid #b9cdd1;border-radius:5px;background:white;padding:7px 11px;font-size:14px}
+button,select{cursor:pointer}button:hover:enabled{background:#ecf4f5}button:disabled{cursor:default;opacity:.55}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #bb6300;outline-offset:2px}
+#grid{display:grid;grid-template-columns:22px repeat(6,minmax(38px,1fr));gap:3px;align-items:center;text-align:center;flex:1}
+#grid button{height:39px;border:0;border-radius:2px;font-size:15px;font-weight:600;padding:0;font-variant-numeric:tabular-nums}
+#grid button[aria-pressed=true]{outline:3px solid #bf5b18;outline-offset:-3px}
+#grid button:hover:enabled{filter:brightness(.92)}
+#grid span{font-size:14px;color:var(--sub)}.y{writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;margin-right:7px}.x{text-align:center;margin-left:38px}
+.chart{display:flex;align-items:stretch;margin:16px 0 5px}.x,.y{font-size:14px;font-weight:600}
+small,.note,summary{font-size:14px;color:var(--sub)}.note{margin-top:10px;max-width:88ch}
+aside{border-left:1px solid var(--rule);padding:0 0 0 26px}.featured{display:grid;grid-template-columns:minmax(154px,1.15fr) 1fr;gap:18px;margin-top:14px}
+#hero{display:block;width:100%;border:1px solid var(--rule)}#caption{margin:8px 0 12px;font-size:15px}#detail{font-size:14px}
+.keys{margin-top:14px;gap:6px}.keys button{padding:6px 10px;font-weight:600}.keys button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+#results{border-top:1px solid var(--rule);padding-top:17px}
+.filters{margin:14px 0 8px;align-items:flex-end;gap:12px;background:var(--mist);padding:14px}
+label{font-size:13px;font-weight:600}label input,label select{font-weight:400;display:block;margin-top:4px}#find{width:185px}
+#matrixCount{margin:7px 0;font-weight:600;color:var(--sea)}
+.scroll{overflow:auto;max-height:70vh;border-bottom:1px solid var(--rule)}
+table{border-collapse:collapse;font-size:14px;width:100%;white-space:nowrap;text-align:right}th,td{padding:8px 9px;border-bottom:1px solid #e0e9eb}
+th{background:#eef4f6;position:sticky;top:0;z-index:1}th:first-child,td:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+tr:hover{background:#f7fbfa}.line{display:block;min-height:23px}i{display:inline-block;width:11px;height:11px;vertical-align:0;border-radius:50%;border:2px solid var(--c);box-shadow:inset 0 0 0 1px white;margin-right:5px;background:var(--fill)}.pages{margin:15px 0}
+summary{cursor:pointer;margin:10px 0}details p{font-size:14px;max-width:95ch;margin:7px 0}
+@media(max-width:1000px){main{grid-template-columns:1fr}aside{padding:0;border-left:0}.featured{grid-template-columns:200px 1fr}}
+@media(max-width:560px){#grid button{font-size:11px;height:33px}#grid{grid-template-columns:13px repeat(6,1fr)}.y{margin-right:2px}.featured{grid-template-columns:44% 1fr;gap:10px}#caption{font-size:14px}.bar>select{max-width:100%}button{padding:7px}}
+</style></head>
+<body><header><b>GTEx v8 &nbsp; / &nbsp; Slider NPMLE</b><div class="links"><a href="shortlist.html">Shortlisted cases</a><a href="index.html">Original cases</a><a href="extensions.html">Extended report</a><a href="gains.html">Extra sets and δ</a><a class="cta" href="five_cases.pdf">Five illustrated cases ↗</a></div></header>
+<h1>What changes when the CS count stays the same?</h1>
+<p id="intro">Of 223 gene–tissue pairs with a significant credible set and |lead δ| above 0.42, 108 fall on the diagonal. The lead SNP, set membership or fitted genotype effect can change even when the number of sets stays fixed.</p>
+<main><section>
+<div class="bar"><h2>Credible sets per region</h2>
+<select id="metric" aria-label="Heatmap counts"><option value="total">All comparable regions</option><option value="calls">CS lfsr &lt; 0.05</option><option value="large">CS call and |lead δ| &gt; 0.42</option><option value="screened">Stricter case screen</option><option value="multiple">Two or more CS calls</option><option value="untied">Changed lead · no ties</option><option value="newlead">Changed lead · ties included</option><option value="job">In the RCC extraction</option></select></div>
+<div class="chart"><div class="y">Slider NPMLE credible sets</div><div id="grid"></div></div><div class="x">SuSiE 1.0 credible sets</div>
+<p id="matrixCount"></p><p id="meaning" class="note"></p>
+</section>
+<aside><div class="bar"><h2>Case studies</h2><a href="five_cases.pdf">Download the five ↗</a></div>
+<div id="pick" class="keys"></div>
+<div class="featured"><a id="enlarge" href="five_cases.pdf#page=5"><img id="hero" alt="TEKT3 in prostate" src="extend-16.png"></a>
+<div><div class="eyebrow" id="facet"></div><h3 id="title"></h3><p id="caption"></p><a id="detail" href="five_cases.pdf#page=5">Open figure ↗</a></div></div>
+<p class="note">Rings and boxes distinguish CSs. SNP centres show <b style="color:#2166ac">negative</b> or <b style="color:#c33f28">positive</b> δ at SNP lfsr &lt; 0.05. Dark centres mark other SNPs and the additive baseline. Empty centres in the table indicate unavailable lead data.</p></aside></main>
+<section id="results"><div class="bar"><h2 id="scope">All nonempty regions</h2><div class="links"><button id="reset">Reset</button><a href="../../summary/analysis/__SOURCE__/matrix.csv">Cell counts</a><a href="../../summary/analysis/__SOURCE__/cases.csv">All regions with sets</a></div></div>
+<div class="filters"><label>Gene or tissue<input id="find" placeholder="e.g. TEKT3" type="search"></label><label>CS comparison<select id="direction"><option value="all">All cells</option><option value="equal">Same count</option><option value="gain">More Slider sets</option><option value="multi">At least two extra</option><option value="loss">Fewer Slider sets</option></select></label>
+<label>Order by<select id="order"><option value="best">Featured cases first</option><option value="gap">Largest untied shift</option><option value="abs">Largest called |lead δ|</option><option value="D">Highest 2ΔELL</option><option value="low">Lowest 2ΔELL</option><option value="n">Most donors</option></select></label>
+<label>Source plots<select id="plots"><option value="all">All regions</option><option value="yes">With original PDF</option></select></label><button id="clear">Clear selected cell</button></div>
+<p class="note" id="summary" aria-live="polite"></p>
+<div class="scroll" id="scroll"><table><thead><tr><th>Gene</th><th>Tissue</th><th>Sets</th><th>n</th><th>CS</th><th>Lead (bp)</th><th>PIP</th><th>Lead δ</th><th>n₂</th><th>CS lfsr</th><th>In SD</th><th>Shift (bp)</th><th>2ΔELL</th><th>RCC</th></tr></thead><tbody id="body"></tbody></table></div>
+<div class="pages"><button id="prev">← Previous 40</button><small id="page"></small><button id="next">Next 40 →</button></div>
+<details open><summary>Reading the table</summary>
+<p>Each row represents one gene and tissue. Set counts read SuSiE 1.0 → Slider NPMLE at minimum |r| &gt; 0.50. Lines within each row follow Slider component order. Bold CS lfsr values are below 0.05. n₂ counts donors with two copies of the counted allele. In SD gives the number of set members in segmental duplications. Dashes indicate unavailable or inapplicable values.</p>
+<p>Shift is the largest change of lead within a matched pair with untied leads in both methods. The ties-included view also accepts tied leads. A shift differs from the separation between two signals. 2ΔELL is twice the difference in expected log likelihood, Slider minus SuSiE, without a calibrated test p-value. RCC indicates inclusion in the submitted log BF extraction. Gene links open archived plots where available.</p>
+<p>The heatmap uses one filter at a time and includes the 374,320 regions with no sets under either model in the unfiltered view. The table covers the other 23,936 regions. Search, sorting, comparison and source filters affect only the table. Shading follows log counts.</p></details></section>
+<script>
+const [cells,data,palette,neg,pos,neutral]=__DATA__;
+const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString("en-US");
+const esc=s=>s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+const featured=[
+["CKS1B","Liver","extend-03","A new set","SuSiE reported no set at any purity. The Slider singleton has δ −0.874, PIP 0.960 and 12 two-copy donors."],
+["ZNF205","Blood","locus-02","Reprioritization","The lead moves 42,327 bp. Both candidates remain in the set. This case was selected for its change in rank, with δ +0.342 below the magnitude cutoff."],
+["TSKS","Skin","locus-03","An extra signal","The leads are 319 bp apart. The shared lead has δ +0.454. The extra lead has δ +0.007 and also leads sets in seven other tissues."],
+["MDGA1","Small Intestine","locus-09","Across tissues","The same SNP has positive δ calls across several tissues. In small intestine, δ is +0.438 and the lead PIP is 0.991."],
+["TEKT3","Prostate","extend-16","One broad set resolves into two","Both sets overlap one 965-SNP SuSiE set below the purity cutoff. The leads are 170,142 bp apart. L2 has δ −0.994, 29 two-copy donors and no duplicated members. In L1, 13 of 15 SNPs overlap duplications."],
+["TUBB2A","Blood","extend-19","Same SNP, different effect","Both models isolate the same SNP. A δ of +0.457 places the fitted heterozygote 73% of the way between the two homozygote means."],
+["KIAA0930","Muscle","extend-20","Same singleton","Among 477 donors, Slider estimates δ +0.509. The unimodal fit gives +0.511. Both models select the same SNP."],
+["ZGRF1","Ovary","extend-21","From 30 SNPs to nine","The lead stays the same. Both priors give negative δ and CS lfsr close to 0.05. There are 27 two-copy donors."],
+["HLA-DOB","Nerve","extend-22","Three sets in both models","The second lead moves 4,466 bp and has δ −0.426. Interpret L3 separately as only one donor has two copies there."]];
+const messages={total:"Select a cell to see the genes below. Each count is a gene–tissue comparison. The 0 → 0 cell has no CSs to inspect.",calls:"At least one Slider CS with δ lfsr below 0.05.",large:"A Slider CS with δ lfsr below 0.05 and |lead δ| above 0.42 in that same set.",screened:"The large-effect screen plus a unique Slider lead, PIP ≥ 0.50, at least 10 donors per genotype, no zero counts and no duplicated member in that CS. Other sets can still be sparse.",multiple:"At least two Slider CSs have δ lfsr below 0.05 in the same gene and tissue.",untied:"Different leads within a matched pair, with a unique top SNP in each model.",newlead:"Different recorded leads within a matched pair. A tied top rank can change the selected SNP.",job:"Of 419 targets, 418 are comparable, including 17 without retained sets. The remaining target lacks an additive fit. These counts describe the target list."};
+function pick(i){
+ const [g,t,file,tag,cap]=featured[i];
+ $('title').textContent=g+" · "+t;$('caption').textContent=cap;$('facet').textContent=tag;
+ $('hero').src=file+'.png';$('hero').alt=g+' · '+t;
+ $('detail').href=$('enlarge').href=i<5?'five_cases.pdf#page='+(i+1):'case_extensions.pdf#page='+Number(file.split('-')[1]);
+ featured.forEach((v,j)=>$('ex'+j).setAttribute("aria-pressed",String(i===j)));
+}
+$('pick').innerHTML=featured.map(([g],i)=>'<button id="ex'+i+'">'+g+'</button>').join('');
+featured.forEach((_,i)=>$('ex'+i).onclick=()=>pick(i));pick(4);
+const rows=data.map(([g,t,a,b,n,d,s,j,u,c,url,sets])=>{
+ const calls=sets.filter(v=>v[2]<.05), abs=Math.max(0,...calls.map(v=>Math.abs(v[5])));
+ const rank=featured.findIndex(z=>z[0]===g&&z[1]===t);
+ return {g,t,a,b,n,d,s,j,u,c,url,sets,abs,rank:rank<0?99:rank,total:true,calls:calls.length>0,large:abs>.42,screened:s,job:j,untied:u,newlead:c,multiple:calls.length>1};
+});
+let selected=null,start=0,filtered=[];
+function draw(){
+ const m=$('metric').value,max=Math.max(...cells.map(c=>c[m]));
+ let html='';
+ for(let b=7;b>=0;b--){
+  html+='<span>'+b+'</span>';
+  for(let a=0;a<6;a++){
+   const i=b*6+a,c=cells[i],v=c[m],f=Math.log1p(v)/Math.log1p(max);
+   const bg=v?'hsl(176 54% '+(95-71*f)+'%)':'#f2f6f6';
+   html+='<button id="cell'+i+'" aria-label="SuSiE '+a+' to Slider '+b+', '+v+' regions" aria-pressed="'+(selected===i)+'" style="background:'+bg+';color:'+(f>.62?'white':'#122f40')+'" '+(v?'':'disabled')+'>'+(v?fmt(v):'')+'</button>';
+  }
+ }
+ $('grid').innerHTML=html+'<span></span>'+[0,1,2,3,4,5].map(a=>'<span>'+a+'</span>').join('');
+ cells.forEach((c,i)=>$('cell'+i).onclick=()=>{
+  selected=selected===i?null:i;$('direction').value='all';$('find').value='';$('plots').value='all';start=0;draw();
+ });
+ const sum=cells.reduce((s,c)=>s+c[m],0);
+ $('matrixCount').textContent=fmt(sum)+' gene–tissue pairs'+(selected!==null?'  ·  Selected '+cells[selected].a+' → '+cells[selected].b+' ('+fmt(cells[selected][m])+')':'');
+ $('meaning').textContent=messages[m]; refresh();
+}
+const compare={best:(a,b)=>a.rank-b.rank||b.s-a.s||b.large-a.large||b.calls-a.calls||b.n-a.n,gap:(a,b)=>b.u-a.u,abs:(a,b)=>b.abs-a.abs,D:(a,b)=>b.d-a.d,low:(a,b)=>a.d-b.d,n:(a,b)=>b.n-a.n};
+function refresh(){
+ const m=$('metric').value,dir=$('direction').value,q=$('find').value.toLowerCase().trim();
+ filtered=rows.filter(r=>r[m]&&(selected===null||6*r.b+r.a===selected)&&
+  (dir==='all'||dir==='equal'&&r.a===r.b||dir==='gain'&&r.b>r.a||dir==='multi'&&r.b>=r.a+2||dir==='loss'&&r.b<r.a)&&
+  ($('plots').value==='all'||r.url)&&(r.g+' '+r.t).toLowerCase().includes(q)).sort(compare[$('order').value]);
+ $('scope').textContent=selected===null?'Regions with a credible set':'SuSiE '+cells[selected].a+' → Slider '+cells[selected].b;
+ $('summary').textContent=selected===0?'No credible set was retained by either method in this cell.':fmt(filtered.length)+' regions · '+fmt(filtered.filter(r=>r.url).length)+' with archived plots';
+ $('clear').disabled=selected===null;render();
+}
+function showRow(r){
+ const lines=fn=>r.sets.map((v,i)=>'<span class="line">'+fn(v,i)+'</span>').join('')||'—';
+ const ink=v=>v[6]<.05?(v[5]>0?pos:neg):neutral;
+ const gap=$('metric').value==='newlead'?r.c:r.u;
+ const link=r.url?'<a href="'+r.url+'" target="_blank" rel="noopener">'+esc(r.g)+'</a>':esc(r.g);
+ const fields=[link,esc(r.t),r.a+' → '+r.b,r.n,
+  lines((v,i)=>'<i style="--c:'+palette[i]+';--fill:'+(v.length>5?ink(v):'white')+'"></i><b style="color:'+palette[i]+'">'+v[0]+'</b>'),
+  lines(v=>fmt(v[1])),lines(v=>v.length>5?v[7].toFixed(3):'—'),
+  lines(v=>v.length>5?'<span style="color:'+ink(v)+';font-weight:'+(v[6]<.05?700:400)+'">'+(v[5]>0?'+':'')+v[5].toFixed(3)+'</span>':'—'),
+  lines(v=>v[8]??'—'),lines(v=>v[2]<.05?'<b>'+v[2].toPrecision(2)+'</b>':v[2].toFixed(3)),
+  lines(v=>v[3]+' / '+v[4]),gap?fmt(gap):'—',r.d.toFixed(2),r.j?'Yes':'—'];
+ return '<tr>'+fields.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+}
+function render(){
+ $('body').innerHTML=filtered.slice(start,start+40).map(showRow).join('');
+ $('page').textContent=filtered.length?fmt(start+1)+'–'+fmt(Math.min(filtered.length,start+40))+' of '+fmt(filtered.length):'No matching cases';
+ $('next').disabled=start+40>=filtered.length;$('prev').disabled=start===0;$('scroll').scrollTop=0;
+}
+$('next').onclick=()=>{start+=40;render()};$('prev').onclick=()=>{start=Math.max(0,start-40);render()};
+$('metric').onchange=()=>{start=0;selected=null;draw()};
+$('clear').onclick=()=>{selected=null;start=0;draw()};
+$('direction').onchange=$('clear').onclick;
+$('find').oninput=$('order').onchange=$('plots').onchange=()=>{start=0;refresh()};
+$('reset').onclick=()=>{$('metric').value='total';$('find').value='';$('direction').value=$('plots').value='all';$('order').value='best';$('clear').onclick()};
+draw();
+</script></body></html>

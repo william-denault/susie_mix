@@ -1,28 +1,39 @@
 # Monte Carlo design. Edit here before starting a new run.
 sd_settings <- function(mode = "full", profile = "previous") {
-  stopifnot(mode %in% c("pilot","full","test"), profile %in% c("gtex","previous"))
-  list(mode=mode, profile=profile, n_rep=switch(mode, full=400L, pilot=2L, test=2L),
+  stopifnot(mode %in% c("pilot","full","test"), profile %in% c("gtex","previous","uniform"))
+  s <- list(mode=mode, profile=profile, n_rep=switch(mode, full=400L, pilot=2L, test=2L),
        seed=1000000L, n=500L, min_obs=5L, K=1:4, pve=c(.10,.20,.30,.40),
        magnitudes=c(.05,.10,.20,.35,.50), mixed=TRUE, mix=TRUE,
-       L=10L, max_iter=1000L, tol=if (profile=="previous") 1e-3 else 1e-5,
-       standardize=profile=="previous",
-       estimate_prior_method=if (profile=="previous") "optim" else "EM")
+       L=10L, max_iter=1000L, tol=if (profile=="gtex") 1e-5 else 1e-3,
+       standardize=profile!="gtex",
+       estimate_prior_method=if (profile!="gtex") "optim" else "EM")
+  if (profile == "uniform") {
+    s$mix_magnitudes <- s$magnitudes  # preserve the original mixed phenotypes
+    s$magnitudes <- c(s$magnitudes, .75, 1)
+    s$slider_prior <- "uniform_17"
+    s$mix_prior <- "uniform_per_retained_column"
+  }
+  s
 }
 
 sd_design <- function(s) {
   stopifnot(all(s$magnitudes>0 & s$magnitudes<=1), all(s$pve>0 & s$pve<1),
             all(s$K %in% 1:4), length(s$magnitudes) >= max(s$K))
-  grid <- expand.grid(k=s$K, magnitude=s$magnitudes, pve=s$pve,
+  original <- if (is.null(s$mix_magnitudes)) s$magnitudes else s$mix_magnitudes
+  grid <- expand.grid(k=s$K, magnitude=original, pve=s$pve,
                       KEEP.OUT.ATTRS=FALSE, stringsAsFactors=FALSE)
   # In mixed scenarios each of the k causal SNPs has a different nonzero |delta|.
   if (s$mixed) grid <- rbind(grid, transform(subset(grid,k>1 & magnitude==s$magnitudes[1]),
                                              magnitude=NA_real_))
+  # Append cells so the fit seeds and cell IDs of the prior run stay paired.
+  extra <- setdiff(s$magnitudes, original)
+  if (length(extra)) grid <- rbind(grid, expand.grid(k=s$K,magnitude=extra,pve=s$pve,
+                                           KEEP.OUT.ATTRS=FALSE,stringsAsFactors=FALSE))
   grid$scenario <- ifelse(is.na(grid$magnitude),"mixed",sprintf("%.2f",grid$magnitude))
   grid$cell <- seq_len(nrow(grid))
-  if (s$mode=="pilot") grid <- subset(grid, pve==.20 & (scenario=="mixed" & k==4 |
-                                      k %in% c(1,4) & magnitude %in% c(.05,.50)))
-  if (s$mode=="test") grid <- subset(grid, pve==.20 & k %in% c(1,4) &
-                                      scenario %in% c("0.05","0.50","mixed"))
+  if (s$mode %in% c("pilot","test"))
+    grid <- subset(grid, pve == .20 & ((scenario=="mixed" & k==4) |
+              (k %in% c(1,4) & magnitude %in% c(.05,.50,extra))))
   rownames(grid) <- NULL
   grid
 }
@@ -50,7 +61,8 @@ sd_draw <- function(g, rep_id, s) {
   pair <- ceiling(rep_id/2)
   set.seed(s$seed + 20000L + pair)
   signs <- sample(c(-1,1),K,replace=TRUE) * if (rep_id%%2L) 1 else -1
-  mix <- sample(s$magnitudes,K,replace=FALSE)
+  mixed_grid <- if (is.null(s$mix_magnitudes)) s$magnitudes else s$mix_magnitudes
+  mix <- sample(mixed_grid,K,replace=FALSE)
   list(snps=snps, b=b, noise=noise, signs=signs, mix=mix)
 }
 

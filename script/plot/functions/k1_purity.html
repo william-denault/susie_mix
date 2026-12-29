@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fine-mapping at different purity thresholds</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f8fa;color:#132e45;margin:0;font:15px/1.45 "Segoe UI",Arial,sans-serif}
+main{max-width:1390px;padding:26px 32px;margin:auto}h1,h2,p{margin:0}h1{font-size:clamp(25px,2.65vw,38px);letter-spacing:-.9px;font-weight:650;margin:3px 0}
+h2{font-size:20px;letter-spacing:-.3px}header small{font-size:12px;letter-spacing:1.3px;color:#00776b;font-weight:bold}
+header p,section p,footer{color:#4a6277}form,.group,.key{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+form{margin:20px 0 16px;padding:14px 0 18px;border-block:1px solid #d4dfe7;gap:12px 21px}
+select{display:block;border:1px solid #b0c2cf;color:inherit;background:white;border-radius:6px;padding:7px 24px 7px 9px;font:inherit;min-width:96px}
+label{font-size:14px;font-weight:600}label select{margin-top:5px;font-weight:400}
+input{accent-color:#00776b;vertical-align:middle}
+.key{font-size:14px;gap:10px 24px;margin-bottom:12px}
+.key span:before{content:"";display:inline-block;width:18px;height:3px;margin:0 6px 4px 0;background:var(--color)}
+.key label{margin-left:auto}
+section{border:1px solid #dae3e9;border-radius:8px;background:white;margin:0 0 15px;padding:16px 20px}
+section p{font-size:14px}section .group{justify-content:space-between}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:12px 0 9px}
+figure{margin:0}figcaption{font-weight:600;font-size:14px}
+svg{display:block;width:100%;cursor:crosshair;overflow:visible}svg text{font:11.5px "Segoe UI",Arial,sans-serif;fill:#465e73}
+b{font-weight:650}.table{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{text-align:right;padding:6px 9px;border-bottom:1px solid #e4ebef}th{background:#f3f6f8;font-weight:600}
+td:first-child,th:first-child{text-align:left}td:first-child{font-weight:650}
+.detail{margin:11px 0 0;color:#24465a}footer{font-size:13px;padding:4px 0 18px}footer p{margin:4px 0}
+@media(max-width:900px){main{padding:18px 12px}.charts{grid-template-columns:1fr}figure{width:min(100%,520px);margin:auto}section{padding:12px}.key label{margin-left:0}}
+</style></head><body><main>
+<header><small>GTEx LD &nbsp; / &nbsp; ONE CAUSAL SNP &nbsp; / &nbsp; 500 DONORS</small>
+<h1>Fine-mapping at different purity thresholds</h1>
+<p>Choose a simulated effect and PVE. Click any chart to change the purity threshold for both studies.</p></header>
+<form>
+<label>Effect grouping<select id="view"><option value="magnitude">Both signs combined</option><option value="signed">Signed effect</option></select></label>
+<label><span id="deltaTitle">True |δ|</span><select id="delta"></select></label>
+<label>Variance explained<select id="pve"><option value="pooled">10–40% pooled</option><option value="5">5% (original only)</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option></select></label>
+<label>New simulation purity<select id="rule"><option value="dosage">Common dosage LD</option><option value="native">Fitted Slider coding</option></select></label>
+<label>Purity above<select id="cut"></select></label>
+</form>
+<div class="key" id="key"></div>
+<div id="panels"></div>
+<footer>
+<p><b>Power</b> counts phenotypes in which any retained 95% credible set contains the causal SNP, divided by all phenotypes. <b>Coverage</b> divides retained sets containing the causal SNP by all retained sets. One SNP can occur in multiple sets. Coverage points based on fewer than 30 sets are ringed.</p>
+<p><b>Gain</b> is the paired difference from SuSiE 1.0 in percentage points. Pointwise 95% intervals use 400 original seed blocks or 200 sign-balanced blocks in the new study. The final column counts method-only recoveries at the selected threshold that additive SuSiE already recovered at 0.50.</p>
+<p>Original purities use saved model-specific correlations, sampled on 100 columns in larger SuSiE and MIX sets. The new run supports a common dosage check. MIX uses fixed coding weights in both studies. The original forms sets before merging codings. The new SNP-first summary merges coding probabilities within each component first.</p>
+<p>The causal SNP eligibility rules differ between studies. Interpret paired changes within each study. The new study uses separate draws for the two signs. Negative δ is recessive-like and positive δ is dominant-like for the counted allele.</p>
+</footer>
+<script id="values" type="text/plain">
+@@K1@@
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const [header,...body]=$('values').textContent.trim().split('\n').map(s=>s.trim().split('\t'));
+const data=body.map(row=>Object.fromEntries(header.map((key,i)=>[key,i<6?row[i]:Number(row[i])])));
+const labels={additive:'SuSiE 1.0',uniform:'Slider uniform',npmle:'Slider NPMLE',mix_old:'MIX coding-first',mix_snp:'MIX SNP-first'};
+const colors={additive:'#2e5a9b',uniform:'#873e90',npmle:'#00776b',mix_old:'#925735',mix_snp:'#c05216'};
+const cuts=[.5,.6,.7,.8,.9,.95,.99], mags=[0,.05,.10,.20,.35,.50,.75,1];
+const fmt=x=>x.toFixed(2), plus=x=>(x>0?'+':'')+fmt(x), sep=x=>x.toLocaleString('en-US');
+const opt=(x,label)=>'<option value="'+x+'">'+label+'</option>';
+$('cut').innerHTML=cuts.map(x=>opt(x,fmt(x))).join('');$('cut').value=.95;
+function options(){
+  const mag=$('view').value==='magnitude', old=$('delta').value==='' ? 0.5 : +$('delta').value;
+  const ds=mag?mags:[...mags.slice(1).reverse().map(x=>-x),...mags];
+  $('deltaTitle').textContent=mag?'True |δ|':'True δ';
+  $('delta').innerHTML=ds.map(x=>opt(x,mag?fmt(x):plus(x))).join('');
+  $('delta').value=mag?Math.abs(old):old;
+}
+const tx=(x,y,t,a='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'">'+t+'</text>';
+const ln=(a,b,c,d,color,w=1,dash='')=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+color+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
+const circle=(x,y,r,c,f)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" stroke="'+c+'" stroke-width="1.4"/>';
+const X=t=>36+(t-.5)/.49*334;
+function chart(series,metric,title){
+ const gain=metric==='power_gain',cov=metric==='coverage',keys=Object.keys(series).filter(m=>!gain||['uniform','npmle'].includes(m));
+ let ticks=cov?[90,92,94,96,98,100]:[0,20,40,60,80,100];
+ if(gain){
+   const rows=keys.flatMap(m=>series[m]),lo=Math.min(0,...rows.map(r=>r.gain_lo)),hi=Math.max(0,...rows.map(r=>r.gain_hi));
+   const step=hi-lo<10?2:hi-lo<28?5:hi-lo<55?10:20;
+   ticks=[];for(let y=Math.floor(lo/step)*step;y<=Math.ceil(hi/step)*step;y+=step)ticks.push(y);
+ }
+ const Y=y=>163-(y-ticks[0])*149/(ticks[ticks.length-1]-ticks[0]);
+ let v=ticks.map(y=>tx(26,Y(y)+4,y,'end')+ln(32,Y(y),375,Y(y),'#dbe5ea')).join('');
+ if(gain||cov)v+=ln(32,Y(gain?0:95),375,Y(gain?0:95),'#697c8d',1,'4 4');
+ v+=cuts.map(t=>tx(X(t),184,fmt(t).slice(1))).join('')+tx(201,204,'Purity threshold');
+ v+=ln(X(+$('cut').value),8,X(+$('cut').value),169,'#8ba0ae',1,'3 3');
+ keys.forEach((m,j)=>{
+   const color=colors[m],off=gain?(j-(keys.length-1)/2)*5:0,rows=series[m];
+   const points=rows.map(r=>[X(+r.cut)+off,Y(r[metric])]);
+   v+='<polyline points="'+points.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-dasharray="'+(m==='uniform'?'6 3':'')+'"/>';
+   rows.forEach((r,i)=>{
+     const [x,y]=points[i];
+     if(gain)v+=ln(x,Y(r.gain_lo),x,Y(r.gain_hi),color,1.4);
+     v+=circle(x,y, +r.cut===+$('cut').value?4:2.4,color,+r.cut===+$('cut').value?'#fff':color);
+     if(cov&&r.sets<30)v+=circle(x,y,6,color,'none');
+   });
+ });
+ return '<figure><figcaption>'+title+'</figcaption><svg viewBox="0 0 390 213" role="img" aria-label="'+title+'">'+v+'</svg></figure>';
+}
+function render(){
+ const p=$('pve').value,cut=+$('cut').value,ds=+$('delta').value;
+ const keep=data.filter(r=>r.view===$('view').value&&+r.delta===ds&&r.pve===p);
+ let out='',seen=new Set();
+ for(const study of ['original','paired']){
+   const old=study==='original',rule=old?'native':$('rule').value;
+   const rows=keep.filter(r=>r.study===study&&r.rule===rule);
+   if(!rows.length)continue;
+   const methods=old?['additive','uniform','mix_old']:['additive','uniform','npmle','mix_snp'];
+   const series=Object.fromEntries(methods.map(m=>[m,rows.filter(r=>r.method===m).sort((a,b)=>a.cut-b.cut)]));
+   methods.forEach(m=>seen.add(m));
+   const title=old?'Original simulation':'New paired simulation';
+   const subtitle=old?'Saved model-specific purity':rule==='native'?'Slider coding and SNP dosage for MIX':'Shared dosage LD';
+   out+='<section><div class="group"><h2>'+title+'</h2><p>'+subtitle+' &nbsp; / &nbsp; '+sep(rows[0].replicates)+' phenotypes</p></div>';
+   out+='<div class="charts">'+chart(series,'power','Power (%)')+chart(series,'coverage','Coverage (%)')+chart(series,'power_gain','Slider power gain (pp) with 95% intervals')+'</div>';
+   out+='<div class="table"><table><thead><tr><th>Purity &gt; '+fmt(cut)+'</th><th>Recovered</th><th>Power</th><th>Covered / sets</th><th>Coverage</th><th>Gain in pp (95% CI)</th><th>Gained / lost</th><th>Already at 0.50</th></tr></thead><tbody>';
+   for(const m of methods){
+     const r=series[m].find(a=>+a.cut===cut);
+     out+='<tr><td style="color:'+colors[m]+'">'+labels[m]+'</td><td>'+sep(r.recovered)+' / '+sep(r.replicates)+'</td><td>'+fmt(r.power)+'%</td><td>'+sep(r.covered)+' / '+sep(r.sets)+'</td><td>'+fmt(r.coverage)+'%</td>';
+     out+=m==='additive'?'<td>Reference</td><td>–</td><td>–</td>':'<td>'+plus(r.power_gain)+' ['+plus(r.gain_lo)+', '+plus(r.gain_hi)+']</td><td>'+r.gained+' / '+r.lost+'</td><td>'+(cut===.5?'–':r.gained_already_additive_at_50+' of '+r.gained)+'</td>';
+     out+='</tr>';
+   }
+   const m=old?'uniform':'npmle',r=series[m].find(a=>+a.cut===cut);
+   out+='</tbody></table></div>';
+   if(cut>.5)out+='<p class="detail">Raising the cutoff from 0.50 to '+fmt(cut)+' changed the power difference between <b>'+labels[m]+'</b> and SuSiE 1.0 by <b>'+plus(r.gain_change)+' pp</b> (95% CI '+plus(r.change_lo)+' to '+plus(r.change_hi)+').</p>';
+   out+='</section>';
+ }
+ if(!out)out='<section>Only δ = 0, ±0.50 and ±1 were simulated at 5% PVE. Select another PVE or effect.</section>';
+ $('key').innerHTML=Object.keys(labels).filter(m=>seen.has(m)).map(m=>'<span style="--color:'+colors[m]+'">'+labels[m]+'</span>').join('');
+ $('panels').innerHTML=out;
+ document.querySelectorAll('svg').forEach(el=>el.addEventListener('click',e=>{
+   const x=new DOMPoint(e.clientX,e.clientY).matrixTransform(el.getScreenCTM().inverse()).x;
+   $('cut').value=cuts.reduce((a,b)=>Math.abs(X(a)-x)<Math.abs(X(b)-x)?a:b);render();
+ }));
+}
+options();render();
+document.querySelectorAll('select').forEach(el=>el.addEventListener('change',()=>{if(el.id==='view')options();render()}));
+</script></main></body></html>

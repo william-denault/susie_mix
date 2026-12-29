@@ -10,6 +10,7 @@ sd_library_dirs <- function() {
   saved <- unlist(lapply(markers[file.exists(markers)],readLines,n=1L,warn=FALSE))
   user <- Sys.getenv("USER")
   dirs <- c(Sys.getenv("SLIDER_R_LIBRARY"),saved,
+            file.path("small_delta_rcc","library",paste0("R-",getRversion(),"-",R.version$platform)),
             path.expand("~/R/frozen_slider_001_R42"),
             path.expand("~/R/x86_64-pc-linux-gnu-library/4.2"),
             if (nzchar(user)) file.path("/scratch/midway3",user,
@@ -186,7 +187,7 @@ sd_check_purity <- function(fit, X, common, slider = FALSE) {
 # All additive SNPs have passed the common genotype QC. Recessive and dominant
 # predictors have their own count and variance filters. Use the default uniform
 # prior over retained SNP-coding pairs, as in the previous simulations.
-sd_mix_fit <- function(X, y, common, min_count) {
+sd_mix_fit <- function(X, y, common, min_count, snp_first = FALSE) {
   n <- nrow(X)
   rec <- colSums(X == 2)
   dom <- colSums(X >= 1)
@@ -195,8 +196,19 @@ sd_mix_fit <- function(X, y, common, min_count) {
   map <- c(seq_len(ncol(X)), r, d)
   Z <- cbind(X, X[,r,drop=FALSE] == 2, X[,d,drop=FALSE] >= 1)
   colnames(Z) <- paste0("predictor_", seq_len(ncol(Z)))
-  fit <- do.call(susieR::susie, c(list(X = Z, y = y), common))
+  # Check the fixed initial weights before combining alternative codings by SNP.
+  flat <- rep(1 / ncol(Z), ncol(Z))
+  fit <- do.call(susieR::susie, c(list(X = Z, y = y, prior_weights = flat), common))
+  stopifnot(isTRUE(all.equal(as.numeric(fit$pi), flat, tolerance = 1e-12)))
   fit <- sd_check_purity(fit, Z, common)
+  if (snp_first) {
+    coding <- rep(c("additive","recessive","dominant"), c(ncol(X),length(r),length(d)))
+    bio <- mix_snp_fit(fit, map, coding, X, coverage = common$coverage,
+                       min_abs_corr = common$min_abs_corr, early_stop = TRUE)
+    # Keep the old selection on the identical fit for a paired sensitivity analysis.
+    old <- susieR::susie_get_cs(fit, coverage=common$coverage, use_rfast=FALSE)$cs
+    old <- lapply(old, function(j) sort(unique(as.integer(map[j]))))
+  }
 
   # Purity and the 95% sets are calculated on the fitted coding columns.
   # Map their members to distinct biological SNPs *after* selection.
@@ -208,8 +220,14 @@ sd_mix_fit <- function(X, y, common, min_count) {
   colnames(fit$alpha) <- colnames(X)
   pip <- susieR::susie_get_pip(fit)
   names(pip) <- colnames(X)
-  list(sets = sets, alpha = fit$alpha, pip = pip, V = fit$V,
-       sigma2 = fit$sigma2, elbo = fit$elbo, niter = fit$niter, converged = fit$converged)
+  legacy <- list(sets = sets, alpha = fit$alpha, pip = pip, V = fit$V,
+                 sigma2 = fit$sigma2, elbo = fit$elbo, niter = fit$niter, converged = fit$converged)
+  if (!snp_first) return(legacy)
+  stopifnot(max(abs(legacy$alpha-bio$alpha)) < 1e-10,
+            max(abs(as.numeric(legacy$pip)-as.numeric(bio$pip))) < 1e-8)
+  legacy$all_cs <- old
+  bio$legacy <- legacy
+  bio
 }
 
 # Return biological-SNP indices and PIPs for all three fits. The Slider fit
@@ -235,17 +253,21 @@ sd_fit_models <- function(X, y, prior, settings = list()) {
                  max_iter = s$max_iter, tol = s$tol)
   xy <- c(list(X = X, y = y), common)
   additive <- do.call(susieR::susie, xy)
-  # Keep the entire tissue-specific NPMLE fixed. The true deltas in the
-  # simulation need not be points on this grid and are never rounded to it.
+  # The fixed prior can be uniform or tissue-specific. Never round true deltas.
+  if (identical(s$profile, "uniform"))
+    stopifnot(all(prior == 1/length(grid)), isTRUE(s$mix))
   slider <- do.call(susieRSlidePrior::susie,
                     c(xy, list(min_obs = s$min_obs, delta_grid = grid,
                                delta_prior = as.numeric(prior / sum(prior)))))
   additive$call <- slider$call <- NULL
   stopifnot(identical(dim(slider$alpha_delta), c(dim(slider$alpha), length(grid))),
             all(slider$delta_grid == grid), length(slider$delta_forced) == ncol(X))
+  if (identical(s$profile, "uniform"))
+    stopifnot(isTRUE(all.equal(as.numeric(slider$delta_prior), rep(1/17,17), tolerance=1e-12)),
+              isTRUE(all.equal(as.numeric(slider$pi), rep(1/ncol(X),ncol(X)), tolerance=1e-12)))
   models <- list(additive = sd_check_purity(additive, X, common),
                  slider = sd_check_purity(slider, X, common, slider = TRUE))
-  if (s$mix) models$mix <- sd_mix_fit(X, y, common, s$min_obs)
+  if (s$mix) models$mix <- sd_mix_fit(X, y, common, s$min_obs, isTRUE(s$mix_snp_first))
   for (f in models) {
     stopifnot(length(f$pip) == ncol(X), all(is.finite(f$pip)),
               all(f$pip >= -1e-8 & f$pip <= 1 + 1e-8),
